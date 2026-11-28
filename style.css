@@ -308,3 +308,12 @@ h4.ed-h{margin:18px 0 8px;color:var(--gold);font-size:1rem}
   .weekly-medals{padding:12px}
   .medal{min-width:66px}
 }
+
+/* ====== ملخص القرارات في شاشة النهاية ====== */
+.ending-path{margin:14px 0 4px;padding:14px 16px;border-radius:14px;
+  background:rgba(0,0,0,.28);border:1px solid rgba(232,179,75,.2);text-align:start}
+.path-head{font-size:.86rem;color:var(--gold);font-weight:700;margin-bottom:8px}
+.path-list{margin:0;padding-inline-start:20px;color:var(--ink-dim);font-size:.86rem;line-height:1.9}
+.path-list li{margin-bottom:2px}
+.path-roll{color:var(--red);font-size:.78rem}
+@media (max-width:520px){ .ending-path{padding:12px} .path-list{font-size:.82rem} }

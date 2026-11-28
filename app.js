@@ -585,7 +585,7 @@
     if (!ending.ending) return;
     const story = Engine.story;
     unlockEnding(story.id, Engine.nodeId, ending.title);
-    const sc = Engine.score(ending);
+    sc = Engine.score(ending);
     const best = LS.get('best_scores', {});
     if (!best[story.id] || sc > best[story.id]) { best[story.id] = sc; LS.set('best_scores', best); }
     refreshStats(sc);
@@ -619,6 +619,18 @@
     $('ending-badge').classList.toggle('death', ending.type === 'death');
     $('ending-title').textContent = ending.title;
     $('ending-text').textContent = ending.text;
+    const pathEl = $('ending-path');
+    if (pathEl) {
+      const hist = (Engine.history || []);
+      const shown = hist.slice(-8);
+      if (shown.length) {
+        pathEl.innerHTML = '<div class="path-head">🧭 قراراتك في الرحلة (' + hist.length + ')</div>' +
+          '<ol class="path-list">' + shown.map(h =>
+            '<li>' + esc(h.text) + (h.roll === false ? ' <span class="path-roll">🎲 ما نجحتش</span>' : '') + '</li>'
+          ).join('') + '</ol>';
+        pathEl.hidden = false;
+      } else { pathEl.innerHTML = ''; pathEl.hidden = true; }
+    }
     const st = $('ending-stats');
     st.innerHTML = '';
     (story.stats || []).forEach(d => {
@@ -627,6 +639,8 @@
       c.textContent = d.icon + ' ' + d.name + ': ' + (Engine.stats[d.key] || 0);
       st.appendChild(c);
     });
+    const chBtn = $('btn-ending-challenge');
+    if (chBtn) chBtn.hidden = !Engine.challengeDate;
     $('ending-score').innerHTML = 'نقاطك في هذه المغامرة<span class="score-num">' + sc + '</span>' +
       (challengeMsg ? '<div class="challenge-line">' + challengeMsg + '</div>' : '');
     if (ending.type === 'win') Sound.win(); else if (ending.type === 'death') Sound.lose(); else Sound.good();
@@ -751,6 +765,14 @@
       btn.disabled = false;
     });
 
+    $('btn-ending-challenge').addEventListener('click', () => {
+      const kind = Engine.challengeKind === 'weekly' ? 'تحدي الأسبوع' : 'تحدي اليوم';
+      const txt = 'أنا جبت ' + sc + ' نقطة في ' + kind + ' على «اختار مغامرتك» 🎯\n' +
+        'نفس القصة ونفس الحظ للجميع… تقدر تكسب أكتر؟\n' + location.origin + location.pathname;
+      if (navigator.share) navigator.share({ text: txt }).catch(() => {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast('📣 النص اتنسخ — ابعته لأصحابك'));
+      else toast(txt, 6000);
+    });
     $('btn-ending-share').addEventListener('click', () => {
       const txt = shareTextForEnding();
       if (navigator.share) { navigator.share({ text: txt }).catch(() => {}); }

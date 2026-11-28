@@ -112,6 +112,7 @@
       this.stats = {};
       (story.stats || []).forEach(s => { this.stats[s.key] = s.start; });
       this.flags = {};
+      this.history = [];
       this.visited = 0;
       this.startedAt = Date.now();
       this.save();
@@ -121,6 +122,7 @@
       if (!this.story) return;
       LS.set(this.progressKey(), {
         nodeId: this.nodeId, stats: this.stats, flags: this.flags,
+        history: this.history || [],
         visited: this.visited, startedAt: this.startedAt,
         storyTitle: this.story.title, storyId: this.story.id,
         customId: this.customStoryId
@@ -149,6 +151,7 @@
       this.story = story;
       this.customStoryId = s.customId || null;
       this.nodeId = s.nodeId; this.stats = s.stats; this.flags = s.flags;
+      this.history = s.history || [];
       this.visited = s.visited; this.startedAt = s.startedAt;
       return true;
     },
@@ -207,6 +210,8 @@
         if (!ok) {
           const failMsgs = this.applyFx(c.failFx || null);
           to = c.failTo || c.to;
+          this.history = this.history || [];
+          this.history.push({ node: node.title || '', text: c.t, roll: false });
           this.visited++;
           this.nodeId = to;
           this.checkDeath();
@@ -215,6 +220,8 @@
         }
       }
       const fxMsgs = this.applyFx(c.fx);
+      this.history = this.history || [];
+      this.history.push({ node: node.title || '', text: c.t, roll: roll ? roll.ok : null });
       this.visited++;
       this.nodeId = to;
       this.checkDeath();
