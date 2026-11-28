@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>اختار مغامرتك | قصص تفاعلية عربية</title>
+<meta name="description" content="محرك قصص تفاعلية عربي: العب مغامرات مكتوبة بالفصحى، اختر طريقك، وطوّر شخصيتك، واكتب قصتك الخاصة وشاركها برابط.">
+<meta name="theme-color" content="#12090a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ======= الشاشة الرئيسية ======= -->
+  <section id="screen-home" class="screen active">
+    <header class="hero">
+      <div class="hero-emblem">🧭</div>
+      <h1 class="hero-title">اختار <span>مغامرتك</span></h1>
+      <p class="hero-sub">قصص تفاعلية عربية… كل قرار تتخذه يغيّر النهاية.<br>العب، أو اكتب قصتك بنفسك وشاركها مع العالم برابط واحد.</p>
+      <div class="hero-actions">
+        <button class="btn btn-gold" id="btn-continue" hidden>▶ أكمل مغامرتك الأخيرة</button>
+        <button class="btn btn-ghost" id="btn-install" hidden>⬇ ثبّت التطبيق على جهازك</button>
+      </div>
+    </header>
+
+    <h2 class="section-title">📜 القصص الجاهزة</h2>
+    <div id="story-list" class="story-grid"></div>
+
+    <h2 class="section-title">✍️ قصصك أنت</h2>
+    <div class="my-stories-wrap">
+      <div id="my-story-list" class="story-grid"></div>
+      <div class="editor-cta card">
+        <div class="editor-cta-icon">🖋️</div>
+        <h3>اكتب مغامرتك الخاصة</h3>
+        <p>محرر قصص كامل بدون برمجة: مشاهد، اختيارات، نقاط، شروط، ونهايات متعددة. ثم شاركها برابط.</p>
+        <div class="row gap">
+          <button class="btn btn-gold" id="btn-open-editor">افتح محرر القصص</button>
+          <button class="btn btn-ghost" id="btn-import-story">استيراد قصة (JSON)</button>
+        </div>
+        <input type="file" id="import-file" accept=".json,application/json" hidden>
+      </div>
+    </div>
+
+    <h2 class="section-title">🏆 النهايات التي اكتشفتها</h2>
+    <div id="trophy-room" class="trophy-room"></div>
+
+    <footer class="home-footer">
+      <button class="btn btn-ghost small" id="btn-reset-progress">🗑 مسح كل التقدّم</button>
+      <p class="muted">يعمل بالكامل دون إنترنت بعد أول تحميل · مجاني · بلا حسابات</p>
+    </footer>
+  </section>
+
+  <!-- ======= شاشة اللعب ======= -->
+  <section id="screen-game" class="screen">
+    <div class="game-topbar">
+      <button class="icon-btn" id="btn-game-home" title="القائمة الرئيسية">🏠</button>
+      <div class="game-story-name" id="game-story-name"></div>
+      <button class="icon-btn" id="btn-restart-story" title="ابدأ من جديد">↻</button>
+      <button class="icon-btn" id="btn-sound" title="الصوت">🔊</button>
+    </div>
+
+    <div id="stat-bar" class="stat-bar"></div>
+
+    <div class="progress-wrap"><div id="progress-fill" class="progress-fill"></div></div>
+
+    <main class="scene" id="scene">
+      <div class="scene-art" id="scene-art"><span id="scene-icon">🌅</span></div>
+      <h2 class="scene-title" id="scene-title"></h2>
+      <p class="scene-text" id="scene-text"></p>
+      <div id="fx-log" class="fx-log"></div>
+      <div id="choice-list" class="choice-list"></div>
+    </main>
+  </section>
+
+  <!-- ======= شاشة النهاية ======= -->
+  <section id="screen-ending" class="screen">
+    <div class="ending-card card">
+      <div class="ending-icon" id="ending-icon">🏆</div>
+      <div class="ending-badge" id="ending-badge">نهاية</div>
+      <h2 id="ending-title"></h2>
+      <p id="ending-text" class="ending-text"></p>
+      <div id="ending-stats" class="ending-stats"></div>
+      <div id="ending-score" class="ending-score"></div>
+      <div class="row gap center">
+        <button class="btn btn-gold" id="btn-ending-replay">↻ العب من جديد</button>
+        <button class="btn btn-ghost" id="btn-ending-share">📤 شارك نتيجتك</button>
+        <button class="btn btn-ghost" id="btn-ending-home">🏠 الرئيسية</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= شاشة المحرر ======= -->
+  <section id="screen-editor" class="screen">
+    <div class="game-topbar">
+      <button class="icon-btn" id="btn-editor-home">🏠</button>
+      <div class="game-story-name">محرر القصص</div>
+      <button class="icon-btn" id="btn-editor-help" title="مساعدة">❓</button>
+    </div>
+    <div id="editor-root" class="editor-root"></div>
+  </section>
+
+  <!-- ======= نافذة المساعدة ======= -->
+  <div id="help-modal" class="modal" hidden>
+    <div class="modal-card card">
+      <button class="icon-btn modal-close" id="btn-help-close">✖</button>
+      <h2>كيف تكتب قصة؟</h2>
+      <ol class="help-list">
+        <li><b>المشاهد:</b> قصتك مجموعة مشاهد، كل مشهد له نص واختيارات. كل اختيار ينقل القارئ إلى مشهد آخر.</li>
+        <li><b>النقاط:</b> أضف نقاطًا مثل الصحة والذهب والحكمة. كل اختيار يمكن أن يزيدها أو ينقصها.</li>
+        <li><b>الشروط:</b> اجعل اختيارًا لا يظهر إلا إذا كانت نقطة معينة بقيمة كافية (مثلاً: يحتاج شجاعة ٥٠).</li>
+        <li><b>الحظ:</b> يمكن جعل اختيار محفوفًا بالمخاطر بنسبة نجاح؛ عند الفشل يذهب القارئ لمشهد مختلف.</li>
+        <li><b>النهايات:</b> مشهد بلا اختيارات هو نهاية. حدّد نوعها (انتصار، هزيمة، نهاية مفتوحة) واحسب نقاط اللاعب.</li>
+        <li><b>المشاركة:</b> زر «نسخ رابط المشاركة» يصنع رابطًا يفتح قصتك عند أي شخص، حتى لو لم تكن منشورة هنا.</li>
+      </ol>
+      <p class="muted">نصيحة: اجعل كل اختيار له ثمن أو مقابل، فالقرارات السهلة لا تصنع قصة.</p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+</div>
+
+<script src="story-pharaoh.js"></script>
+<script src="story-fog.js"></script>
+<script src="story-guard.js"></script>
+<script src="engine.js"></script>
+<script src="editor.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

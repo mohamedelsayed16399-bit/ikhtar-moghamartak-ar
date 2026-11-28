@@ -1,0 +1,335 @@
+/* واجهة التطبيق والتنقّل */
+(function () {
+  'use strict';
+  const { Engine, Sound, LS } = window.IMA;
+  const $ = id => document.getElementById(id);
+
+  window.BUILTIN_STORIES = [window.STORY_PHARAOH, window.STORY_FOG, window.STORY_GUARD].filter(Boolean);
+
+  /* أسماء النهايات المكتشفة: {storyId: {nodeId: title}} */
+  function getTrophies() { return LS.get('trophies', {}); }
+  function unlockEnding(storyId, nodeId, title) {
+    const t = getTrophies();
+    if (!t[storyId]) t[storyId] = {};
+    t[storyId][nodeId] = title;
+    LS.set('trophies', t);
+  }
+
+  /* ====== التنقّل بين الشاشات ====== */
+  function show(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    $(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  function toast(msg, ms) {
+    const t = $('toast');
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(t._h);
+    t._h = setTimeout(() => { t.hidden = true; }, ms || 2600);
+  }
+  window.IMA.toast = toast;
+
+  /* ====== الرئيسية ====== */
+  function countEndings(story) {
+    return Object.keys(story.nodes).filter(k => story.nodes[k].ending).length;
+  }
+
+  function storyCard(story, custom) {
+    const card = document.createElement('div');
+    card.className = 'story-card card';
+    const trophies = getTrophies();
+    const found = trophies[story.id] ? Object.keys(trophies[story.id]).length : 0;
+    const total = countEndings(story);
+    card.innerHTML =
+      '<div class="story-cover" style="background:linear-gradient(140deg,' + (story.cover.grad[0]) + ',' + (story.cover.grad[1]) + ')">' +
+        '<span>' + story.cover.emoji + '</span><span class="play-badge">▶ ابدأ</span>' +
+      '</div>' +
+      '<div class="story-body"><h3>' + esc(story.title) + '</h3><p>' + esc(story.desc) + '</p>' +
+      '<div class="story-meta">' +
+        '<span class="chip">⏱ ~' + story.minutes + ' دقيقة</span>' +
+        '<span class="chip">📶 ' + story.difficulty + '</span>' +
+        '<span class="chip' + (found === total ? ' done' : '') + '">🏆 ' + found + '/' + total + ' نهايات</span>' +
+        (custom ? '<span class="chip">✍️ من كتابتك</span>' : '') +
+      '</div></div>';
+    card.addEventListener('click', () => { Sound.click(); startStory(story, custom ? story.id : null); });
+    return card;
+  }
+
+  function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+  function renderHome() {
+    const list = $('story-list');
+    list.innerHTML = '';
+    window.BUILTIN_STORIES.forEach(s => list.appendChild(storyCard(s, false)));
+
+    const mine = LS.get('my_stories', []);
+    const myList = $('my-story-list');
+    myList.innerHTML = '';
+    mine.forEach(s => myList.appendChild(storyCard(s, true)));
+
+    // زر الاستكمال
+    const save = Engine.hasSave();
+    $('btn-continue').hidden = !save;
+    if (save) $('btn-continue').textContent = '▶ أكمل: ' + (save.storyTitle || 'مغامرتك الأخيرة');
+
+    // قاعة النهايات
+    const tr = $('trophy-room');
+    tr.innerHTML = '';
+    window.BUILTIN_STORIES.forEach(story => {
+      Object.keys(story.nodes).forEach(nid => {
+        const n = story.nodes[nid];
+        if (!n.ending) return;
+        const found = getTrophies()[story.id] && getTrophies()[story.id][nid];
+        const el = document.createElement('div');
+        el.className = 'trophy' + (found ? '' : ' locked');
+        el.innerHTML = '<div class="t-icon">' + (found ? n.icon : '❓') + '</div><b>' +
+          (found ? esc(n.title.replace(/^نهاية: ?/, '').replace(/^النهاية الحقيقية: ?/, '')) : 'نهاية مجهولة') +
+          '</b><span class="muted">' + esc(story.title) + '</span>';
+        tr.appendChild(el);
+      });
+    });
+  }
+
+  /* ====== اللعب ====== */
+  let typing = null;
+
+  function startStory(story, customId) {
+    Engine.start(story, customId);
+    $('game-story-name').textContent = story.title;
+    show('screen-game');
+    renderNode(true);
+  }
+
+  function renderStats() {
+    const bar = $('stat-bar');
+    bar.innerHTML = '';
+    (Engine.story.stats || []).forEach(d => {
+      const v = Engine.stats[d.key] || 0;
+      const el = document.createElement('div');
+      el.className = 'stat';
+      el.innerHTML = '<div class="s-name"><span>' + d.icon + ' ' + d.name + '</span><span>' + v + '</span></div>' +
+        '<div class="s-track"><div class="s-fill" style="width:' + Math.round(v / d.max * 100) + '%;background:' + d.color + '"></div></div>';
+      bar.appendChild(el);
+    });
+  }
+
+  function typeText(el, text, done) {
+    if (typing) { clearInterval(typing); typing = null; }
+    el.textContent = '';
+    let i = 0;
+    typing = setInterval(() => {
+      i += 2;
+      el.textContent = text.slice(0, i);
+      if (i % 24 === 0) Sound.page();
+      if (i >= text.length) { clearInterval(typing); typing = null; if (done) done(); }
+    }, 18);
+    // نقرة تُكمل فورًا
+    el.onclick = () => {
+      if (typing) { clearInterval(typing); typing = null; el.textContent = text; if (done) done(); }
+    };
+  }
+
+  function renderNode(isStart) {
+    const node = Engine.node() || null;
+    if (!node || node.ending || Engine.nodeId === '__death') return showEnding(node);
+    $('scene-icon').textContent = node.icon || '📜';
+    $('scene-title').textContent = node.title || '';
+    renderStats();
+    $('progress-fill').style.width = Math.round(Engine.progress() * 100) + '%';
+    $('fx-log').innerHTML = '';
+    const list = $('choice-list');
+    list.innerHTML = '';
+    typeText($('scene-text'), node.text, () => {
+      node.choices.forEach((c, idx) => {
+        const b = document.createElement('button');
+        const met = Engine.reqMet(c.req);
+        b.className = 'choice' + (met ? '' : ' locked');
+        let html = esc(c.t);
+        if (typeof c.chance === 'number' && c.chance < 1) html += '<span class="c-chance">🎲 نجاح ' + Math.round(c.chance * 100) + '٪</span>';
+        if (c.req) html += '<span class="c-req ' + (met ? 'met' : 'unmet') + '">' + (met ? '✓ ' : '🔒 ') + Engine.reqText(c.req) + '</span>';
+        b.innerHTML = html;
+        b.addEventListener('click', () => {
+          if (!met) { Sound.bad(); toast('🔒 ' + Engine.reqText(c.req)); return; }
+          const res = Engine.choose(idx);
+          if (!res) return;
+          if (res.roll) {
+            Sound.dice();
+            showFx(res.roll.ok
+              ? [{ type: 'info', text: '🎲 رميت ' + res.roll.value + ' — نجحت!' }]
+              : [{ type: 'down', text: '🎲 رميت ' + res.roll.value + ' — فشلت…' }]);
+            setTimeout(() => afterChoice(res), 900);
+          } else {
+            afterChoice(res);
+          }
+        });
+        list.appendChild(b);
+      });
+    });
+    if (isStart) Sound.page();
+  }
+
+  function showFx(msgs) {
+    const log = $('fx-log');
+    log.innerHTML = '';
+    msgs.forEach(m => {
+      const s = document.createElement('span');
+      s.className = 'fx ' + m.type;
+      s.textContent = m.text;
+      log.appendChild(s);
+    });
+    if (msgs.some(m => m.type === 'up')) Sound.good();
+    else if (msgs.some(m => m.type === 'down')) Sound.bad();
+  }
+
+  function afterChoice(res) {
+    const node = Engine.node();
+    if (!node) return;
+    if (node.ending || Engine.nodeId === '__death') { showEnding(node); return; }
+    showFx(res.fxMsgs || []);
+    renderStats();
+    setTimeout(() => renderNode(false), (res.fxMsgs && res.fxMsgs.length) ? 650 : 0);
+  }
+
+  /* ====== النهاية ====== */
+  function showEnding(node) {
+    let ending = node;
+    if (!ending || Engine.nodeId === '__death') ending = window.IMA.GENERIC_DEATH;
+    if (!ending.ending) return;
+    const story = Engine.story;
+    unlockEnding(story.id, Engine.nodeId, ending.title);
+    Engine.clearSave();
+    $('ending-icon').textContent = ending.icon || '🏁';
+    $('ending-badge').textContent =
+      ending.type === 'win' ? '🏆 نهاية منتصرة' :
+      ending.type === 'death' ? '💀 نهاية مأساوية' : '🌫️ نهاية مفتوحة';
+    $('ending-badge').classList.toggle('death', ending.type === 'death');
+    $('ending-title').textContent = ending.title;
+    $('ending-text').textContent = ending.text;
+    const st = $('ending-stats');
+    st.innerHTML = '';
+    (story.stats || []).forEach(d => {
+      const c = document.createElement('span');
+      c.className = 'chip';
+      c.textContent = d.icon + ' ' + d.name + ': ' + (Engine.stats[d.key] || 0);
+      st.appendChild(c);
+    });
+    $('ending-score').innerHTML = 'نقاطك في هذه المغامرة<span class="score-num">' + Engine.score(ending) + '</span>';
+    if (ending.type === 'win') Sound.win(); else if (ending.type === 'death') Sound.lose(); else Sound.good();
+    show('screen-ending');
+  }
+
+  /* ====== المشاركة ====== */
+  function encodeStory(story) {
+    return btoa(unescape(encodeURIComponent(JSON.stringify(story))));
+  }
+  function decodeStory(s) {
+    try { return JSON.parse(decodeURIComponent(escape(atob(s)))); } catch (e) { return null; }
+  }
+
+  function shareTextForEnding() {
+    const story = Engine.story;
+    return 'لعبتُ «' + story.title + '» في «اختار مغامرتك» ووصلتُ إلى: ' +
+      ($('ending-title').textContent) + ' بنتيجة ' + Engine.score({ score: 0 }) + ' نقطة!\n' +
+      'جرّب أنت: ' + location.origin + location.pathname;
+  }
+
+  /* ====== ربط الأزرار ====== */
+  function bind() {
+    $('btn-continue').addEventListener('click', () => {
+      if (Engine.resume()) {
+        $('game-story-name').textContent = Engine.story.title;
+        show('screen-game');
+        renderNode(true);
+      } else { toast('لم يعد هناك تقدّم محفوظ'); renderHome(); }
+    });
+    $('btn-game-home').addEventListener('click', () => { renderHome(); show('screen-home'); });
+    $('btn-editor-home').addEventListener('click', () => { renderHome(); show('screen-home'); });
+    $('btn-restart-story').addEventListener('click', () => {
+      if (confirm('تبدأ القصة من الأول؟ سيُحذف تقدّمك الحالي فيها.')) startStory(Engine.story, Engine.customStoryId);
+    });
+    $('btn-sound').addEventListener('click', () => {
+      Sound.enabled = !Sound.enabled;
+      LS.set('sound', Sound.enabled);
+      $('btn-sound').textContent = Sound.enabled ? '🔊' : '🔇';
+    });
+    $('btn-sound').textContent = Sound.enabled ? '🔊' : '🔇';
+    $('btn-ending-replay').addEventListener('click', () => startStory(Engine.story, Engine.customStoryId));
+    $('btn-ending-home').addEventListener('click', () => { renderHome(); show('screen-home'); });
+    $('btn-ending-share').addEventListener('click', () => {
+      const txt = shareTextForEnding();
+      if (navigator.share) { navigator.share({ text: txt }).catch(() => {}); }
+      else if (navigator.clipboard) { navigator.clipboard.writeText(txt).then(() => toast('نُسخ! شاركه أين تريد 📤')); }
+      else toast(txt, 6000);
+    });
+    $('btn-open-editor').addEventListener('click', () => { window.IMAEditor.open(); show('screen-editor'); });
+    $('btn-editor-help').addEventListener('click', () => { $('help-modal').hidden = false; });
+    $('btn-help-close').addEventListener('click', () => { $('help-modal').hidden = true; });
+    $('help-modal').addEventListener('click', e => { if (e.target.id === 'help-modal') $('help-modal').hidden = true; });
+    $('btn-import-story').addEventListener('click', () => $('import-file').click());
+    $('import-file').addEventListener('change', e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const story = JSON.parse(r.result);
+          const err = window.IMAEditor.validate(story);
+          if (err) { toast('⚠ ' + err, 4000); return; }
+          story.id = 'custom-' + Date.now();
+          const mine = LS.get('my_stories', []);
+          mine.push(story); LS.set('my_stories', mine);
+          renderHome(); toast('استُوردت «' + story.title + '» 🎉');
+        } catch (err) { toast('ملف غير صالح'); }
+      };
+      r.readAsText(f);
+      e.target.value = '';
+    });
+    $('btn-reset-progress').addEventListener('click', () => {
+      if (!confirm('يمسح هذا كل التقدّم والنهايات المكتشفة وقصصك المكتوبة. متأكد؟')) return;
+      Object.keys(localStorage).filter(k => k.startsWith('ima_')).forEach(k => localStorage.removeItem(k));
+      renderHome(); toast('تم المسح');
+    });
+
+    // تثبيت PWA
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      $('btn-install').hidden = false;
+    });
+    $('btn-install').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      $('btn-install').hidden = true;
+    });
+  }
+
+  /* ====== الإقلاع ====== */
+  function boot() {
+    bind();
+    // قصة واردة برابط مشاركة؟
+    const hash = location.hash || '';
+    if (hash.startsWith('#s=')) {
+      const story = decodeStory(hash.slice(3));
+      if (story && story.nodes && story.start) {
+        history.replaceState(null, '', location.pathname);
+        toast('📨 وصلتك قصة مشتركة: «' + story.title + '»');
+        startStory(story, null);
+        return;
+      }
+    }
+    renderHome();
+    show('screen-home');
+  }
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+  document.addEventListener('DOMContentLoaded', boot);
+
+  window.IMA.encodeStory = encodeStory;
+  window.IMA.startStory = startStory;
+  window.IMA.renderHome = renderHome;
+})();
