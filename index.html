@@ -90,6 +90,7 @@
       <button class="icon-btn" id="btn-restart-story" title="ابدأ من جديد" aria-label="ابدأ القصة من جديد">↻</button>
       <button class="icon-btn" id="btn-sound" title="الصوت" aria-label="تشغيل أو إيقاف الأصوات">🔊</button>
       <button class="icon-btn" id="btn-ambient" title="صوت محيطي هادئ" aria-label="تشغيل أو إيقاف الصوت المحيطي" aria-pressed="false">🎵</button>
+      <button class="icon-btn" id="btn-evidence" title="لوحة الأدلة" aria-label="لوحة الأدلة" hidden>📋</button>
     </div>
 
     <div id="stat-bar" class="stat-bar"></div>
@@ -242,10 +243,20 @@
     </div>
   </section>
 
+  <div id="evidence-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="evidence-title">
+    <div class="modal-card card">
+      <button class="icon-btn modal-close" id="btn-evidence-close" aria-label="إغلاق لوحة الأدلة">✖</button>
+      <h2 id="evidence-title">📋 لوحة الأدلة</h2>
+      <p class="muted" id="evidence-sub" style="text-align:start;margin-bottom:10px"></p>
+      <div id="evidence-list" class="evidence-list"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 </div>
 
 <script src="stories-meta.js"></script>
+<script src="covers.js"></script>
 <script src="engine.js"></script>
 <script src="share.js"></script>
 <script src="editor.js"></script>

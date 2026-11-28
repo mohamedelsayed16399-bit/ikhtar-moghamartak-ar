@@ -20,9 +20,8 @@
       tag.onload = () => {
         const full = window[st.global];
         if (!full || !full.nodes) { st._loading = null; reject(new Error('bad-story')); return; }
-        st.nodes = full.nodes;
-        st.start = full.start;
-        st.stats = full.stats || st.stats;
+        // ننسخ كل بيانات القصة (المشاهد، البداية، المؤشرات، الأدلة، وأي حقل إضافي)
+        Object.assign(st, full);
         resolve(st);
       };
       tag.onerror = () => { st._loading = null; reject(new Error('load-failed')); };
@@ -122,7 +121,7 @@
     const total = countEndings(story);
     card.innerHTML =
       '<div class="story-cover" style="background:linear-gradient(140deg,' + (story.cover.grad[0]) + ',' + (story.cover.grad[1]) + ')">' +
-        '<span>' + story.cover.emoji + '</span><span class="play-badge">▶ ابدأ</span>' +
+        window.IMA_coverArt(story) + '<span class="play-badge">▶ ابدأ</span>' +
       '</div>' +
       '<div class="story-body"><h3>' + esc(story.title) + '</h3><p>' + esc(story.desc) + '</p>' +
       '<div class="story-meta">' +
@@ -355,7 +354,7 @@
     // بطاقة القصة العشوائية
     const rand = document.createElement('div');
     rand.className = 'story-card card';
-    rand.innerHTML = '<div class="story-cover" style="background:linear-gradient(140deg,#2a3a4a,#0d1420)"><span>🎲</span><span class="play-badge">▶ جرّب حظك</span></div>' +
+    rand.innerHTML = '<div class="story-cover" style="background:linear-gradient(140deg,#2a3a4a,#0d1420)">' + window.IMA_coverArt({ id: '__random' }) + '<span class="play-badge">▶ جرّب حظك</span></div>' +
       '<div class="story-body"><h3>قصة عشوائية</h3><p>لا تعرف ماذا تلعب؟ دع القدر يختار لك مغامرة.</p>' +
       '<div class="story-meta"><span class="chip">🎲 مفاجأة</span></div></div>';
     rand.addEventListener('click', () => {
@@ -419,7 +418,7 @@
     const best = (LS.get('best_scores', {}) || {})[story.id] || 0;
     const played = ((getStats().played || {})[story.id] || 0);
     $('detail-cover').style.background = 'linear-gradient(140deg,' + story.cover.grad[0] + ',' + story.cover.grad[1] + ')';
-    $('detail-emoji').textContent = story.cover.emoji;
+    $('detail-emoji').innerHTML = window.IMA_coverArt(story);
     $('detail-title').textContent = story.title;
     $('detail-desc').textContent = story.desc;
     $('detail-meta').innerHTML =
@@ -486,6 +485,41 @@
     renderNode(true);
   }
 
+  /* لوحة الأدلة: بتظهر في القصص اللي فيها أدلة (زي «الملف ٢٣») */
+  function renderEvidenceBtn() {
+    const btn = $('btn-evidence');
+    if (!btn) return 0;
+    const ev = (Engine.story && Engine.story.evidence) || null;
+    if (!ev) { btn.hidden = true; return 0; }
+    const got = Object.keys(ev).filter(k => Engine.flags && Engine.flags[k]);
+    btn.hidden = false;
+    btn.textContent = '📋';
+    btn.title = 'لوحة الأدلة (' + got.length + '/' + Object.keys(ev).length + ')';
+    btn.setAttribute('aria-label', btn.title);
+    return got.length;
+  }
+  function renderEvidencePanel() {
+    const ev = (Engine.story && Engine.story.evidence) || {};
+    const keys = Object.keys(ev);
+    const list = $('evidence-list');
+    const sub = $('evidence-sub');
+    if (!list) return 0;
+    const got = keys.filter(k => Engine.flags && Engine.flags[k]);
+    const foundRows = got.map(k => '<div class="evidence-row">' +
+      '<span class="ev-icon" aria-hidden="true">🔍</span>' +
+      '<span class="ev-text">' + esc(ev[k]) + '</span></div>').join('');
+    const missing = keys.length - got.length;
+    list.innerHTML = foundRows + (missing > 0
+      ? '<div class="evidence-row locked"><span class="ev-icon" aria-hidden="true">❔</span>' +
+        '<span class="ev-text">وباقي ' + missing + ' دليل لسه مجهولين — كمّل التحقيق وارجع للوحة.</span></div>'
+      : '<div class="evidence-row"><span class="ev-icon" aria-hidden="true">🏅</span>' +
+        '<span class="ev-text">جمعت كل الأدلة. دلوقتي تعرف مين اللي قتل حلمي بك.</span></div>');
+    if (sub) sub.textContent = got.length
+      ? 'جمعت ' + got.length + ' من ' + keys.length + ' دليل. كل دليل بيفتح طريق في التحقيق.'
+      : 'لسه ما جمعتش أي دليل. افحص المكان واسأل الناس.';
+    return got.length;
+  }
+
   function renderStats() {
     const bar = $('stat-bar');
     bar.innerHTML = '';
@@ -522,6 +556,7 @@
     $('scene-icon').textContent = node.icon || '📜';
     $('scene-title').textContent = node.title || '';
     renderStats();
+    renderEvidenceBtn();
     $('progress-fill').style.width = Math.round(Engine.progress() * 100) + '%';
     $('fx-log').innerHTML = '';
     const list = $('choice-list');
@@ -697,6 +732,12 @@
         if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
+    const evBtn = $('btn-evidence');
+    if (evBtn) {
+      evBtn.addEventListener('click', () => { Sound.click(); renderEvidencePanel(); $('evidence-modal').hidden = false; });
+      $('btn-evidence-close').addEventListener('click', () => { $('evidence-modal').hidden = true; });
+      $('evidence-modal').addEventListener('click', e => { if (e.target.id === 'evidence-modal') $('evidence-modal').hidden = true; });
+    }
     $('btn-how-to').addEventListener('click', () => { Sound.click(); show('screen-help'); });
     const twBtn = $('btn-typewriter');
     function paintTw() { if (twBtn) twBtn.textContent = '⌨️ الكتابة التدريجية: ' + (LS.get('typewriter', true) ? 'تشغيل' : 'إيقاف'); }

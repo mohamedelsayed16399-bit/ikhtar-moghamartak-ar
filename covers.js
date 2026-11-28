@@ -1,0 +1,189 @@
+/* أغلفة مرسومة بالكود (SVG) لكل قصة — خفيفة، بدون صور خارجية */
+(function () {
+  'use strict';
+  const V = 'viewBox="0 0 400 110" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"';
+  const stars = (pts, c) => pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${p[2] || 1}" fill="${c || '#f5ead6'}" opacity="${p[3] || .55}"/>`).join('');
+  const C = {};
+
+  /* ١) كنز الفرعون — أهرامات وقمر */
+  C['pharaoh-tomb'] = `<svg ${V}>
+    <defs><linearGradient id="pSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16283a"/><stop offset="1" stop-color="#0a1118"/></linearGradient>
+    <linearGradient id="pSand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2c1c"/><stop offset="1" stop-color="#1a1208"/></linearGradient></defs>
+    <rect width="400" height="110" fill="url(#pSky)"/>
+    ${stars([[30,18,1.2],[70,32,1],[120,14,1.4],[300,20,1.1],[350,30,1],[380,12,1.3],[250,40,1]])}
+    <circle cx="322" cy="30" r="17" fill="#f2e3b6" opacity=".92"/>
+    <circle cx="316" cy="26" r="15" fill="#16283a" opacity=".55"/>
+    <path d="M40 92 L120 26 L200 92 Z" fill="#241a10"/>
+    <path d="M150 92 L230 38 L310 92 Z" fill="#1b130b"/>
+    <path d="M270 92 L340 52 L400 92 Z" fill="#140e08"/>
+    <path d="M0 88 Q100 74 200 86 T400 80 L400 110 L0 110 Z" fill="url(#pSand)"/>
+    <path d="M0 96 Q120 88 240 96 T400 92" stroke="#5a4326" stroke-width="1" fill="none" opacity=".5"/>
+  </svg>`;
+
+  /* ٢) سفينة الضباب — سفينة في الضباب */
+  C['fog-ship'] = `<svg ${V}>
+    <defs><linearGradient id="fSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#243a42"/><stop offset="1" stop-color="#0a1114"/></linearGradient>
+    <linearGradient id="fSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2f36"/><stop offset="1" stop-color="#08100f"/></linearGradient></defs>
+    <rect width="400" height="110" fill="url(#fSky)"/>
+    <circle cx="316" cy="26" r="20" fill="#dbe6dd" opacity=".18"/>
+    <circle cx="316" cy="26" r="10" fill="#eef4ec" opacity=".8"/>
+    <rect x="0" y="84" width="400" height="26" fill="url(#fSea)"/>
+    <g fill="#050a0b">
+      <rect x="150" y="22" width="7" height="62"/>
+      <rect x="196" y="30" width="16" height="30" rx="3"/>
+      <rect x="199" y="20" width="10" height="12"/>
+      <path d="M104 84 L292 84 L268 100 L126 100 Z"/>
+      <rect x="142" y="60" width="76" height="12" rx="2"/>
+    </g>
+    <g fill="#0b1416" stroke="#3d565a" stroke-width="1" opacity=".9">
+      <rect x="158" y="46" width="12" height="9" rx="1"/>
+      <rect x="176" y="46" width="12" height="9" rx="1"/>
+      <rect x="194" y="46" width="12" height="9" rx="1"/>
+      <rect x="212" y="46" width="12" height="9" rx="1"/>
+    </g>
+    <circle cx="164" cy="50" r="1.6" fill="#e8b34b"/><circle cx="182" cy="50" r="1.6" fill="#e8b34b"/>
+    <circle cx="200" cy="50" r="1.6" fill="#e8b34b"/><circle cx="218" cy="50" r="1.6" fill="#e8b34b"/>
+    <ellipse cx="200" cy="74" rx="132" ry="10" fill="#cfe0d8" opacity=".16"/>
+    <ellipse cx="126" cy="92" rx="104" ry="8" fill="#cfe0d8" opacity=".12"/>
+    <ellipse cx="300" cy="62" rx="96" ry="7" fill="#cfe0d8" opacity=".1"/>
+    <path d="M0 100 H400" stroke="#20343a" stroke-width="2"/>
+  </svg>`;
+
+  /* ٣) آخر حارس — سور المدينة والمشعل */
+  C['last-guard'] = `<svg ${V}>
+    <defs><linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2038"/><stop offset="1" stop-color="#0b0b14"/></linearGradient>
+    <radialGradient id="gFire" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffc06a" stop-opacity=".9"/><stop offset="1" stop-color="#ffc06a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a4c"/><stop offset="1" stop-color="#191a26"/></linearGradient></defs>
+    <rect width="400" height="110" fill="url(#gSky)"/>
+    ${stars([[40,20,1],[90,12,1.2],[150,24,1],[250,16,1.1],[330,22,1.2],[380,34,1]])}
+    <circle cx="300" cy="42" r="46" fill="url(#gFire)"/>
+    <rect x="0" y="60" width="400" height="50" fill="url(#gWall)"/>
+    ${[0,44,88,132,176,220,264,308,352].map(x => `<rect x="${x}" y="52" width="26" height="12" rx="1" fill="#3f4054"/>`).join('')}
+    <rect x="284" y="20" width="32" height="52" fill="#2b2c3d"/>
+    <rect x="280" y="14" width="40" height="9" rx="1" fill="#4a4b62"/>
+    <path d="M300 14 q-7 -12 0 -18 q7 9 0 18" fill="#ffc46e"/>
+    <rect x="0" y="86" width="400" height="4" fill="#0e0e18" opacity=".7"/>
+    <path d="M120 60 v26 M180 60 v26 M240 60 v26" stroke="#15161f" stroke-width="2" opacity=".8"/>
+  </svg>`;
+
+  /* ٤) قطار الليل — نفق وقضبان */
+  C['night-train'] = `<svg ${V}>
+    <defs><radialGradient id="tGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff0c0" stop-opacity=".98"/><stop offset=".45" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="tWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1016"/><stop offset="1" stop-color="#04070a"/></linearGradient></defs>
+    <rect width="400" height="110" fill="url(#tWall)"/>
+    <path d="M0 0 H400 V110 H0 Z" fill="#0a0d12"/>
+    <path d="M0 0 L150 0 Q200 46 250 0 L400 0 L400 110 L0 110 Z" fill="#0d1117"/>
+    <path d="M0 110 L150 0 M400 110 L250 0" stroke="#232a33" stroke-width="2" opacity=".8"/>
+    <ellipse cx="200" cy="62" rx="46" ry="34" fill="url(#tGlow)"/>
+    <circle cx="200" cy="62" r="9" fill="#fff4d0"/>
+    <path d="M40 110 L196 64" stroke="#4a5462" stroke-width="3.5"/>
+    <path d="M360 110 L204 64" stroke="#4a5462" stroke-width="3.5"/>
+    <path d="M40 110 L196 64" stroke="#7d8a99" stroke-width="1" opacity=".8"/>
+    <path d="M360 110 L204 64" stroke="#7d8a99" stroke-width="1" opacity=".8"/>
+    ${[0,1,2,3,4,5].map(i => { const t = i/6; const y = 110 - t*46; const half = 160*(1-t)+20; return `<path d="M${200-half} ${y} H${200+half}" stroke="#3a414d" stroke-width="${1.6}" opacity="${.55 - t*.3}"/>`; }).join('')}
+    <circle cx="300" cy="34" r="4" fill="#e05555"/>
+    <circle cx="300" cy="34" r="8" fill="#e05555" opacity=".18"/>
+  </svg>`;
+
+  /* ٥) مدينة الرمل — كثبان ومئذنة مدفونة */
+  C['sand-city'] = `<svg ${V}>
+    <defs><linearGradient id="sSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a2f36"/><stop offset=".55" stop-color="#a05a34"/><stop offset="1" stop-color="#d9a05c"/></linearGradient>
+    <linearGradient id="sDune" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c99456"/><stop offset="1" stop-color="#7a5228"/></linearGradient></defs>
+    <rect width="400" height="110" fill="url(#sSky)"/>
+    <circle cx="110" cy="46" r="26" fill="#f6d79a" opacity=".8"/>
+    <path d="M0 78 Q90 58 180 74 T400 66 L400 110 L0 110 Z" fill="url(#sDune)"/>
+    <path d="M0 92 Q120 78 240 92 T400 86 L400 110 L0 110 Z" fill="#8a5f30"/>
+    <g fill="#5b3c1e">
+      <rect x="250" y="44" width="12" height="40"/>
+      <rect x="246" y="38" width="20" height="7"/>
+      <path d="M252 38 q4 -10 8 0 z"/>
+      <path d="M276 58 a14 14 0 0 1 28 0 z"/>
+      <rect x="286" y="58" width="8" height="22"/>
+      <path d="M310 66 a10 10 0 0 1 20 0 z"/>
+    </g>
+    <path d="M0 100 Q140 88 280 100 T400 96" stroke="#6d4a24" stroke-width="1" fill="none" opacity=".6"/>
+  </svg>`;
+
+  /* ٦) رسالة من الأندلس — قوس وكتاب */
+  C['andalus-letter'] = `<svg ${V}>
+    <defs><linearGradient id="aSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1e33"/><stop offset="1" stop-color="#120c17"/></linearGradient>
+    <linearGradient id="aGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8b34b"/><stop offset="1" stop-color="#a3752a"/></linearGradient></defs>
+    <rect width="400" height="110" fill="url(#aSky)"/>
+    ${stars([[60,18,1],[120,30,1.1],[330,16,1],[370,28,1.2],[250,14,1]])}
+    <path d="M318 24 a12 12 0 1 0 6 22 a10 10 0 1 1 -6 -22" fill="#f0dfb4" opacity=".9"/>
+    <path d="M96 104 V58 a52 52 0 0 1 104 0 V104" fill="none" stroke="url(#aGold)" stroke-width="4" opacity=".9"/>
+    <path d="M112 104 V60 a36 36 0 0 1 72 0 V104" fill="#1a1220" stroke="#7a5a26" stroke-width="1.5"/>
+    <rect x="168" y="72" width="44" height="26" rx="2" fill="#e8dcc0" opacity=".92"/>
+    <path d="M190 72 V98" stroke="#a08a5e" stroke-width="1"/>
+    <path d="M176 80 h10 M176 86 h10 M194 80 h10 M194 86 h10" stroke="#8a7346" stroke-width="1.4"/>
+    <path d="M0 104 H400" stroke="#241a2c" stroke-width="3"/>
+  </svg>`;
+
+  /* ٧) ليلة في المتحف — أعمدة وقناع وكاميرا */
+  C['museum-night'] = `<svg ${V}>
+    <defs><linearGradient id="mSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2c3c"/><stop offset="1" stop-color="#060b11"/></linearGradient>
+    <linearGradient id="mMask" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6da8c"/><stop offset="1" stop-color="#b0822f"/></linearGradient>
+    <linearGradient id="mCase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16242f"/><stop offset="1" stop-color="#0a1119"/></linearGradient></defs>
+    <rect width="400" height="110" fill="url(#mSky)"/>
+    ${stars([[40,16,1],[100,26,1.1],[340,20,1],[300,34,1]])}
+    ${[36,86,314,364].map(x => `<rect x="${x}" y="24" width="20" height="72" fill="#1b2937"/><rect x="${x-5}" y="16" width="30" height="9" fill="#233343"/>`).join('')}
+    <rect x="0" y="94" width="400" height="16" fill="#0c141c"/>
+    <rect x="142" y="18" width="116" height="78" rx="4" fill="url(#mCase)" stroke="#2b3d4d" stroke-width="1.5"/>
+    <path d="M200 30 q-16 0 -18 12 q-2 10 4 14 q-8 4 -6 16 q2 12 20 12 q18 0 20 -12 q2 -12 -6 -16 q6 -4 4 -14 q-2 -12 -18 -12 z" fill="url(#mMask)"/>
+    <path d="M182 30 q18 -10 36 0 l-4 8 q-14 -6 -28 0 z" fill="#1d2c3c" opacity=".55"/>
+    <path d="M186 50 h10 M204 50 h10" stroke="#2a1e08" stroke-width="3" stroke-linecap="round"/>
+    <path d="M200 54 v10" stroke="#8a6a24" stroke-width="1.6"/>
+    <path d="M193 76 q7 5 14 0" stroke="#2a1e08" stroke-width="2.4" fill="none"/>
+    <path d="M192 88 h16" stroke="#8a6a24" stroke-width="2"/>
+    <rect x="140" y="8" width="30" height="12" rx="3" fill="#1b2937"/>
+    <circle cx="164" cy="14" r="2.6" fill="#e05555"/>
+    <path d="M164 14 L214 40" stroke="#e05555" stroke-width="1" opacity=".3"/>
+  </svg>`;
+
+  /* ٨) الملف ٢٣ — مكتب محقق وماكينة طباعة */
+  C['case-23'] = `<svg ${V}>
+    <defs><linearGradient id="cSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#233330"/><stop offset="1" stop-color="#070d0c"/></linearGradient>
+    <linearGradient id="cLamp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9b8" stop-opacity=".62"/><stop offset="1" stop-color="#ffe9b8" stop-opacity="0"/></linearGradient></defs>
+    <rect width="400" height="110" fill="url(#cSky)"/>
+    <path d="M0 92 H400 V110 H0 Z" fill="#0a1211"/>
+    <path d="M234 14 L182 92 L326 92 Z" fill="url(#cLamp)"/>
+    <rect x="226" y="6" width="28" height="10" rx="4" fill="#33463f"/>
+    <rect x="238" y="0" width="3" height="8" fill="#33463f"/>
+    <g fill="#15211e">
+      <rect x="192" y="60" width="100" height="32" rx="3"/>
+      <rect x="202" y="48" width="80" height="13" rx="3"/>
+      <rect x="212" y="38" width="60" height="11" rx="3"/>
+    </g>
+    <g stroke="#4b6a5f" stroke-width="2"><path d="M206 68 h70"/><path d="M206 76 h58"/></g>
+    <rect x="248" y="66" width="22" height="24" rx="2" fill="#f0d089"/>
+    <text x="259" y="83" font-size="13" text-anchor="middle" fill="#1a2a24" font-family="Cairo,sans-serif" font-weight="700">٢٣</text>
+    <g opacity=".95">
+      <rect x="42" y="70" width="46" height="28" rx="2" fill="#e6dcc2"/>
+      <rect x="49" y="77" width="32" height="2" fill="#9c8a63"/>
+      <rect x="49" y="83" width="24" height="2" fill="#9c8a63"/>
+      <rect x="49" y="89" width="28" height="2" fill="#9c8a63"/>
+    </g>
+    <path d="M100 92 q12 -24 0 -36 q-9 -11 2 -20" stroke="#a8c2b6" stroke-width="1.8" fill="none" opacity=".55"/>
+    <circle cx="334" cy="22" r="3" fill="#e05555"/>
+  </svg>`;
+
+  /* غلاف القصة العشوائية */
+  C['__random'] = `<svg ${V}>
+    <defs><linearGradient id="rBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3a4a"/><stop offset="1" stop-color="#0d1420"/></linearGradient></defs>
+    <rect width="400" height="110" fill="url(#rBg)"/>
+    ${stars([[60,24,1],[120,40,1.2],[300,30,1],[350,50,1.1],[200,20,1]])}
+    <g fill="none" stroke="#e8b34b" stroke-width="3" opacity=".85">
+      <rect x="176" y="34" width="48" height="48" rx="10"/>
+      <circle cx="188" cy="48" r="3.4" fill="#e8b34b"/><circle cx="212" cy="48" r="3.4" fill="#e8b34b"/>
+      <circle cx="188" cy="68" r="3.4" fill="#e8b34b"/><circle cx="212" cy="68" r="3.4" fill="#e8b34b"/>
+      <circle cx="200" cy="58" r="3.4" fill="#e8b34b"/>
+    </g>
+  </svg>`;
+
+  window.IMA_COVERS = C;
+  window.IMA_coverArt = function (story) {
+    const svg = C[story && story.id];
+    if (svg) return svg;
+    return '<span>' + ((story && story.cover && story.cover.emoji) || '📖') + '</span>';
+  };
+})();
