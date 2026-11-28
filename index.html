@@ -18,7 +18,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -65,6 +66,7 @@
     <div id="badge-grid" class="badge-grid"></div>
 
     <footer class="home-footer">
+      <button class="btn btn-ghost small" id="btn-how-to">❓ كيف تلعب</button>
       <button class="btn btn-ghost small" id="btn-reset-progress">🗑 مسح كل التقدّم</button>
       <p class="muted">يعمل بالكامل دون إنترنت بعد أول تحميل · مجاني · بلا حسابات</p>
     </footer>
@@ -156,6 +158,47 @@
       <p class="muted">نصيحة: اجعل كل اختيار له ثمن أو مقابل، فالقرارات السهلة لا تصنع قصة.</p>
     </div>
   </div>
+
+  <div id="update-banner" class="update-banner" hidden>
+    <span>🔄 فيه نسخة جديدة من التطبيق</span>
+    <button type="button" id="btn-update">تحديث الآن</button>
+  </div>
+
+  <!-- ======= كيف تلعب ======= -->
+  <section id="screen-help" class="screen">
+    <div class="game-topbar">
+      <button class="icon-btn" id="btn-help-home" aria-label="رجوع للقائمة الرئيسية">↩</button>
+      <div class="game-story-name">كيف تلعب</div>
+      <span class="topbar-spacer" aria-hidden="true"></span>
+    </div>
+    <div class="help-page">
+      <h2>اللعبة في سطر</h2>
+      <p>كل قصة مجموعة مشاهد، وكل مشهد أمامك فيه اختيارات. اختيارك بيغيّر اللي بعده، وبيغيّر نقاطك، وبيوصّلك لنهاية من عدة نهايات. مفيش «طريق صح» واحد — فيه طرق مختلفة ونتايج مختلفة.</p>
+
+      <h3>١. المؤشرات</h3>
+      <p>فوق كل مشهد هتلاقي مؤشرات القصة (صحة، ماء، دراهم، أسرار… إلخ). كل اختيار ممكن يزوّدها أو ينقصها. لو الصحة وصلت صفر، القصة تخلص فورًا.</p>
+
+      <h3>٢. الاختيارات المقفولة 🔒</h3>
+      <p>بعض الاختيارات بتحتاج قيمة معينة (مثلًا «أسرار ٤٥»). لو مش متاحة، هتلاقيها مقفولة — ومعناها إن طريقك في الجولة دي ما وصلكش للحاجة اللي تفتحها.</p>
+
+      <h3>٣. الحظ 🎲</h3>
+      <p>بعض الاختيارات محفوفة بالمخاطر، ونسبتها مكتوبة عليها (مثلًا «نجاح ٦٥٪»). لو فشلت، القصة تروح لمشهد مختلف — مش بالضرورة النهاية.</p>
+
+      <h3>٤. النهايات والشارات 🏆🎖</h3>
+      <p>كل قصة فيها نهايات متعددة. اللي تكتشفه بيتسجل في «النهايات»، وبتفتح شارات مع تقدمك. زرار ℹ على أي قصة بيوريك النهايات اللي لسه ما اكتشفتها.</p>
+
+      <h3>٥. تحدي اليوم والأسبوع 🎯📅</h3>
+      <p>كل يوم (وكل أسبوع) قصة واحدة، وكل اللاعبين بيلعبوها بنفس رميات الحظ بالظبط. يعني نتيجتك بتتقارن بعدل — والرقم القياسي بيتصفّر مع الدورة الجديدة.</p>
+
+      <h3>٦. اكتب قصتك ✍️</h3>
+      <p>من «محرر القصص» تقدر تعمل مشاهد واختيارات وشروط ونهايات من غير أي برمجة، وتلعبها فورًا، وتشاركها برابط واحد مع أي حد.</p>
+
+      <p class="muted">كل حاجة بتتسجل على جهازك أنت بس. مفيش حسابات ولا بيانات بتطلع من المتصفح.</p>
+      <div class="row gap center detail-actions">
+        <button class="btn btn-gold" id="btn-help-play">▶ ابدأ اللعب</button>
+      </div>
+    </div>
+  </section>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 </div>

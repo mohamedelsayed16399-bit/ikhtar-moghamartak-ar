@@ -1,4 +1,4 @@
-const CACHE = 'ima-v7';
+const CACHE = 'ima-v8';
 const ASSETS = [
   './',
   './index.html',
@@ -18,7 +18,11 @@ const ASSETS = [
   './icon-512.png'
 ];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // لا نتفعّل فورًا: ننتظر موافقة المستخدم من زر «تحديث الآن» في الصفحة
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
+});
+self.addEventListener('message', e => {
+  if (e.data === 'skip-waiting') self.skipWaiting();
 });
 self.addEventListener('activate', e => {
   e.waitUntil(

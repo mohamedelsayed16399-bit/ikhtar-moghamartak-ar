@@ -563,6 +563,9 @@
     $('btn-game-home').addEventListener('click', () => { renderHome(); show('screen-home'); });
     $('btn-editor-home').addEventListener('click', () => { renderHome(); show('screen-home'); });
     $('btn-detail-home').addEventListener('click', () => { renderHome(); show('screen-home'); });
+    $('btn-how-to').addEventListener('click', () => { Sound.click(); show('screen-help'); });
+    $('btn-help-home').addEventListener('click', () => { renderHome(); show('screen-home'); });
+    $('btn-help-play').addEventListener('click', () => { renderHome(); show('screen-home'); });
     $('btn-detail-back').addEventListener('click', () => { renderHome(); show('screen-home'); });
     $('btn-restart-story').addEventListener('click', () => {
       if (confirm('تبدأ القصة من الأول؟ سيُحذف تقدّمك الحالي فيها.')) startStory(Engine.story, Engine.customStoryId);
@@ -697,8 +700,35 @@
     show('screen-home');
   }
 
+  /* ====== تحديث التطبيق: نعرض بانر بدل ما نستبدل النسخة تحت إيد المستخدم ====== */
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    let updateReady = false;
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').then(reg => {
+        const offer = worker => {
+          const banner = $('update-banner');
+          if (!banner || !worker) return;
+          updateReady = true;
+          banner.hidden = false;
+          $('btn-update').onclick = () => { worker.postMessage('skip-waiting'); };
+        };
+        if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) offer(nw);
+          });
+        });
+        // فحص التحديثات عند الرجوع للتطبيق
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') reg.update().catch(() => {});
+        });
+      }).catch(() => {});
+    });
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (updateReady) location.reload();
+    });
   }
   document.addEventListener('DOMContentLoaded', boot);
 
