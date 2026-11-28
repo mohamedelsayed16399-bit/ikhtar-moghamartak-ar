@@ -4,7 +4,7 @@
   const { Engine, Sound, LS } = window.IMA;
   const $ = id => document.getElementById(id);
 
-  window.BUILTIN_STORIES = [window.STORY_PHARAOH, window.STORY_FOG, window.STORY_GUARD, window.STORY_TRAIN, window.STORY_SAND, window.STORY_ANDALUS].filter(Boolean);
+  window.BUILTIN_STORIES = [window.STORY_PHARAOH, window.STORY_FOG, window.STORY_GUARD, window.STORY_TRAIN, window.STORY_SAND, window.STORY_ANDALUS, window.STORY_MUSEUM].filter(Boolean);
 
   /* إحصاءات اللاعب */
   function getStats() { return LS.get('stats', { runs: 0, endings: 0, best: 0 }); }
@@ -407,6 +407,7 @@
 
   function typeText(el, text, done) {
     if (typing) { clearInterval(typing); typing = null; }
+    if (!LS.get('typewriter', true)) { el.textContent = text; el.onclick = null; if (done) done(); return; }
     el.textContent = '';
     let i = 0;
     typing = setInterval(() => {
@@ -564,6 +565,15 @@
     $('btn-editor-home').addEventListener('click', () => { renderHome(); show('screen-home'); });
     $('btn-detail-home').addEventListener('click', () => { renderHome(); show('screen-home'); });
     $('btn-how-to').addEventListener('click', () => { Sound.click(); show('screen-help'); });
+    const twBtn = $('btn-typewriter');
+    function paintTw() { if (twBtn) twBtn.textContent = '⌨️ الكتابة التدريجية: ' + (LS.get('typewriter', true) ? 'تشغيل' : 'إيقاف'); }
+    if (twBtn) {
+      paintTw();
+      twBtn.addEventListener('click', () => { LS.set('typewriter', !LS.get('typewriter', true)); paintTw(); toast(LS.get('typewriter', true) ? 'الكتابة التدريجية اتشغلت' : 'النص هيظهر كامل على طول'); });
+    }
+    $('btn-about').addEventListener('click', () => { Sound.click(); show('screen-about'); });
+    $('btn-about-home').addEventListener('click', () => { renderHome(); show('screen-home'); });
+    $('btn-about-play').addEventListener('click', () => { renderHome(); show('screen-home'); });
     $('btn-help-home').addEventListener('click', () => { renderHome(); show('screen-home'); });
     $('btn-help-play').addEventListener('click', () => { renderHome(); show('screen-home'); });
     $('btn-detail-back').addEventListener('click', () => { renderHome(); show('screen-home'); });

@@ -67,6 +67,8 @@
 
     <footer class="home-footer">
       <button class="btn btn-ghost small" id="btn-how-to">❓ كيف تلعب</button>
+      <button class="btn btn-ghost small" id="btn-typewriter">⌨️ الكتابة التدريجية: تشغيل</button>
+      <button class="btn btn-ghost small" id="btn-about">ℹ️ عن التطبيق</button>
       <button class="btn btn-ghost small" id="btn-reset-progress">🗑 مسح كل التقدّم</button>
       <p class="muted">يعمل بالكامل دون إنترنت بعد أول تحميل · مجاني · بلا حسابات</p>
     </footer>
@@ -159,6 +161,36 @@
     </div>
   </div>
 
+  <!-- ======= عن التطبيق ======= -->
+  <section id="screen-about" class="screen">
+    <div class="game-topbar">
+      <button class="icon-btn" id="btn-about-home" aria-label="رجوع للقائمة الرئيسية">↩</button>
+      <div class="game-story-name">عن التطبيق</div>
+      <span class="topbar-spacer" aria-hidden="true"></span>
+    </div>
+    <div class="help-page">
+      <h2>اختار مغامرتك</h2>
+      <p>مكتبة قصص تفاعلية عربية مكتوبة بالفصحى. كل قصة فيها فروع ونهايات متعددة، ونقاط بتتغيّر مع اختياراتك، وشروط لازم تحققها عشان تفتح طرق معيّنة. الهدف بسيط: تقرا قصة، وتكون أنت اللي بتكتب نهايتها.</p>
+
+      <h3>مجاني بالكامل</h3>
+      <p>مفيش اشتراك، مفيش إعلانات، مفيش حسابات، ومفيش أي دفع. التطبيق ملفات ثابتة بتشتغل في المتصفح.</p>
+
+      <h3>الخصوصية</h3>
+      <p>كل حاجة بتتسجل على جهازك أنت بس: تقدّمك، النهايات اللي اكتشفتها، شاراتك، وقصصك اللي كتبتها. مفيش أي بيانات بتتبعت لسيرفر، ومفيش تتبّع ولا تحليلات ولا إعلانات. لو مسحت بيانات المتصفح، بيتسجل معاها تقدّمك — فيه زرار «مسح كل التقدّم» في الأسفل لو حبيت تبدأ من الأول بنفسك.</p>
+
+      <h3>مصادر الصور والأصوات</h3>
+      <p>مفيش ملفات صور أو أصوات خارجية: الرموز من نظام التشغيل، والأصوات بتتولّد في المتصفح لحظيًا. الخطوط من Google Fonts (خطوط Cairo و Amiri) وبتتحمّل من الشبكة أول مرة بس.</p>
+
+      <h3>اكتب قصتك</h3>
+      <p>المحرر جوّه التطبيق بيسمح لك تبني قصة كاملة (مشاهد، اختيارات، شروط، نهايات) من غير أي برمجة، وتلعبها فورًا، وتشاركها برابط. القصص اللي بتكتبها بتفضل على جهازك، والرابط بيلفّ القصة كلها جوّاه.</p>
+
+      <p class="muted">اتعمل بمحبّة للقصص العربية · الإصدار الحالي بيتحدّث باستمرار</p>
+      <div class="row gap center detail-actions">
+        <button class="btn btn-gold" id="btn-about-play">▶ ارجع للقصص</button>
+      </div>
+    </div>
+  </section>
+
   <div id="update-banner" class="update-banner" hidden>
     <span>🔄 فيه نسخة جديدة من التطبيق</span>
     <button type="button" id="btn-update">تحديث الآن</button>
@@ -209,6 +241,7 @@
 <script src="story-train.js"></script>
 <script src="story-sand.js"></script>
 <script src="story-andalus.js"></script>
+<script src="story-museum.js"></script>
 <script src="engine.js"></script>
 <script src="share.js"></script>
 <script src="editor.js"></script>
