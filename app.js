@@ -38,6 +38,7 @@
     const card = document.createElement('div');
     card.className = 'story-card card';
     const trophies = getTrophies();
+    const best = LS.get('best_scores', {});
     const found = trophies[story.id] ? Object.keys(trophies[story.id]).length : 0;
     const total = countEndings(story);
     card.innerHTML =
@@ -49,6 +50,7 @@
         '<span class="chip">⏱ ~' + story.minutes + ' دقيقة</span>' +
         '<span class="chip">📶 ' + story.difficulty + '</span>' +
         '<span class="chip' + (found === total ? ' done' : '') + '">🏆 ' + found + '/' + total + ' نهايات</span>' +
+        (best[story.id] ? '<span class="chip done">⭐ أفضل نتيجة: ' + best[story.id] + '</span>' : '') +
         (custom ? '<span class="chip">✍️ من كتابتك</span>' : '') +
       '</div></div>';
     card.addEventListener('click', () => { Sound.click(); startStory(story, custom ? story.id : null); });
@@ -61,6 +63,19 @@
     const list = $('story-list');
     list.innerHTML = '';
     window.BUILTIN_STORIES.forEach(s => list.appendChild(storyCard(s, false)));
+
+    // بطاقة القصة العشوائية
+    const rand = document.createElement('div');
+    rand.className = 'story-card card';
+    rand.innerHTML = '<div class="story-cover" style="background:linear-gradient(140deg,#2a3a4a,#0d1420)"><span>🎲</span><span class="play-badge">▶ جرّب حظك</span></div>' +
+      '<div class="story-body"><h3>قصة عشوائية</h3><p>لا تعرف ماذا تلعب؟ دع القدر يختار لك مغامرة.</p>' +
+      '<div class="story-meta"><span class="chip">🎲 مفاجأة</span></div></div>';
+    rand.addEventListener('click', () => {
+      Sound.dice();
+      const s = window.BUILTIN_STORIES[Math.floor(Math.random() * window.BUILTIN_STORIES.length)];
+      startStory(s, null);
+    });
+    list.appendChild(rand);
 
     const mine = LS.get('my_stories', []);
     const myList = $('my-story-list');
@@ -148,6 +163,7 @@
         if (typeof c.chance === 'number' && c.chance < 1) html += '<span class="c-chance">🎲 نجاح ' + Math.round(c.chance * 100) + '٪</span>';
         if (c.req) html += '<span class="c-req ' + (met ? 'met' : 'unmet') + '">' + (met ? '✓ ' : '🔒 ') + Engine.reqText(c.req) + '</span>';
         b.innerHTML = html;
+        b.title = 'اختصار لوحة المفاتيح: ' + (idx + 1);
         b.addEventListener('click', () => {
           if (!met) { Sound.bad(); toast('🔒 ' + Engine.reqText(c.req)); return; }
           const res = Engine.choose(idx);
@@ -197,6 +213,9 @@
     if (!ending.ending) return;
     const story = Engine.story;
     unlockEnding(story.id, Engine.nodeId, ending.title);
+    const sc = Engine.score(ending);
+    const best = LS.get('best_scores', {});
+    if (!best[story.id] || sc > best[story.id]) { best[story.id] = sc; LS.set('best_scores', best); }
     Engine.clearSave();
     $('ending-icon').textContent = ending.icon || '🏁';
     $('ending-badge').textContent =
@@ -213,12 +232,13 @@
       c.textContent = d.icon + ' ' + d.name + ': ' + (Engine.stats[d.key] || 0);
       st.appendChild(c);
     });
-    $('ending-score').innerHTML = 'نقاطك في هذه المغامرة<span class="score-num">' + Engine.score(ending) + '</span>';
+    $('ending-score').innerHTML = 'نقاطك في هذه المغامرة<span class="score-num">' + sc + '</span>';
     if (ending.type === 'win') Sound.win(); else if (ending.type === 'death') Sound.lose(); else Sound.good();
     show('screen-ending');
   }
 
   /* ====== المشاركة ====== */
+  let sc = 0;
   function encodeStory(story) {
     return btoa(unescape(encodeURIComponent(JSON.stringify(story))));
   }
@@ -229,7 +249,7 @@
   function shareTextForEnding() {
     const story = Engine.story;
     return 'لعبتُ «' + story.title + '» في «اختار مغامرتك» ووصلتُ إلى: ' +
-      ($('ending-title').textContent) + ' بنتيجة ' + Engine.score({ score: 0 }) + ' نقطة!\n' +
+      ($('ending-title').textContent) + ' بنتيجة ' + sc + ' نقطة!\n' +
       'جرّب أنت: ' + location.origin + location.pathname;
   }
 
@@ -288,6 +308,15 @@
       if (!confirm('يمسح هذا كل التقدّم والنهايات المكتشفة وقصصك المكتوبة. متأكد؟')) return;
       Object.keys(localStorage).filter(k => k.startsWith('ima_')).forEach(k => localStorage.removeItem(k));
       renderHome(); toast('تم المسح');
+    });
+
+    // لوحة المفاتيح: الأرقام 1-9 تختار الاختيارات
+    document.addEventListener('keydown', e => {
+      if (!$('screen-game').classList.contains('active')) return;
+      const n = parseInt(e.key, 10);
+      if (!n || n < 1 || n > 9) return;
+      const choices = document.querySelectorAll('#choice-list .choice:not(.locked)');
+      if (choices[n - 1]) { e.preventDefault(); choices[n - 1].click(); }
     });
 
     // تثبيت PWA
