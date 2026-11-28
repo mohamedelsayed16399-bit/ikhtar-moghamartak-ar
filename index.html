@@ -73,11 +73,11 @@
   <!-- ======= شاشة اللعب ======= -->
   <section id="screen-game" class="screen">
     <div class="game-topbar">
-      <button class="icon-btn" id="btn-game-home" title="القائمة الرئيسية">🏠</button>
+      <button class="icon-btn" id="btn-game-home" title="القائمة الرئيسية" aria-label="رجوع للقائمة الرئيسية">🏠</button>
       <div class="game-story-name" id="game-story-name"></div>
-      <button class="icon-btn" id="btn-restart-story" title="ابدأ من جديد">↻</button>
-      <button class="icon-btn" id="btn-sound" title="الصوت">🔊</button>
-      <button class="icon-btn" id="btn-ambient" title="صوت محيطي هادئ">🎵</button>
+      <button class="icon-btn" id="btn-restart-story" title="ابدأ من جديد" aria-label="ابدأ القصة من جديد">↻</button>
+      <button class="icon-btn" id="btn-sound" title="الصوت" aria-label="تشغيل أو إيقاف الأصوات">🔊</button>
+      <button class="icon-btn" id="btn-ambient" title="صوت محيطي هادئ" aria-label="تشغيل أو إيقاف الصوت المحيطي" aria-pressed="false">🎵</button>
     </div>
 
     <div id="stat-bar" class="stat-bar"></div>
@@ -88,7 +88,7 @@
       <div class="scene-art" id="scene-art"><span id="scene-icon">🌅</span></div>
       <h2 class="scene-title" id="scene-title"></h2>
       <p class="scene-text" id="scene-text"></p>
-      <div id="fx-log" class="fx-log"></div>
+      <div id="fx-log" class="fx-log" aria-live="polite"></div>
       <div id="choice-list" class="choice-list"></div>
     </main>
   </section>
@@ -111,21 +111,40 @@
     </div>
   </section>
 
+  <!-- ======= شاشة تفاصيل القصة ======= -->
+  <section id="screen-detail" class="screen">
+    <div class="game-topbar">
+      <button class="icon-btn" id="btn-detail-home" title="رجوع" aria-label="رجوع للقائمة الرئيسية">↩</button>
+      <div class="game-story-name">تفاصيل القصة</div>
+      <span class="topbar-spacer" aria-hidden="true"></span>
+    </div>
+    <div id="detail-cover" class="detail-cover"><span id="detail-emoji" aria-hidden="true"></span></div>
+    <h2 id="detail-title" class="detail-title"></h2>
+    <p id="detail-desc" class="detail-desc"></p>
+    <div id="detail-meta" class="story-meta detail-meta"></div>
+    <h3 class="section-title small-title">🏁 النهايات</h3>
+    <div id="detail-endings" class="ending-list"></div>
+    <div class="row gap center detail-actions">
+      <button class="btn btn-gold" id="detail-start">▶ ابدأ المغامرة</button>
+      <button class="btn btn-ghost" id="btn-detail-back">🏠 الرئيسية</button>
+    </div>
+  </section>
+
   <!-- ======= شاشة المحرر ======= -->
   <section id="screen-editor" class="screen">
     <div class="game-topbar">
-      <button class="icon-btn" id="btn-editor-home">🏠</button>
+      <button class="icon-btn" id="btn-editor-home" aria-label="رجوع للقائمة الرئيسية">🏠</button>
       <div class="game-story-name">محرر القصص</div>
-      <button class="icon-btn" id="btn-editor-help" title="مساعدة">❓</button>
+      <button class="icon-btn" id="btn-editor-help" title="مساعدة" aria-label="مساعدة المحرر">❓</button>
     </div>
     <div id="editor-root" class="editor-root"></div>
   </section>
 
   <!-- ======= نافذة المساعدة ======= -->
-  <div id="help-modal" class="modal" hidden>
+  <div id="help-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="help-title">
     <div class="modal-card card">
-      <button class="icon-btn modal-close" id="btn-help-close">✖</button>
-      <h2>كيف تكتب قصة؟</h2>
+      <button class="icon-btn modal-close" id="btn-help-close" aria-label="إغلاق المساعدة">✖</button>
+      <h2 id="help-title">كيف تكتب قصة؟</h2>
       <ol class="help-list">
         <li><b>المشاهد:</b> قصتك مجموعة مشاهد، كل مشهد له نص واختيارات. كل اختيار ينقل القارئ إلى مشهد آخر.</li>
         <li><b>النقاط:</b> أضف نقاطًا مثل الصحة والذهب والحكمة. كل اختيار يمكن أن يزيدها أو ينقصها.</li>
@@ -138,7 +157,7 @@
     </div>
   </div>
 
-  <div id="toast" class="toast" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 </div>
 
 <script src="story-pharaoh.js"></script>

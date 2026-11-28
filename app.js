@@ -73,6 +73,14 @@
         (custom ? '<span class="chip">✍️ من كتابتك</span>' : '') +
       '</div></div>';
     card.addEventListener('click', () => { Sound.click(); startStory(story, custom ? story.id : null); });
+    const info = document.createElement('button');
+    info.type = 'button';
+    info.className = 'card-info';
+    info.setAttribute('aria-label', 'تفاصيل قصة ' + story.title);
+    info.title = 'تفاصيل القصة';
+    info.textContent = 'ℹ';
+    info.addEventListener('click', e => { e.stopPropagation(); Sound.click(); openDetail(story); });
+    card.appendChild(info);
     return card;
   }
 
@@ -86,7 +94,7 @@
     { id: 'runs10', icon: '🎮', name: 'لاعب', desc: 'لعبت ١٠ جولات', test: c => c.runs >= 10 },
     { id: 'runs50', icon: '🔥', name: 'مدمن مغامرات', desc: 'لعبت ٥٠ جولة', test: c => c.runs >= 50 },
     { id: 'score200', icon: '⭐', name: 'نتيجة عالية', desc: 'وصلت إلى ٢٠٠ نقطة في مغامرة', test: c => c.best >= 200 },
-    { id: 'daily', icon: '🎯', name: 'تحدي اليوم', desc: 'لعبت تحدي اليوم حتى نهايته', test: c => !!LS.get('challenge_best', null) },
+    { id: 'daily', icon: '🎯', name: 'تحدي اليوم', desc: 'لعبت تحدي اليوم أو الأسبوع حتى نهايته', test: c => !!LS.get('challenge_best', null) || !!LS.get('weekly_best', null) },
     { id: 'writer', icon: '✍️', name: 'كاتب', desc: 'كتبت قصة خاصة بك', test: c => c.stories >= 1 },
     { id: 'explorer', icon: '🧭', name: 'مستكشف', desc: 'لعبت كل القصص الجاهزة', test: c => c.playedAll }
   ];
@@ -188,36 +196,76 @@
     const b = LS.get('challenge_best', null);
     return (b && b.date === dayKey()) ? b : null;
   }
+  /* ====== تحدي الأسبوع ====== */
+  function weekKey() {
+    const d = new Date();
+    const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const day = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - day);
+    const yStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    const week = Math.ceil((((t - yStart) / 86400000) + 1) / 7);
+    return t.getUTCFullYear() + '-W' + String(week).padStart(2, '0');
+  }
+  function weeklyStory() {
+    const list = window.BUILTIN_STORIES;
+    return list[hashStr('weekly-' + weekKey()) % list.length];
+  }
+  function weeklyBest() {
+    const b = LS.get('weekly_best', null);
+    return (b && b.week === weekKey()) ? b : null;
+  }
+
+  let challengeTab = 'daily';
+  function challengeInfo() {
+    if (challengeTab === 'weekly') {
+      return {
+        story: weeklyStory(), kind: 'weekly', key: weekKey(), best: weeklyBest(),
+        note: 'قصة واحدة لكل اللاعبين طول الأسبوع، بنفس رميات الحظ. الرقم القياسي بيتصفّر مع كل أسبوع جديد.',
+        btn: '▶ العب تحدي الأسبوع', bestLabel: 'أفضل نتيجتك هذا الأسبوع'
+      };
+    }
+    return {
+      story: dailyStory(), kind: 'daily', key: dayKey(), best: dailyBest(),
+      note: 'كل اللاعبين اليوم على نفس القصة ونفس رميات الحظ. لا حفظ ولا محاولة ثانية… نفس البذرة للجميع.',
+      btn: '▶ العب تحدي اليوم', bestLabel: 'أفضل نتيجتك اليوم'
+    };
+  }
+
   function renderDaily() {
     const wrap = $('daily-wrap');
     if (!wrap) return;
-    const story = dailyStory();
-    const best = dailyBest();
+    const info = challengeInfo();
+    const story = info.story, best = info.best;
     wrap.innerHTML = '';
     const card = document.createElement('div');
     card.className = 'daily-card card';
     card.innerHTML =
-      '<div class="daily-badge">🎯 تحدي اليوم</div>' +
-      '<div class="daily-main"><div class="daily-emoji">' + story.cover.emoji + '</div>' +
-      '<div class="daily-txt"><h3>' + esc(story.title) + '</h3>' +
-      '<p>كل اللاعبين اليوم على نفس القصة ونفس رميات الحظ. لا حفظ ولا محاولة ثانية… نفس البذرة للجميع.</p></div></div>' +
+      '<div class="daily-tabs" role="tablist" aria-label="نوع التحدي">' +
+        '<button type="button" class="daily-tab' + (challengeTab === 'daily' ? ' active' : '') + '" data-tab="daily" role="tab" aria-selected="' + (challengeTab === 'daily') + '">🎯 تحدي اليوم</button>' +
+        '<button type="button" class="daily-tab' + (challengeTab === 'weekly' ? ' active' : '') + '" data-tab="weekly" role="tab" aria-selected="' + (challengeTab === 'weekly') + '">📅 تحدي الأسبوع</button>' +
+      '</div>' +
+      '<div class="daily-main"><div class="daily-emoji" aria-hidden="true">' + story.cover.emoji + '</div>' +
+      '<div class="daily-txt"><h3>' + esc(story.title) + '</h3><p>' + info.note + '</p></div></div>' +
       '<div class="daily-foot">' +
-        (best ? '<span class="chip done">⭐ أفضل نتيجتك اليوم: ' + best.score + '</span>' : '<span class="chip">لم تلعبها اليوم بعد</span>') +
-        '<button class="btn btn-gold small" id="btn-daily-play">▶ العب تحدي اليوم</button>' +
+        (best ? '<span class="chip done">⭐ ' + info.bestLabel + ': ' + best.score + '</span>' : '<span class="chip">لسه ما لعبتها</span>') +
+        '<button class="btn btn-gold small" id="btn-daily-play">' + info.btn + '</button>' +
       '</div>';
     wrap.appendChild(card);
-    $('btn-daily-play').addEventListener('click', () => {
-      Sound.click();
-      startChallenge(story);
-    });
+    wrap.querySelectorAll('.daily-tab').forEach(b => b.addEventListener('click', () => {
+      Sound.click(); challengeTab = b.dataset.tab; renderDaily();
+    }));
+    $('btn-daily-play').addEventListener('click', () => { Sound.click(); startChallenge(story, info.kind, info.key); });
   }
 
-  function startChallenge(story) {
+  function startChallenge(story, kind, key) {
     bumpRun(story.id);
-    Engine.seed = hashStr('seed-' + dayKey() + '-' + story.id) || 7;
+    kind = kind || 'daily';
+    key = key || (kind === 'weekly' ? weekKey() : dayKey());
+    Engine.seed = hashStr('seed-' + kind + '-' + key + '-' + story.id) || 7;
     Engine.start(story, null);
-    Engine.challengeDate = dayKey();
-    $('game-story-name').textContent = story.title + ' · تحدي اليوم';
+    Engine.challengeKind = kind;
+    Engine.challengeDate = key;
+    $('game-story-name').textContent = story.title + ' · ' + (kind === 'weekly' ? 'تحدي الأسبوع' : 'تحدي اليوم');
     show('screen-game');
     renderNode(true);
   }
@@ -295,6 +343,41 @@
     }
   }
 
+  /* ====== صفحة تفاصيل القصة ====== */
+  function openDetail(story) {
+    const trophies = getTrophies()[story.id] || {};
+    const ends = Object.keys(story.nodes).filter(k => story.nodes[k].ending);
+    const found = ends.filter(k => trophies[k]).length;
+    const best = (LS.get('best_scores', {}) || {})[story.id] || 0;
+    const played = ((getStats().played || {})[story.id] || 0);
+    $('detail-cover').style.background = 'linear-gradient(140deg,' + story.cover.grad[0] + ',' + story.cover.grad[1] + ')';
+    $('detail-emoji').textContent = story.cover.emoji;
+    $('detail-title').textContent = story.title;
+    $('detail-desc').textContent = story.desc;
+    $('detail-meta').innerHTML =
+      '<span class="chip">⏱ ~' + story.minutes + ' دقيقة</span>' +
+      '<span class="chip">📶 ' + story.difficulty + '</span>' +
+      '<span class="chip' + (found === ends.length ? ' done' : '') + '">🏆 ' + found + '/' + ends.length + ' نهاية</span>' +
+      (best ? '<span class="chip done">⭐ أفضل نتيجة: ' + best + '</span>' : '') +
+      (played ? '<span class="chip">🎮 لعبتها ' + played + ' مرة</span>' : '');
+    const list = $('detail-endings');
+    list.innerHTML = '';
+    ends.forEach(k => {
+      const n = story.nodes[k];
+      const got = !!trophies[k];
+      const el = document.createElement('div');
+      el.className = 'ending-row' + (got ? '' : ' locked');
+      const title = String(n.title || '').replace(/^(النهاية الحقيقية: ?|نهاية: ?)/, '');
+      const typeTxt = n.type === 'win' ? 'انتصار' : n.type === 'death' ? 'مأساة' : 'مفتوحة';
+      el.innerHTML = '<span class="er-icon" aria-hidden="true">' + (got ? (n.icon || '🏁') : '❓') + '</span>' +
+        '<span class="er-title">' + (got ? esc(title) : 'نهاية مجهولة') + '</span>' +
+        (got ? '<span class="er-type t-' + (n.type || 'open') + '">' + typeTxt + '</span>' : '<span class="er-type">مقفولة</span>');
+      list.appendChild(el);
+    });
+    $('detail-start').onclick = () => { Sound.click(); startStory(story, null); };
+    show('screen-detail');
+  }
+
   /* ====== اللعب ====== */
   let typing = null;
 
@@ -302,6 +385,7 @@
     bumpRun(story.id);
     Engine.seed = null;
     Engine.challengeDate = null;
+    Engine.challengeKind = null;
     Engine.start(story, customId);
     $('game-story-name').textContent = story.title;
     show('screen-game');
@@ -413,10 +497,20 @@
     announceNewBadges();
     let challengeMsg = '';
     if (Engine.challengeDate) {
-      const prev = LS.get('challenge_best', null);
-      const isNew = !prev || prev.date !== Engine.challengeDate || sc > prev.score;
-      if (isNew) LS.set('challenge_best', { date: Engine.challengeDate, score: sc, title: ending.title, storyId: story.id });
-      challengeMsg = isNew ? '🎯 رقم قياسي جديد في تحدي اليوم: ' + sc : '🎯 تحدي اليوم — أفضل نتيجتك: ' + Math.max(sc, prev ? prev.score : 0);
+      const weekly = Engine.challengeKind === 'weekly';
+      const storeKey = weekly ? 'weekly_best' : 'challenge_best';
+      const field = weekly ? 'week' : 'date';
+      const label = weekly ? 'تحدي الأسبوع' : 'تحدي اليوم';
+      const prev = LS.get(storeKey, null);
+      const isNew = !prev || prev[field] !== Engine.challengeDate || sc > prev.score;
+      if (isNew) {
+        const rec = { score: sc, title: ending.title, storyId: story.id };
+        rec[field] = Engine.challengeDate;
+        LS.set(storeKey, rec);
+      }
+      challengeMsg = isNew
+        ? '🎯 رقم قياسي جديد في ' + label + ': ' + sc
+        : '🎯 ' + label + ' — أفضل نتيجتك: ' + Math.max(sc, prev ? prev.score : 0);
     }
     Engine.clearSave();
     $('ending-icon').textContent = ending.icon || '🏁';
@@ -451,7 +545,7 @@
 
   function shareTextForEnding() {
     const story = Engine.story;
-    const daily = Engine.challengeDate ? ' (تحدي اليوم 🎯)' : '';
+    const daily = Engine.challengeDate ? (Engine.challengeKind === 'weekly' ? ' (تحدي الأسبوع 📅)' : ' (تحدي اليوم 🎯)') : '';
     return 'لعبتُ «' + story.title + '»' + daily + ' في «اختار مغامرتك» ووصلتُ إلى: ' +
       ($('ending-title').textContent) + ' بنتيجة ' + sc + ' نقطة!\n' +
       'جرّب أنت: ' + location.origin + location.pathname;
@@ -468,6 +562,8 @@
     });
     $('btn-game-home').addEventListener('click', () => { renderHome(); show('screen-home'); });
     $('btn-editor-home').addEventListener('click', () => { renderHome(); show('screen-home'); });
+    $('btn-detail-home').addEventListener('click', () => { renderHome(); show('screen-home'); });
+    $('btn-detail-back').addEventListener('click', () => { renderHome(); show('screen-home'); });
     $('btn-restart-story').addEventListener('click', () => {
       if (confirm('تبدأ القصة من الأول؟ سيُحذف تقدّمك الحالي فيها.')) startStory(Engine.story, Engine.customStoryId);
     });
@@ -480,7 +576,7 @@
     });
     $('btn-sound').textContent = Sound.enabled ? '🔊' : '🔇';
     $('btn-ending-replay').addEventListener('click', () => {
-      if (Engine.challengeDate) { startChallenge(Engine.story); return; }
+      if (Engine.challengeDate) { startChallenge(Engine.story, Engine.challengeKind, Engine.challengeDate); return; }
       startStory(Engine.story, Engine.customStoryId);
     });
     $('btn-ending-home').addEventListener('click', () => { renderHome(); show('screen-home'); });
@@ -489,6 +585,7 @@
       if (!ambBtn) return;
       ambBtn.textContent = Sound.ambient ? '🎵' : '🔇';
       ambBtn.classList.toggle('on', !!Sound.ambient);
+      ambBtn.setAttribute('aria-pressed', Sound.ambient ? 'true' : 'false');
       ambBtn.title = Sound.ambient ? 'إيقاف الصوت المحيطي' : 'تشغيل صوت محيطي هادئ';
     }
     if (ambBtn) {

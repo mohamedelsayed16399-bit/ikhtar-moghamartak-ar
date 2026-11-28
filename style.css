@@ -221,3 +221,40 @@ h4.ed-h{margin:18px 0 8px;color:var(--gold);font-size:1rem}
 .badge.on{border-color:rgba(232,179,75,.55);box-shadow:0 0 0 1px rgba(232,179,75,.12) inset}
 .badge.on .b-icon{filter:drop-shadow(0 0 8px rgba(232,179,75,.5))}
 @media (max-width:420px){.badge-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.badge b{font-size:.76rem}.badge span{font-size:.66rem}}
+
+/* ====== تبويبات التحدي ====== */
+.daily-tabs{display:flex;gap:6px;background:rgba(0,0,0,.25);padding:4px;border-radius:999px;align-self:flex-start}
+.daily-tab{font-family:inherit;font-size:.8rem;font-weight:700;padding:6px 12px;border-radius:999px;border:none;background:transparent;color:var(--ink-dim);cursor:pointer}
+.daily-tab.active{background:rgba(232,179,75,.2);color:var(--gold)}
+.daily-tab:hover{color:var(--gold)}
+
+/* ====== زر التفاصيل على البطاقة ====== */
+.story-card{position:relative}
+.card-info{position:absolute;top:8px;left:8px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.45);color:#f5ead6;font-size:.95rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+.card-info:hover{border-color:var(--gold2);color:var(--gold)}
+
+/* ====== صفحة التفاصيل ====== */
+.topbar-spacer{width:42px;flex:none}
+.detail-cover{height:150px;border-radius:18px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;box-shadow:var(--shadow)}
+.detail-cover span{font-size:3.6rem;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}
+.detail-title{font-size:1.7rem;font-weight:900;margin-bottom:8px}
+.detail-desc{color:var(--ink-dim);font-size:.95rem;margin-bottom:14px}
+.detail-meta{margin-bottom:18px}
+.section-title.small-title{font-size:1.05rem;margin:10px 0 12px}
+.ending-list{display:flex;flex-direction:column;gap:8px;margin-bottom:22px}
+.ending-row{display:flex;align-items:center;gap:10px;background:linear-gradient(160deg,var(--card),var(--bg2));border:1px solid #3a2228;border-radius:12px;padding:10px 12px}
+.ending-row .er-icon{font-size:1.15rem;flex:none}
+.ending-row .er-title{flex:1;font-size:.92rem;font-weight:600}
+.ending-row .er-type{font-size:.7rem;color:var(--ink-dim);border:1px solid #3a2228;border-radius:999px;padding:2px 8px;flex:none}
+.ending-row .er-type.t-win{color:var(--green);border-color:#2c5c43}
+.ending-row .er-type.t-death{color:var(--red);border-color:#5c2c2c}
+.ending-row.locked{opacity:.5}
+.ending-row.locked .er-title{color:var(--ink-dim);font-weight:400}
+.detail-actions{margin-bottom:30px}
+
+/* ====== إتاحة (a11y) ====== */
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
+.btn:focus-visible,.icon-btn:focus-visible,.choice:focus-visible,.filter-chip:focus-visible,.daily-tab:focus-visible,.card-info:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
