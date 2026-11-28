@@ -4,7 +4,7 @@
   const { Engine, Sound, LS } = window.IMA;
   const $ = id => document.getElementById(id);
 
-  window.BUILTIN_STORIES = [window.STORY_PHARAOH, window.STORY_FOG, window.STORY_GUARD].filter(Boolean);
+  window.BUILTIN_STORIES = [window.STORY_PHARAOH, window.STORY_FOG, window.STORY_GUARD, window.STORY_TRAIN].filter(Boolean);
 
   /* أسماء النهايات المكتشفة: {storyId: {nodeId: title}} */
   function getTrophies() { return LS.get('trophies', {}); }
