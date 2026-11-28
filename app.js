@@ -4,7 +4,7 @@
   const { Engine, Sound, LS } = window.IMA;
   const $ = id => document.getElementById(id);
 
-  window.BUILTIN_STORIES = [window.STORY_PHARAOH, window.STORY_FOG, window.STORY_GUARD, window.STORY_TRAIN].filter(Boolean);
+  window.BUILTIN_STORIES = [window.STORY_PHARAOH, window.STORY_FOG, window.STORY_GUARD, window.STORY_TRAIN, window.STORY_SAND].filter(Boolean);
 
   /* أسماء النهايات المكتشفة: {storyId: {nodeId: title}} */
   function getTrophies() { return LS.get('trophies', {}); }
@@ -59,7 +59,59 @@
 
   function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
+  /* ====== تحدي اليوم ====== */
+  function dayKey() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function hashStr(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function dailyStory() {
+    const list = window.BUILTIN_STORIES;
+    return list[hashStr('daily-' + dayKey()) % list.length];
+  }
+  function dailyBest() {
+    const b = LS.get('challenge_best', null);
+    return (b && b.date === dayKey()) ? b : null;
+  }
+  function renderDaily() {
+    const wrap = $('daily-wrap');
+    if (!wrap) return;
+    const story = dailyStory();
+    const best = dailyBest();
+    wrap.innerHTML = '';
+    const card = document.createElement('div');
+    card.className = 'daily-card card';
+    card.innerHTML =
+      '<div class="daily-badge">🎯 تحدي اليوم</div>' +
+      '<div class="daily-main"><div class="daily-emoji">' + story.cover.emoji + '</div>' +
+      '<div class="daily-txt"><h3>' + esc(story.title) + '</h3>' +
+      '<p>كل اللاعبين اليوم على نفس القصة ونفس رميات الحظ. لا حفظ ولا محاولة ثانية… نفس البذرة للجميع.</p></div></div>' +
+      '<div class="daily-foot">' +
+        (best ? '<span class="chip done">⭐ أفضل نتيجتك اليوم: ' + best.score + '</span>' : '<span class="chip">لم تلعبها اليوم بعد</span>') +
+        '<button class="btn btn-gold small" id="btn-daily-play">▶ العب تحدي اليوم</button>' +
+      '</div>';
+    wrap.appendChild(card);
+    $('btn-daily-play').addEventListener('click', () => {
+      Sound.click();
+      startChallenge(story);
+    });
+  }
+
+  function startChallenge(story) {
+    Engine.seed = hashStr('seed-' + dayKey() + '-' + story.id) || 7;
+    Engine.start(story, null);
+    Engine.challengeDate = dayKey();
+    $('game-story-name').textContent = story.title + ' · تحدي اليوم';
+    show('screen-game');
+    renderNode(true);
+  }
+
   function renderHome() {
+    renderDaily();
     const list = $('story-list');
     list.innerHTML = '';
     window.BUILTIN_STORIES.forEach(s => list.appendChild(storyCard(s, false)));
@@ -89,6 +141,12 @@
 
     // قاعة النهايات
     const tr = $('trophy-room');
+    let foundAll = 0, totalAll = 0;
+    window.BUILTIN_STORIES.forEach(st => {
+      Object.keys(st.nodes).forEach(nid => { if (st.nodes[nid].ending) { totalAll++; if (getTrophies()[st.id] && getTrophies()[st.id][nid]) foundAll++; } });
+    });
+    const tt = $('trophy-title');
+    if (tt) tt.textContent = '🏆 النهايات التي اكتشفتها (' + foundAll + '/' + totalAll + ')';
     tr.innerHTML = '';
     window.BUILTIN_STORIES.forEach(story => {
       Object.keys(story.nodes).forEach(nid => {
@@ -109,6 +167,8 @@
   let typing = null;
 
   function startStory(story, customId) {
+    Engine.seed = null;
+    Engine.challengeDate = null;
     Engine.start(story, customId);
     $('game-story-name').textContent = story.title;
     show('screen-game');
@@ -216,6 +276,13 @@
     const sc = Engine.score(ending);
     const best = LS.get('best_scores', {});
     if (!best[story.id] || sc > best[story.id]) { best[story.id] = sc; LS.set('best_scores', best); }
+    let challengeMsg = '';
+    if (Engine.challengeDate) {
+      const prev = LS.get('challenge_best', null);
+      const isNew = !prev || prev.date !== Engine.challengeDate || sc > prev.score;
+      if (isNew) LS.set('challenge_best', { date: Engine.challengeDate, score: sc, title: ending.title, storyId: story.id });
+      challengeMsg = isNew ? '🎯 رقم قياسي جديد في تحدي اليوم: ' + sc : '🎯 تحدي اليوم — أفضل نتيجتك: ' + Math.max(sc, prev ? prev.score : 0);
+    }
     Engine.clearSave();
     $('ending-icon').textContent = ending.icon || '🏁';
     $('ending-badge').textContent =
@@ -232,7 +299,8 @@
       c.textContent = d.icon + ' ' + d.name + ': ' + (Engine.stats[d.key] || 0);
       st.appendChild(c);
     });
-    $('ending-score').innerHTML = 'نقاطك في هذه المغامرة<span class="score-num">' + sc + '</span>';
+    $('ending-score').innerHTML = 'نقاطك في هذه المغامرة<span class="score-num">' + sc + '</span>' +
+      (challengeMsg ? '<div class="challenge-line">' + challengeMsg + '</div>' : '');
     if (ending.type === 'win') Sound.win(); else if (ending.type === 'death') Sound.lose(); else Sound.good();
     show('screen-ending');
   }
@@ -248,7 +316,8 @@
 
   function shareTextForEnding() {
     const story = Engine.story;
-    return 'لعبتُ «' + story.title + '» في «اختار مغامرتك» ووصلتُ إلى: ' +
+    const daily = Engine.challengeDate ? ' (تحدي اليوم 🎯)' : '';
+    return 'لعبتُ «' + story.title + '»' + daily + ' في «اختار مغامرتك» ووصلتُ إلى: ' +
       ($('ending-title').textContent) + ' بنتيجة ' + sc + ' نقطة!\n' +
       'جرّب أنت: ' + location.origin + location.pathname;
   }
@@ -273,7 +342,10 @@
       $('btn-sound').textContent = Sound.enabled ? '🔊' : '🔇';
     });
     $('btn-sound').textContent = Sound.enabled ? '🔊' : '🔇';
-    $('btn-ending-replay').addEventListener('click', () => startStory(Engine.story, Engine.customStoryId));
+    $('btn-ending-replay').addEventListener('click', () => {
+      if (Engine.challengeDate) { startChallenge(Engine.story); return; }
+      startStory(Engine.story, Engine.customStoryId);
+    });
     $('btn-ending-home').addEventListener('click', () => { renderHome(); show('screen-home'); });
     $('btn-ending-share').addEventListener('click', () => {
       const txt = shareTextForEnding();

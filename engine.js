@@ -45,10 +45,20 @@
     visited: 0,
     startedAt: 0,
     customStoryId: null, // عند لعب قصة مستخدم
+    seed: null,          // بذرة عشوائية ثابتة (تحدي اليوم)
+    _seedState: 0,
 
     progressKey() { return 'save_' + (this.customStoryId ? 'custom_' + this.customStoryId : this.story.id); },
 
+    /* مولّد أرقام عشوائية قابل للتثبيت بالبذرة */
+    rand() {
+      if (this.seed === null || this.seed === undefined) return Math.random();
+      this._seedState = (this._seedState * 1664525 + 1013904223) >>> 0;
+      return this._seedState / 4294967296;
+    },
+
     start(story, customId) {
+      this._seedState = (this.seed >>> 0) || 1;
       this.story = story;
       this.customStoryId = customId || null;
       this.nodeId = story.start;
@@ -144,7 +154,7 @@
       if (!c || !this.reqMet(c.req)) return null;
       let to = c.to, roll = null;
       if (typeof c.chance === 'number' && c.chance < 1) {
-        const r = Math.random();
+        const r = this.rand();
         const ok = r < c.chance;
         roll = { ok, value: Math.round(r * 100), need: Math.round(c.chance * 100) };
         if (!ok) {
