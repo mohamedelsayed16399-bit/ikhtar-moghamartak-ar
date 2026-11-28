@@ -204,3 +204,20 @@ h4.ed-h{margin:18px 0 8px;color:var(--gold);font-size:1rem}
 .stat-pill span{font-size:.72rem;color:var(--ink-dim)}
 .icon-btn.on{border-color:var(--gold2);background:rgba(232,179,75,.14);box-shadow:0 0 0 1px rgba(232,179,75,.25) inset}
 @media (max-width:420px){.stat-pill b{font-size:1.05rem}.stat-pill{padding:8px 6px}}
+
+/* ====== تصفية القصص ====== */
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.filter-chip{font-family:inherit;font-size:.82rem;font-weight:600;padding:7px 13px;border-radius:999px;cursor:pointer;background:transparent;border:1px solid #3a2228;color:var(--ink-dim)}
+.filter-chip:hover{border-color:var(--gold2);color:var(--gold)}
+.filter-chip.active{background:rgba(232,179,75,.16);border-color:var(--gold2);color:var(--gold)}
+
+/* ====== الشارات ====== */
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.badge{background:linear-gradient(160deg,var(--card),var(--bg2));border:1px solid #3a2228;border-radius:14px;padding:12px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.badge .b-icon{font-size:1.6rem;line-height:1.2}
+.badge b{font-size:.86rem;color:var(--ink)}
+.badge span{font-size:.7rem;color:var(--ink-dim);line-height:1.45}
+.badge.locked{opacity:.45;filter:grayscale(.6)}
+.badge.on{border-color:rgba(232,179,75,.55);box-shadow:0 0 0 1px rgba(232,179,75,.12) inset}
+.badge.on .b-icon{filter:drop-shadow(0 0 8px rgba(232,179,75,.5))}
+@media (max-width:420px){.badge-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.badge b{font-size:.76rem}.badge span{font-size:.66rem}}

@@ -4,11 +4,16 @@
   const { Engine, Sound, LS } = window.IMA;
   const $ = id => document.getElementById(id);
 
-  window.BUILTIN_STORIES = [window.STORY_PHARAOH, window.STORY_FOG, window.STORY_GUARD, window.STORY_TRAIN, window.STORY_SAND].filter(Boolean);
+  window.BUILTIN_STORIES = [window.STORY_PHARAOH, window.STORY_FOG, window.STORY_GUARD, window.STORY_TRAIN, window.STORY_SAND, window.STORY_ANDALUS].filter(Boolean);
 
   /* إحصاءات اللاعب */
   function getStats() { return LS.get('stats', { runs: 0, endings: 0, best: 0 }); }
-  function bumpRun() { const s = getStats(); s.runs = (s.runs || 0) + 1; LS.set('stats', s); }
+  function bumpRun(storyId) {
+    const s = getStats();
+    s.runs = (s.runs || 0) + 1;
+    if (storyId) { s.played = s.played || {}; s.played[storyId] = (s.played[storyId] || 0) + 1; }
+    LS.set('stats', s);
+  }
   function refreshStats(sc) {
     const s = getStats();
     let found = 0;
@@ -73,6 +78,98 @@
 
   function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
+  /* ====== الشارات ====== */
+  const BADGES = [
+    { id: 'first', icon: '🥇', name: 'أول نهاية', desc: 'وصلت إلى نهاية أول مغامرة', test: c => c.endings >= 1 },
+    { id: 'ten', icon: '🏅', name: 'جامع النهايات', desc: 'اكتشفت ١٠ نهايات مختلفة', test: c => c.endings >= 10 },
+    { id: 'master', icon: '👑', name: 'سيد قصة', desc: 'اكتشفت كل نهايات قصة واحدة', test: c => c.allOne },
+    { id: 'runs10', icon: '🎮', name: 'لاعب', desc: 'لعبت ١٠ جولات', test: c => c.runs >= 10 },
+    { id: 'runs50', icon: '🔥', name: 'مدمن مغامرات', desc: 'لعبت ٥٠ جولة', test: c => c.runs >= 50 },
+    { id: 'score200', icon: '⭐', name: 'نتيجة عالية', desc: 'وصلت إلى ٢٠٠ نقطة في مغامرة', test: c => c.best >= 200 },
+    { id: 'daily', icon: '🎯', name: 'تحدي اليوم', desc: 'لعبت تحدي اليوم حتى نهايته', test: c => !!LS.get('challenge_best', null) },
+    { id: 'writer', icon: '✍️', name: 'كاتب', desc: 'كتبت قصة خاصة بك', test: c => c.stories >= 1 },
+    { id: 'explorer', icon: '🧭', name: 'مستكشف', desc: 'لعبت كل القصص الجاهزة', test: c => c.playedAll }
+  ];
+
+  function badgeCtx() {
+    const s = getStats();
+    let found = 0, allOne = false;
+    window.BUILTIN_STORIES.forEach(st => {
+      const ends = Object.keys(st.nodes).filter(n => st.nodes[n].ending).length;
+      const got = getTrophies()[st.id] ? Object.keys(getTrophies()[st.id]).length : 0;
+      found += got;
+      if (ends && got >= ends) allOne = true;
+    });
+    const played = s.played || {};
+    return {
+      endings: found, allOne, runs: s.runs || 0, best: s.best || 0,
+      stories: (LS.get('my_stories', []) || []).length,
+      playedAll: window.BUILTIN_STORIES.length > 0 && window.BUILTIN_STORIES.every(st => played[st.id])
+    };
+  }
+
+  function renderBadges() {
+    const grid = $('badge-grid');
+    if (!grid) return 0;
+    const ctx = badgeCtx();
+    grid.innerHTML = '';
+    let on = 0;
+    BADGES.forEach(b => {
+      const unlocked = !!b.test(ctx);
+      if (unlocked) on++;
+      const el = document.createElement('div');
+      el.className = 'badge' + (unlocked ? ' on' : ' locked');
+      el.innerHTML = '<div class="b-icon">' + (unlocked ? b.icon : '🔒') + '</div><b>' + b.name + '</b><span>' + b.desc + '</span>';
+      grid.appendChild(el);
+    });
+    const t = $('badge-title');
+    if (t) t.textContent = '🎖 الشارات (' + on + '/' + BADGES.length + ')';
+    return on;
+  }
+
+  function announceNewBadges() {
+    const ctx = badgeCtx();
+    const now = BADGES.filter(b => b.test(ctx)).map(b => b.id);
+    const seen = LS.get('badges_seen', []);
+    const fresh = now.filter(id => seen.indexOf(id) === -1);
+    LS.set('badges_seen', now);
+    if (fresh.length) {
+      const b = BADGES.find(x => x.id === fresh[0]);
+      if (b) setTimeout(() => toast('🎖 شارة جديدة: ' + b.name, 3400), 1000);
+    }
+  }
+
+  /* ====== تصفية القصص ====== */
+  let storyFilter = 'all';
+  const FILTERS = [
+    { id: 'all', label: 'الكل' },
+    { id: 'short', label: '⏱ ≤ ١٥ دقيقة' },
+    { id: 'long', label: '🕰 ≥ ١٨ دقيقة' },
+    { id: 'mid', label: '🌿 متوسطة' },
+    { id: 'hard', label: '🔥 صعبة' }
+  ];
+  function filterStories(list) {
+    return list.filter(s => {
+      if (storyFilter === 'short') return s.minutes <= 15;
+      if (storyFilter === 'long') return s.minutes >= 18;
+      if (storyFilter === 'mid') return s.difficulty === 'متوسطة';
+      if (storyFilter === 'hard') return s.difficulty === 'صعبة';
+      return true;
+    });
+  }
+  function renderFilterRow() {
+    const row = $('story-filter');
+    if (!row) return;
+    row.innerHTML = '';
+    FILTERS.forEach(f => {
+      const b = document.createElement('button');
+      b.className = 'filter-chip' + (storyFilter === f.id ? ' active' : '');
+      b.textContent = f.label;
+      b.addEventListener('click', () => { Sound.click(); storyFilter = f.id; renderHome(); });
+      row.appendChild(b);
+    });
+  }
+
   /* ====== تحدي اليوم ====== */
   function dayKey() {
     const d = new Date();
@@ -116,7 +213,7 @@
   }
 
   function startChallenge(story) {
-    bumpRun();
+    bumpRun(story.id);
     Engine.seed = hashStr('seed-' + dayKey() + '-' + story.id) || 7;
     Engine.start(story, null);
     Engine.challengeDate = dayKey();
@@ -127,9 +224,17 @@
 
   function renderHome() {
     renderDaily();
+    renderFilterRow();
     const list = $('story-list');
     list.innerHTML = '';
-    window.BUILTIN_STORIES.forEach(s => list.appendChild(storyCard(s, false)));
+    const shown = filterStories(window.BUILTIN_STORIES);
+    shown.forEach(s => list.appendChild(storyCard(s, false)));
+    if (!shown.length) {
+      const empty = document.createElement('p');
+      empty.className = 'muted';
+      empty.textContent = 'مفيش قصة بالمواصفات دي — جرّب فلتر تاني.';
+      list.appendChild(empty);
+    }
 
     // بطاقة القصة العشوائية
     const rand = document.createElement('div');
@@ -177,6 +282,8 @@
       });
     });
 
+    renderBadges();
+
     // شريط الإحصاءات
     const strip = $('stats-strip');
     if (strip) {
@@ -192,7 +299,7 @@
   let typing = null;
 
   function startStory(story, customId) {
-    bumpRun();
+    bumpRun(story.id);
     Engine.seed = null;
     Engine.challengeDate = null;
     Engine.start(story, customId);
@@ -303,6 +410,7 @@
     const best = LS.get('best_scores', {});
     if (!best[story.id] || sc > best[story.id]) { best[story.id] = sc; LS.set('best_scores', best); }
     refreshStats(sc);
+    announceNewBadges();
     let challengeMsg = '';
     if (Engine.challengeDate) {
       const prev = LS.get('challenge_best', null);
