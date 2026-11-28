@@ -33,7 +33,54 @@
     page() { this.ensure(); this.tone(440, 0.06, 'triangle', 0.04); this.tone(550, 0.08, 'triangle', 0.04, 0.05); },
     dice() { this.ensure(); for (let i = 0; i < 5; i++) this.tone(300 + Math.random() * 500, 0.05, 'square', 0.03, i * 0.07); },
     win() { this.ensure(); [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.22, 'sine', 0.07, i * 0.12)); },
-    lose() { this.ensure(); [392, 330, 262, 196].forEach((f, i) => this.tone(f, 0.28, 'sine', 0.06, i * 0.16)); }
+    lose() { this.ensure(); [392, 330, 262, 196].forEach((f, i) => this.tone(f, 0.28, 'sine', 0.06, i * 0.16)); },
+
+    /* ====== صوت محيطي هادئ (يشتغل بالإيماءة فقط) ====== */
+    ambient: LS.get('ambient', false),
+    _amb: null,
+    toggleAmbient() {
+      this.ambient = !this.ambient;
+      LS.set('ambient', this.ambient);
+      if (this.ambient) this.ambientStart(); else this.ambientStop();
+      return this.ambient;
+    },
+    ambientStart() {
+      if (!this.enabled) return;
+      this.ensure();
+      if (!this.ctx || this._amb) return;
+      const ctx = this.ctx;
+      const master = ctx.createGain();
+      master.gain.value = 0.0001;
+      master.connect(ctx.destination);
+      const oscs = [110, 164.81, 220].map((f, i) => {
+        const o = ctx.createOscillator();
+        o.type = i === 2 ? 'triangle' : 'sine';
+        o.frequency.value = f;
+        const g = ctx.createGain();
+        g.gain.value = i === 2 ? 0.12 : 0.28;
+        o.connect(g); g.connect(master); o.start();
+        return o;
+      });
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 0.05;
+      const lfoGain = ctx.createGain();
+      lfoGain.gain.value = 0.012;
+      lfo.connect(lfoGain); lfoGain.connect(master.gain); lfo.start();
+      master.gain.setTargetAtTime(0.032, ctx.currentTime, 1.4);
+      this._amb = { master, oscs, lfo };
+    },
+    ambientStop() {
+      const a = this._amb;
+      this._amb = null;
+      if (!a || !this.ctx) return;
+      try {
+        a.master.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.4);
+        setTimeout(() => {
+          a.oscs.forEach(o => { try { o.stop(); } catch (e) {} });
+          try { a.lfo.stop(); } catch (e) {}
+        }, 900);
+      } catch (e) {}
+    }
   };
 
   /* ====== حالة اللعب ====== */

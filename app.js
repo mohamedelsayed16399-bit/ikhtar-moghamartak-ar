@@ -6,6 +6,20 @@
 
   window.BUILTIN_STORIES = [window.STORY_PHARAOH, window.STORY_FOG, window.STORY_GUARD, window.STORY_TRAIN, window.STORY_SAND].filter(Boolean);
 
+  /* إحصاءات اللاعب */
+  function getStats() { return LS.get('stats', { runs: 0, endings: 0, best: 0 }); }
+  function bumpRun() { const s = getStats(); s.runs = (s.runs || 0) + 1; LS.set('stats', s); }
+  function refreshStats(sc) {
+    const s = getStats();
+    let found = 0;
+    window.BUILTIN_STORIES.forEach(st => {
+      Object.keys(st.nodes).forEach(nid => { if (st.nodes[nid].ending && getTrophies()[st.id] && getTrophies()[st.id][nid]) found++; });
+    });
+    s.endings = found;
+    s.best = Math.max(s.best || 0, sc || 0);
+    LS.set('stats', s);
+  }
+
   /* أسماء النهايات المكتشفة: {storyId: {nodeId: title}} */
   function getTrophies() { return LS.get('trophies', {}); }
   function unlockEnding(storyId, nodeId, title) {
@@ -102,6 +116,7 @@
   }
 
   function startChallenge(story) {
+    bumpRun();
     Engine.seed = hashStr('seed-' + dayKey() + '-' + story.id) || 7;
     Engine.start(story, null);
     Engine.challengeDate = dayKey();
@@ -161,12 +176,23 @@
         tr.appendChild(el);
       });
     });
+
+    // شريط الإحصاءات
+    const strip = $('stats-strip');
+    if (strip) {
+      const s = getStats();
+      strip.innerHTML =
+        '<div class="stat-pill"><b>' + (s.runs || 0) + '</b><span>جولة</span></div>' +
+        '<div class="stat-pill"><b>' + foundAll + '/' + totalAll + '</b><span>نهاية</span></div>' +
+        '<div class="stat-pill"><b>' + (s.best || 0) + '</b><span>أفضل نتيجة</span></div>';
+    }
   }
 
   /* ====== اللعب ====== */
   let typing = null;
 
   function startStory(story, customId) {
+    bumpRun();
     Engine.seed = null;
     Engine.challengeDate = null;
     Engine.start(story, customId);
@@ -276,6 +302,7 @@
     const sc = Engine.score(ending);
     const best = LS.get('best_scores', {});
     if (!best[story.id] || sc > best[story.id]) { best[story.id] = sc; LS.set('best_scores', best); }
+    refreshStats(sc);
     let challengeMsg = '';
     if (Engine.challengeDate) {
       const prev = LS.get('challenge_best', null);
@@ -340,6 +367,8 @@
       Sound.enabled = !Sound.enabled;
       LS.set('sound', Sound.enabled);
       $('btn-sound').textContent = Sound.enabled ? '🔊' : '🔇';
+      if (!Sound.enabled) Sound.ambientStop();
+      else if (Sound.ambient) Sound.ambientStart();
     });
     $('btn-sound').textContent = Sound.enabled ? '🔊' : '🔇';
     $('btn-ending-replay').addEventListener('click', () => {
@@ -347,6 +376,44 @@
       startStory(Engine.story, Engine.customStoryId);
     });
     $('btn-ending-home').addEventListener('click', () => { renderHome(); show('screen-home'); });
+    const ambBtn = $('btn-ambient');
+    function paintAmbient() {
+      if (!ambBtn) return;
+      ambBtn.textContent = Sound.ambient ? '🎵' : '🔇';
+      ambBtn.classList.toggle('on', !!Sound.ambient);
+      ambBtn.title = Sound.ambient ? 'إيقاف الصوت المحيطي' : 'تشغيل صوت محيطي هادئ';
+    }
+    if (ambBtn) {
+      paintAmbient();
+      ambBtn.addEventListener('click', () => { Sound.toggleAmbient(); paintAmbient(); toast(Sound.ambient ? '🎵 صوت محيطي هادئ' : 'إيقاف الصوت المحيطي'); });
+    }
+
+    $('btn-ending-image').addEventListener('click', async () => {
+      const btn = $('btn-ending-image');
+      const story = Engine.story;
+      const found = (getTrophies()[story.id] ? Object.keys(getTrophies()[story.id]).length : 0);
+      let total = 0;
+      Object.keys(story.nodes).forEach(nid => { if (story.nodes[nid].ending) total++; });
+      const endingNode = (Engine.nodeId !== '__death' && story.nodes[Engine.nodeId]) || window.IMA.GENERIC_DEATH;
+      btn.disabled = true;
+      try {
+        const res = await window.IMAShare.shareOrDownload({
+          storyTitle: story.title, storyId: story.id,
+          endingTitle: String(endingNode.title || '').replace(/^نهاية: ?/, ''),
+          type: endingNode.type || 'open',
+          typeLabel: endingNode.type === 'win' ? 'نهاية منتصرة' : endingNode.type === 'death' ? 'نهاية مأساوية' : 'نهاية مفتوحة',
+          score: sc,
+          stats: (story.stats || []).map(d => ({ name: d.name, value: Engine.stats[d.key] || 0 })),
+          found: found, total: total,
+          url: location.host + location.pathname,
+          shareText: shareTextForEnding()
+        });
+        if (res === 'downloaded') toast('🖼 نزلت صورة النتيجة — شاركها أين تريد');
+        else if (res === 'shared') toast('📤 تم');
+      } catch (e) { toast('تعذّر إنشاء الصورة'); }
+      btn.disabled = false;
+    });
+
     $('btn-ending-share').addEventListener('click', () => {
       const txt = shareTextForEnding();
       if (navigator.share) { navigator.share({ text: txt }).catch(() => {}); }

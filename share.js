@@ -1,0 +1,148 @@
+/* توليد صورة نتيجة قابلة للمشاركة (Canvas) */
+(function () {
+  'use strict';
+  const W = 1080, H = 1080;
+
+  function wrapText(ctx, text, maxW) {
+    const words = String(text || '').split(/\s+/);
+    const lines = [];
+    let cur = '';
+    words.forEach(w => {
+      const t = cur ? cur + ' ' + w : w;
+      if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; }
+      else cur = t;
+    });
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  async function buildCard(data) {
+    if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+    ctx.direction = 'rtl';
+    ctx.textAlign = 'center';
+
+    // خلفية متدرجة
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#331a20'); g.addColorStop(0.5, '#180c0f'); g.addColorStop(1, '#0a0506');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    // هالة ذهبية
+    const rg = ctx.createRadialGradient(W / 2, 330, 30, W / 2, 330, 640);
+    rg.addColorStop(0, 'rgba(232,179,75,.22)'); rg.addColorStop(1, 'rgba(232,179,75,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+
+    // إطار
+    ctx.strokeStyle = 'rgba(232,179,75,.32)'; ctx.lineWidth = 4;
+    roundRect(ctx, 40, 40, W - 80, H - 80, 34); ctx.stroke();
+
+    // رأس الصفحة
+    ctx.fillStyle = 'rgba(232,179,75,.9)';
+    ctx.font = '600 34px Cairo, system-ui, sans-serif';
+    ctx.fillText('اختار مغامرتك', W / 2, 130);
+
+    // اسم القصة
+    ctx.fillStyle = 'rgba(245,234,214,.72)';
+    ctx.font = '600 40px Cairo, system-ui, sans-serif';
+    ctx.fillText(data.storyTitle, W / 2, 200);
+
+    // نوع النهاية
+    ctx.fillStyle = data.type === 'win' ? '#59c98a' : data.type === 'death' ? '#e05555' : '#c8b598';
+    ctx.font = '700 30px Cairo, system-ui, sans-serif';
+    ctx.fillText(data.typeLabel, W / 2, 268);
+
+    // عنوان النهاية
+    ctx.fillStyle = '#f0d79a';
+    ctx.font = '900 68px Cairo, system-ui, sans-serif';
+    const titleLines = wrapText(ctx, data.endingTitle, W - 220).slice(0, 3);
+    let ty = 350;
+    titleLines.forEach(l => { ctx.fillText(l, W / 2, ty); ty += 84; });
+
+    // فاصل
+    ctx.strokeStyle = 'rgba(232,179,75,.35)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(W / 2 - 90, ty + 10); ctx.lineTo(W / 2 + 90, ty + 10); ctx.stroke();
+
+    // النقاط
+    ctx.fillStyle = 'rgba(245,234,214,.6)';
+    ctx.font = '600 30px Cairo, system-ui, sans-serif';
+    ctx.fillText('نقاط المغامرة', W / 2, ty + 76);
+    ctx.fillStyle = '#e8b34b';
+    ctx.font = '900 118px Cairo, system-ui, sans-serif';
+    ctx.fillText(String(data.score), W / 2, ty + 196);
+
+    // مؤشرات
+    const stats = (data.stats || []).slice(0, 4);
+    if (stats.length) {
+      const cw = 196, gap = 18, total = stats.length * cw + (stats.length - 1) * gap;
+      let x = (W - total) / 2;
+      const y = ty + 246;
+      stats.forEach(s => {
+        ctx.fillStyle = 'rgba(232,179,75,.08)';
+        roundRect(ctx, x, y, cw, 96, 18); ctx.fill();
+        ctx.strokeStyle = 'rgba(232,179,75,.28)'; ctx.lineWidth = 2;
+        roundRect(ctx, x, y, cw, 96, 18); ctx.stroke();
+        ctx.fillStyle = 'rgba(245,234,214,.66)';
+        ctx.font = '600 24px Cairo, system-ui, sans-serif';
+        ctx.fillText(s.name, x + cw / 2, y + 38);
+        ctx.fillStyle = '#f5ead6';
+        ctx.font = '900 34px Cairo, system-ui, sans-serif';
+        ctx.fillText(String(s.value), x + cw / 2, y + 78);
+        x += cw + gap;
+      });
+    }
+
+    // التقدّم في النهايات
+    ctx.fillStyle = 'rgba(245,234,214,.55)';
+    ctx.font = '600 28px Cairo, system-ui, sans-serif';
+    ctx.fillText('اكتشفتُ ' + data.found + ' من ' + data.total + ' نهاية', W / 2, H - 176);
+
+    // رابط اللعب
+    ctx.fillStyle = 'rgba(232,179,75,.85)';
+    ctx.font = '600 26px Cairo, system-ui, sans-serif';
+    ctx.fillText(data.url, W / 2, H - 112);
+    ctx.fillStyle = 'rgba(245,234,214,.4)';
+    ctx.font = '400 22px Cairo, system-ui, sans-serif';
+    ctx.fillText('قصص تفاعلية عربية مجانية', W / 2, H - 70);
+
+    return new Promise(resolve => c.toBlob(resolve, 'image/jpeg', 0.93));
+  }
+
+  function fileName(data) {
+    return 'natija-' + (data.storyId || 'story') + '-' + data.score + '.jpg';
+  }
+
+  async function shareOrDownload(data) {
+    const blob = await buildCard(data);
+    if (!blob) throw new Error('no-blob');
+    const file = new File([blob], fileName(data), { type: 'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], text: data.shareText || '' }); return 'shared'; }
+      catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = fileName(data);
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    return 'downloaded';
+  }
+
+  window.IMAShare = { buildCard, shareOrDownload };
+})();
