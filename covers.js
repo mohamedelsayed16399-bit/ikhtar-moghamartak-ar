@@ -167,6 +167,33 @@
     <circle cx="334" cy="22" r="3" fill="#e05555"/>
   </svg>`;
 
+  /* ٩) الإشارة الأخيرة — طبق ومدار */
+  C['last-signal'] = `<svg ${V}>
+    <defs><linearGradient id="iSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a2b"/><stop offset="1" stop-color="#04080d"/></linearGradient>
+    <radialGradient id="iGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7fd3ff" stop-opacity=".55"/><stop offset="1" stop-color="#7fd3ff" stop-opacity="0"/></radialGradient></defs>
+    <rect width="400" height="110" fill="url(#iSky)"/>
+    ${stars([[30,20,1],[70,34,1.1],[140,16,1],[240,24,1.2],[300,14,1],[360,30,1.1],[196,10,1]])}
+    <circle cx="300" cy="40" r="30" fill="url(#iGlow)"/>
+    <g transform="translate(300 40)">
+      <circle r="4" fill="#bfe9ff"/>
+      <circle r="10" fill="none" stroke="#7fd3ff" stroke-width="1.2" opacity=".8"/>
+      <circle r="17" fill="none" stroke="#7fd3ff" stroke-width="1" opacity=".45"/>
+      <circle r="25" fill="none" stroke="#7fd3ff" stroke-width=".8" opacity=".22"/>
+    </g>
+    <path d="M0 84 Q90 74 180 84 T400 78 L400 110 L0 110 Z" fill="#1a2430"/>
+    <path d="M0 94 Q120 86 240 94 T400 90 L400 110 L0 110 Z" fill="#0f1720"/>
+    <g stroke="#3d5566" stroke-width="2" fill="none">
+      <path d="M110 84 L110 62"/>
+      <path d="M96 60 Q110 40 124 60"/>
+      <path d="M110 52 L110 40"/>
+    </g>
+    <path d="M124 58 L132 50" stroke="#e8b34b" stroke-width="1.4"/>
+    <rect x="104" y="84" width="14" height="6" rx="1" fill="#3d5566"/>
+    <circle cx="110" cy="38" r="1.8" fill="#e05555"/>
+    <g fill="#26343f"><rect x="196" y="70" width="52" height="20" rx="2"/><rect x="204" y="62" width="36" height="8" rx="1"/></g>
+    <rect x="212" y="76" width="8" height="8" fill="#e8b34b" opacity=".8"/>
+  </svg>`;
+
   /* غلاف القصة العشوائية */
   C['__random'] = `<svg ${V}>
     <defs><linearGradient id="rBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3a4a"/><stop offset="1" stop-color="#0d1420"/></linearGradient></defs>
