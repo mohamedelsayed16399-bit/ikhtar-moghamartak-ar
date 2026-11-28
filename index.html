@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="اختار مغامرتك">
 <meta property="og:title" content="اختار مغامرتك — قصص تفاعلية عربية">
-<meta property="og:description" content="خمس قصص عربية كاملة بالفصحى، ٣٢ نهاية مختلفة، تحدي يومي، ومحرر لتكتب قصتك وتشاركها برابط.">
+<meta property="og:description" content="سبع قصص عربية كاملة بالفصحى، ٤٤ نهاية مختلفة، تحدي يومي وأسبوعي، ومحرر لتكتب قصتك وتشاركها برابط.">
 <meta property="og:image" content="https://mohamedelsayed16399-bit.github.io/ikhtar-moghamartak-ar/icon-512.png">
 <meta property="og:url" content="https://mohamedelsayed16399-bit.github.io/ikhtar-moghamartak-ar/">
 <meta name="twitter:card" content="summary_large_image">
@@ -37,9 +37,17 @@
       </div>
     </header>
 
-    <div id="daily-wrap" class="daily-wrap"></div>
+    <nav id="home-nav" class="home-nav" aria-label="أقسام الصفحة">
+      <button type="button" class="home-nav-chip" data-goto="story-title">📜 القصص</button>
+      <button type="button" class="home-nav-chip" data-goto="daily-wrap">🎯 التحدي</button>
+      <button type="button" class="home-nav-chip" data-goto="trophy-title">🏆 النهايات</button>
+      <button type="button" class="home-nav-chip" data-goto="badge-title">🎖 الشارات</button>
+    </nav>
 
-    <h2 class="section-title">📜 القصص الجاهزة</h2>
+    <div id="daily-wrap" class="daily-wrap"></div>
+    <div id="weekly-medals" class="weekly-medals" hidden></div>
+
+    <h2 class="section-title" id="story-title">📜 القصص الجاهزة</h2>
     <div id="story-filter" class="filter-row"></div>
     <div id="story-list" class="story-grid"></div>
 
@@ -235,13 +243,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 </div>
 
-<script src="story-pharaoh.js"></script>
-<script src="story-fog.js"></script>
-<script src="story-guard.js"></script>
-<script src="story-train.js"></script>
-<script src="story-sand.js"></script>
-<script src="story-andalus.js"></script>
-<script src="story-museum.js"></script>
+<script src="stories-meta.js"></script>
 <script src="engine.js"></script>
 <script src="share.js"></script>
 <script src="editor.js"></script>

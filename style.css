@@ -271,3 +271,40 @@ h4.ed-h{margin:18px 0 8px;color:var(--gold);font-size:1rem}
 .help-page h2{font-size:1.35rem;margin-bottom:10px}
 .help-page h3{font-size:1.02rem;margin:18px 0 6px;color:var(--gold)}
 .help-page p{color:var(--ink-dim);font-size:.94rem;line-height:1.85;margin-bottom:6px}
+
+/* ====== تنقّل سريع في الرئيسية ====== */
+.home-nav{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}
+.home-nav::-webkit-scrollbar{display:none}
+.home-nav-chip{
+  flex:0 0 auto;background:rgba(255,255,255,.06);border:1px solid rgba(232,179,75,.25);
+  color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:600;
+  padding:8px 14px;border-radius:999px;cursor:pointer;transition:.2s;
+}
+.home-nav-chip:hover{border-color:var(--gold);background:rgba(232,179,75,.14)}
+.home-nav-chip:active{transform:scale(.97)}
+
+/* ====== أوسمة تحدي الأسبوع ====== */
+.weekly-medals{margin:0 0 18px;padding:14px 16px;border-radius:var(--radius);
+  background:linear-gradient(140deg,rgba(232,179,75,.12),rgba(232,179,75,.03));
+  border:1px solid rgba(232,179,75,.28)}
+.medals-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px;font-size:.95rem}
+.medals-head .muted{text-align:start}
+.medals-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.medals-row::-webkit-scrollbar{display:none}
+.medal{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;
+  min-width:74px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.28);
+  border:1px solid rgba(232,179,75,.22);font-size:.72rem;color:var(--ink-dim)}
+.medal .medal-ico{font-size:1.35rem;line-height:1}
+.medal b{color:var(--gold);font-size:.95rem}
+.medal-w{white-space:nowrap}
+
+/* ====== حالة تحميل بطاقة قصة ====== */
+.story-card.loading{pointer-events:none;opacity:.65}
+.story-card.loading .story-cover span:first-child{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+
+@media (max-width:520px){
+  .home-nav{margin:0 -16px;padding:4px 16px 12px}
+  .weekly-medals{padding:12px}
+  .medal{min-width:66px}
+}

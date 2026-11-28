@@ -4,7 +4,68 @@
   const { Engine, Sound, LS } = window.IMA;
   const $ = id => document.getElementById(id);
 
-  window.BUILTIN_STORIES = [window.STORY_PHARAOH, window.STORY_FOG, window.STORY_GUARD, window.STORY_TRAIN, window.STORY_SAND, window.STORY_ANDALUS, window.STORY_MUSEUM].filter(Boolean);
+  /* فهرس القصص خفيف: بييجي مع أول تحميل، ونص القصة نفسه بيتحمّل عند الطلب */
+  window.BUILTIN_STORIES = (window.STORY_META || []).slice();
+
+  function storyLoaded(st) { return !!(st && st.nodes); }
+
+  function loadStory(st) {
+    if (!st) return Promise.reject(new Error('no-story'));
+    if (storyLoaded(st)) return Promise.resolve(st);
+    if (st._loading) return st._loading;
+    st._loading = new Promise((resolve, reject) => {
+      const tag = document.createElement('script');
+      tag.src = st.file;
+      tag.async = true;
+      tag.onload = () => {
+        const full = window[st.global];
+        if (!full || !full.nodes) { st._loading = null; reject(new Error('bad-story')); return; }
+        st.nodes = full.nodes;
+        st.start = full.start;
+        st.stats = full.stats || st.stats;
+        resolve(st);
+      };
+      tag.onerror = () => { st._loading = null; reject(new Error('load-failed')); };
+      document.head.appendChild(tag);
+    });
+    return st._loading;
+  }
+
+  function endingsOf(story) {
+    if (story && story.endings) return story.endings;
+    if (!story || !story.nodes) return [];
+    return Object.keys(story.nodes).filter(k => story.nodes[k].ending).map(k => {
+      const n = story.nodes[k];
+      return { id: k, type: n.type || 'open', title: n.title, icon: n.icon || '🏁', score: n.score || 0 };
+    });
+  }
+
+  function openStory(story, customId, cardEl) {
+    if (customId || storyLoaded(story)) { startStory(story, customId); return; }
+    if (cardEl) cardEl.classList.add('loading');
+    loadStory(story).then(() => {
+      if (cardEl) cardEl.classList.remove('loading');
+      startStory(story, null);
+    }).catch(() => {
+      if (cardEl) cardEl.classList.remove('loading');
+      toast('⚠ مش قادر أحمّل القصة — اتأكد من الإنترنت وجرّب تاني', 4000);
+    });
+  }
+
+  /* تحميل باقي القصص في الخلفية بعد ما الصفحة تخلص، عشان اللعب بعدها يبقى فوري */
+  function prefetchStories() {
+    const conn = navigator.connection || {};
+    if (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '')) return;
+    const queue = window.BUILTIN_STORIES.filter(s => !storyLoaded(s));
+    let i = 0;
+    const step = () => {
+      if (i >= queue.length) return;
+      loadStory(queue[i++]).then(() => setTimeout(step, 250)).catch(() => {});
+    };
+    const start = () => setTimeout(step, 600);
+    if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 4000 });
+    else start();
+  }
 
   /* إحصاءات اللاعب */
   function getStats() { return LS.get('stats', { runs: 0, endings: 0, best: 0 }); }
@@ -18,7 +79,8 @@
     const s = getStats();
     let found = 0;
     window.BUILTIN_STORIES.forEach(st => {
-      Object.keys(st.nodes).forEach(nid => { if (st.nodes[nid].ending && getTrophies()[st.id] && getTrophies()[st.id][nid]) found++; });
+      const got = getTrophies()[st.id] || {};
+      endingsOf(st).forEach(e => { if (got[e.id]) found++; });
     });
     s.endings = found;
     s.best = Math.max(s.best || 0, sc || 0);
@@ -49,9 +111,7 @@
   window.IMA.toast = toast;
 
   /* ====== الرئيسية ====== */
-  function countEndings(story) {
-    return Object.keys(story.nodes).filter(k => story.nodes[k].ending).length;
-  }
+  function countEndings(story) { return endingsOf(story).length; }
 
   function storyCard(story, custom) {
     const card = document.createElement('div');
@@ -72,7 +132,7 @@
         (best[story.id] ? '<span class="chip done">⭐ أفضل نتيجة: ' + best[story.id] + '</span>' : '') +
         (custom ? '<span class="chip">✍️ من كتابتك</span>' : '') +
       '</div></div>';
-    card.addEventListener('click', () => { Sound.click(); startStory(story, custom ? story.id : null); });
+    card.addEventListener('click', () => { Sound.click(); openStory(story, custom ? story.id : null, card); });
     const info = document.createElement('button');
     info.type = 'button';
     info.className = 'card-info';
@@ -103,7 +163,7 @@
     const s = getStats();
     let found = 0, allOne = false;
     window.BUILTIN_STORIES.forEach(st => {
-      const ends = Object.keys(st.nodes).filter(n => st.nodes[n].ending).length;
+      const ends = endingsOf(st).length;
       const got = getTrophies()[st.id] ? Object.keys(getTrophies()[st.id]).length : 0;
       found += got;
       if (ends && got >= ends) allOne = true;
@@ -254,7 +314,14 @@
     wrap.querySelectorAll('.daily-tab').forEach(b => b.addEventListener('click', () => {
       Sound.click(); challengeTab = b.dataset.tab; renderDaily();
     }));
-    $('btn-daily-play').addEventListener('click', () => { Sound.click(); startChallenge(story, info.kind, info.key); });
+    const dailyBtn = $('btn-daily-play');
+    dailyBtn.addEventListener('click', () => {
+      Sound.click();
+      if (storyLoaded(story)) { startChallenge(story, info.kind, info.key); return; }
+      dailyBtn.disabled = true; dailyBtn.textContent = '⏳ جاري التحميل…';
+      loadStory(story).then(() => { dailyBtn.disabled = false; dailyBtn.textContent = info.btn; startChallenge(story, info.kind, info.key); })
+        .catch(() => { dailyBtn.disabled = false; dailyBtn.textContent = info.btn; toast('⚠ مش قادر أحمّل القصة — جرّب تاني', 4000); });
+    });
   }
 
   function startChallenge(story, kind, key) {
@@ -272,6 +339,7 @@
 
   function renderHome() {
     renderDaily();
+    renderMedals();
     renderFilterRow();
     const list = $('story-list');
     list.innerHTML = '';
@@ -293,7 +361,7 @@
     rand.addEventListener('click', () => {
       Sound.dice();
       const s = window.BUILTIN_STORIES[Math.floor(Math.random() * window.BUILTIN_STORIES.length)];
-      startStory(s, null);
+      openStory(s, null, rand);
     });
     list.appendChild(rand);
 
@@ -311,20 +379,20 @@
     const tr = $('trophy-room');
     let foundAll = 0, totalAll = 0;
     window.BUILTIN_STORIES.forEach(st => {
-      Object.keys(st.nodes).forEach(nid => { if (st.nodes[nid].ending) { totalAll++; if (getTrophies()[st.id] && getTrophies()[st.id][nid]) foundAll++; } });
+      const got = getTrophies()[st.id] || {};
+      endingsOf(st).forEach(e => { totalAll++; if (got[e.id]) foundAll++; });
     });
     const tt = $('trophy-title');
     if (tt) tt.textContent = '🏆 النهايات التي اكتشفتها (' + foundAll + '/' + totalAll + ')';
     tr.innerHTML = '';
     window.BUILTIN_STORIES.forEach(story => {
-      Object.keys(story.nodes).forEach(nid => {
-        const n = story.nodes[nid];
-        if (!n.ending) return;
-        const found = getTrophies()[story.id] && getTrophies()[story.id][nid];
+      const got = getTrophies()[story.id] || {};
+      endingsOf(story).forEach(e => {
+        const found = got[e.id];
         const el = document.createElement('div');
         el.className = 'trophy' + (found ? '' : ' locked');
-        el.innerHTML = '<div class="t-icon">' + (found ? n.icon : '❓') + '</div><b>' +
-          (found ? esc(n.title.replace(/^نهاية: ?/, '').replace(/^النهاية الحقيقية: ?/, '')) : 'نهاية مجهولة') +
+        el.innerHTML = '<div class="t-icon">' + (found ? e.icon : '❓') + '</div><b>' +
+          (found ? esc(String(e.title || '').replace(/^نهاية: ?/, '').replace(/^النهاية الحقيقية: ?/, '')) : 'نهاية مجهولة') +
           '</b><span class="muted">' + esc(story.title) + '</span>';
         tr.appendChild(el);
       });
@@ -346,7 +414,7 @@
   /* ====== صفحة تفاصيل القصة ====== */
   function openDetail(story) {
     const trophies = getTrophies()[story.id] || {};
-    const ends = Object.keys(story.nodes).filter(k => story.nodes[k].ending);
+    const ends = endingsOf(story);
     const found = ends.filter(k => trophies[k]).length;
     const best = (LS.get('best_scores', {}) || {})[story.id] || 0;
     const played = ((getStats().played || {})[story.id] || 0);
@@ -362,9 +430,8 @@
       (played ? '<span class="chip">🎮 لعبتها ' + played + ' مرة</span>' : '');
     const list = $('detail-endings');
     list.innerHTML = '';
-    ends.forEach(k => {
-      const n = story.nodes[k];
-      const got = !!trophies[k];
+    ends.forEach(n => {
+      const got = !!trophies[n.id];
       const el = document.createElement('div');
       el.className = 'ending-row' + (got ? '' : ' locked');
       const title = String(n.title || '').replace(/^(النهاية الحقيقية: ?|نهاية: ?)/, '');
@@ -374,8 +441,35 @@
         (got ? '<span class="er-type t-' + (n.type || 'open') + '">' + typeTxt + '</span>' : '<span class="er-type">مقفولة</span>');
       list.appendChild(el);
     });
-    $('detail-start').onclick = () => { Sound.click(); startStory(story, null); };
+    $('detail-start').onclick = () => { Sound.click(); openStory(story, null, null); };
     show('screen-detail');
+  }
+
+  /* ====== أوسمة تحدي الأسبوع ====== */
+  function getMedals() { return LS.get('weekly_medals', {}) || {}; }
+  function addWeeklyMedal(week, rec) {
+    const m = getMedals();
+    if (m[week] && m[week].score >= rec.score) return false;
+    m[week] = rec;
+    LS.set('weekly_medals', m);
+    return true;
+  }
+  function renderMedals() {
+    const wrap = $('weekly-medals');
+    if (!wrap) return 0;
+    const m = getMedals();
+    const weeks = Object.keys(m).sort().reverse().slice(0, 8);
+    if (!weeks.length) { wrap.hidden = true; wrap.innerHTML = ''; return 0; }
+    wrap.hidden = false;
+    wrap.innerHTML = '<div class="medals-head"><b>🏅 أوسمة تحدّي الأسبوع</b><span class="muted">أفضل نتيجة كل أسبوع</span></div>' +
+      '<div class="medals-row">' + weeks.map(w => {
+        const r = m[w];
+        const icon = r.score >= 150 ? '🥇' : '🏅';
+        const label = String(w).replace('-W', ' · أسبوع ');
+        return '<span class="medal" title="' + esc(r.title || '') + '"><span class="medal-ico">' + icon + '</span>' +
+          '<span class="medal-w">' + label + '</span><b>' + r.score + '</b></span>';
+      }).join('') + '</div>';
+    return weeks.length;
   }
 
   /* ====== اللعب ====== */
@@ -509,9 +603,13 @@
         rec[field] = Engine.challengeDate;
         LS.set(storeKey, rec);
       }
-      challengeMsg = isNew
-        ? '🎯 رقم قياسي جديد في ' + label + ': ' + sc
-        : '🎯 ' + label + ' — أفضل نتيجتك: ' + Math.max(sc, prev ? prev.score : 0);
+      if (weekly && addWeeklyMedal(Engine.challengeDate, { score: sc, title: ending.title, storyId: story.id })) {
+        challengeMsg = '🏅 وسام أسبوع جديد: ' + sc + ' نقطة';
+      } else {
+        challengeMsg = isNew
+          ? '🎯 رقم قياسي جديد في ' + label + ': ' + sc
+          : '🎯 ' + label + ' — أفضل نتيجتك: ' + Math.max(sc, prev ? prev.score : 0);
+      }
     }
     Engine.clearSave();
     $('ending-icon').textContent = ending.icon || '🏁';
@@ -555,15 +653,36 @@
   /* ====== ربط الأزرار ====== */
   function bind() {
     $('btn-continue').addEventListener('click', () => {
-      if (Engine.resume()) {
-        $('game-story-name').textContent = Engine.story.title;
-        show('screen-game');
-        renderNode(true);
-      } else { toast('لم يعد هناك تقدّم محفوظ'); renderHome(); }
+      const save = Engine.hasSave();
+      const go = () => {
+        if (Engine.resume()) {
+          $('game-story-name').textContent = Engine.story.title;
+          show('screen-game');
+          renderNode(true);
+        } else { toast('لم يعد هناك تقدّم محفوظ'); renderHome(); }
+      };
+      if (save && !save.customId) {
+        const meta = window.BUILTIN_STORIES.find(x => x.id === save.storyId);
+        if (meta) {
+          const btn = $('btn-continue');
+          btn.disabled = true;
+          loadStory(meta).then(() => { btn.disabled = false; go(); })
+            .catch(() => { btn.disabled = false; toast('⚠ مش قادر أحمّل القصة — جرّب تاني', 4000); });
+          return;
+        }
+      }
+      go();
     });
     $('btn-game-home').addEventListener('click', () => { renderHome(); show('screen-home'); });
     $('btn-editor-home').addEventListener('click', () => { renderHome(); show('screen-home'); });
     $('btn-detail-home').addEventListener('click', () => { renderHome(); show('screen-home'); });
+    document.querySelectorAll('#home-nav .home-nav-chip').forEach(b => {
+      b.addEventListener('click', () => {
+        Sound.click();
+        const target = $(b.dataset.goto);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
     $('btn-how-to').addEventListener('click', () => { Sound.click(); show('screen-help'); });
     const twBtn = $('btn-typewriter');
     function paintTw() { if (twBtn) twBtn.textContent = '⌨️ الكتابة التدريجية: ' + (LS.get('typewriter', true) ? 'تشغيل' : 'إيقاف'); }
@@ -708,6 +827,7 @@
     }
     renderHome();
     show('screen-home');
+    prefetchStories();
   }
 
   /* ====== تحديث التطبيق: نعرض بانر بدل ما نستبدل النسخة تحت إيد المستخدم ====== */
@@ -744,5 +864,7 @@
 
   window.IMA.encodeStory = encodeStory;
   window.IMA.startStory = startStory;
+  window.IMA.loadStory = loadStory;
+  window.IMA.storyLoaded = storyLoaded;
   window.IMA.renderHome = renderHome;
 })();

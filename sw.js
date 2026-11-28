@@ -1,10 +1,11 @@
-const CACHE = 'ima-v9';
+const CACHE = 'ima-v10';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
   './engine.js',
   './share.js',
+  './stories-meta.js',
   './app.js',
   './editor.js',
   './story-pharaoh.js',
