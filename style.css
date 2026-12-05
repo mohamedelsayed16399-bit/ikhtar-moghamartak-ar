@@ -304,7 +304,8 @@ h4.ed-h{margin:18px 0 8px;color:var(--gold);font-size:1rem}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
 
 @media (max-width:520px){
-  .home-nav{margin:0 -16px;padding:4px 16px 12px}
+  .home-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 -16px;padding:4px 16px 12px;overflow:visible}
+  .home-nav-chip{font-size:.74rem;padding:7px 4px;text-align:center}
   .weekly-medals{padding:12px}
   .medal{min-width:66px}
 }
@@ -331,3 +332,47 @@ h4.ed-h{margin:18px 0 8px;color:var(--gold);font-size:1rem}
 .evidence-row.locked{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.08);color:var(--ink-dim)}
 .evidence-row .ev-icon{font-size:1rem;line-height:1.4}
 .evidence-row .ev-text{line-height:1.6}
+
+/* ====== أرشيف القصص ====== */
+.archive-top{padding:16px 0 2px}
+.archive-title{font-size:1.55rem;font-weight:900;color:var(--gold);margin-bottom:4px}
+.archive-sub{color:var(--ink-dim);font-size:.88rem;line-height:1.6}
+.archive-toolbar{display:flex;flex-direction:column;gap:10px;margin:14px 0 16px}
+.archive-search{font-family:inherit;font-size:.95rem;background:var(--card);border:1px solid #3a2228;
+  border-radius:12px;color:var(--ink);padding:11px 14px;width:100%}
+.archive-search::placeholder{color:#8a7566}
+.archive-search:focus{outline:none;border-color:var(--gold2);box-shadow:0 0 0 3px rgba(232,179,75,.12)}
+.archive-sort{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.archive-sort::-webkit-scrollbar{display:none}
+.archive-sort .filter-chip{flex:none}
+.archive-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.archive-card{cursor:pointer;overflow:hidden;padding:0;text-align:right;transition:transform .15s,border-color .2s}
+.archive-card:hover,.archive-card:focus-visible{transform:translateY(-3px);border-color:var(--gold2)}
+.archive-cover{height:180px;position:relative;overflow:hidden}
+.archive-cover svg{width:100%;height:100%;display:block}
+.archive-cover .ac-badge{position:absolute;top:10px;inset-inline-start:10px;background:rgba(0,0,0,.6);
+  color:var(--gold);font-size:.72rem;padding:3px 10px;border-radius:20px;border:1px solid var(--gold2)}
+.archive-body{padding:14px 16px 16px}
+.archive-body h3{font-size:1.12rem;margin-bottom:4px}
+.archive-body p{color:var(--ink-dim);font-size:.85rem;line-height:1.65;min-height:44px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.progress-track{height:7px;border-radius:999px;background:#3a2228;overflow:hidden;margin-top:12px}
+.progress-bar{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold2),var(--gold));transition:width .4s}
+.progress-line{display:flex;justify-content:space-between;font-size:.72rem;color:var(--ink-dim);margin-top:6px}
+.archive-empty{grid-column:1/-1;text-align:center;color:var(--ink-dim);padding:34px 0;font-size:.9rem}
+
+/* ====== قضية اليوم: الأدلة اللي وصلت ====== */
+.case-clues{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.clue-chip{background:rgba(90,169,230,.12);border:1px solid #2c4a5c;color:#a9cde6;
+  font-size:.72rem;padding:3px 9px;border-radius:20px;line-height:1.6}
+
+/* ====== تلميح النهايات المقفولة ====== */
+.ending-row .er-hint{font-size:.7rem;color:var(--ink-dim);font-weight:400;margin-inline-start:4px}
+.ending-row .er-type.locked-type{opacity:.55}
+
+@media (max-width:520px){
+  .archive-grid{grid-template-columns:1fr}
+  .archive-cover{height:160px}
+  .daily-tabs{flex-wrap:wrap}
+  .daily-tab{font-size:.75rem;padding:6px 10px}
+}
