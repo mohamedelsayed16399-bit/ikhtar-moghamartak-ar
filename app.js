@@ -153,7 +153,7 @@
     { id: 'runs10', icon: '🎮', name: 'لاعب', desc: 'لعبت ١٠ جولات', test: c => c.runs >= 10 },
     { id: 'runs50', icon: '🔥', name: 'مدمن مغامرات', desc: 'لعبت ٥٠ جولة', test: c => c.runs >= 50 },
     { id: 'score200', icon: '⭐', name: 'نتيجة عالية', desc: 'وصلت إلى ٢٠٠ نقطة في مغامرة', test: c => c.best >= 200 },
-    { id: 'daily', icon: '🎯', name: 'تحدي اليوم', desc: 'لعبت تحدي اليوم أو الأسبوع حتى نهايته', test: c => !!LS.get('challenge_best', null) || !!LS.get('weekly_best', null) },
+    { id: 'daily', icon: '🎯', name: 'تحدي اليوم', desc: 'لعبت تحدي اليوم أو الأسبوع أو قضية اليوم حتى نهايتها', test: c => !!LS.get('challenge_best', null) || !!LS.get('weekly_best', null) || !!LS.get('case_best', null) },
     { id: 'writer', icon: '✍️', name: 'كاتب', desc: 'كتبت قصة خاصة بك', test: c => c.stories >= 1 },
     { id: 'explorer', icon: '🧭', name: 'مستكشف', desc: 'لعبت كل القصص الجاهزة', test: c => c.playedAll }
   ];
@@ -276,17 +276,27 @@
 
   let challengeTab = 'daily';
   function challengeInfo() {
+    if (challengeTab === 'case') {
+      const story = caseStory();
+      const loaded = storyLoaded(story);
+      return {
+        story: story, kind: 'case', key: dayKey(), best: caseBest(),
+        clues: loaded ? caseDailyClues(story, dayKey()) : [],
+        note: 'نفس القضية كل يوم، لكن الأدلة اللي بتوصل للنيابة قبل ما تبدأ بتتغيّر. طريق مختلف كل ليلة، ونفس الحقيقة في الآخر.',
+        btn: '▶ افتح قضية اليوم', bestLabel: 'أفضل نتيجتك اليوم', emoji: '🔍'
+      };
+    }
     if (challengeTab === 'weekly') {
       return {
         story: weeklyStory(), kind: 'weekly', key: weekKey(), best: weeklyBest(),
         note: 'قصة واحدة لكل اللاعبين طول الأسبوع، بنفس رميات الحظ. الرقم القياسي بيتصفّر مع كل أسبوع جديد.',
-        btn: '▶ العب تحدي الأسبوع', bestLabel: 'أفضل نتيجتك هذا الأسبوع'
+        btn: '▶ العب تحدي الأسبوع', bestLabel: 'أفضل نتيجتك هذا الأسبوع', emoji: null
       };
     }
     return {
       story: dailyStory(), kind: 'daily', key: dayKey(), best: dailyBest(),
       note: 'كل اللاعبين اليوم على نفس القصة ونفس رميات الحظ. لا حفظ ولا محاولة ثانية… نفس البذرة للجميع.',
-      btn: '▶ العب تحدي اليوم', bestLabel: 'أفضل نتيجتك اليوم'
+      btn: '▶ العب تحدي اليوم', bestLabel: 'أفضل نتيجتك اليوم', emoji: null
     };
   }
 
@@ -296,15 +306,19 @@
     const info = challengeInfo();
     const story = info.story, best = info.best;
     wrap.innerHTML = '';
+    if (!story) return;
+    const tab = (id, label) => '<button type="button" class="daily-tab' + (challengeTab === id ? ' active' : '') + '" data-tab="' + id + '" role="tab" aria-selected="' + (challengeTab === id) + '">' + label + '</button>';
+    const cluesHtml = (info.clues && info.clues.length && story.evidence)
+      ? '<div class="case-clues">' + info.clues.map(k => '<span class="clue-chip">🔍 ' + esc(story.evidence[k] || k) + '</span>').join('') + '</div>'
+      : '';
     const card = document.createElement('div');
     card.className = 'daily-card card';
     card.innerHTML =
       '<div class="daily-tabs" role="tablist" aria-label="نوع التحدي">' +
-        '<button type="button" class="daily-tab' + (challengeTab === 'daily' ? ' active' : '') + '" data-tab="daily" role="tab" aria-selected="' + (challengeTab === 'daily') + '">🎯 تحدي اليوم</button>' +
-        '<button type="button" class="daily-tab' + (challengeTab === 'weekly' ? ' active' : '') + '" data-tab="weekly" role="tab" aria-selected="' + (challengeTab === 'weekly') + '">📅 تحدي الأسبوع</button>' +
+        tab('daily', '🎯 تحدي اليوم') + tab('weekly', '📅 الأسبوع') + tab('case', '🔍 قضية اليوم') +
       '</div>' +
-      '<div class="daily-main"><div class="daily-emoji" aria-hidden="true">' + story.cover.emoji + '</div>' +
-      '<div class="daily-txt"><h3>' + esc(story.title) + '</h3><p>' + info.note + '</p></div></div>' +
+      '<div class="daily-main"><div class="daily-emoji" aria-hidden="true">' + (info.emoji || story.cover.emoji) + '</div>' +
+      '<div class="daily-txt"><h3>' + esc(story.title) + '</h3><p>' + info.note + '</p>' + cluesHtml + '</div></div>' +
       '<div class="daily-foot">' +
         (best ? '<span class="chip done">⭐ ' + info.bestLabel + ': ' + best.score + '</span>' : '<span class="chip">لسه ما لعبتها</span>') +
         '<button class="btn btn-gold small" id="btn-daily-play">' + info.btn + '</button>' +
@@ -313,12 +327,17 @@
     wrap.querySelectorAll('.daily-tab').forEach(b => b.addEventListener('click', () => {
       Sound.click(); challengeTab = b.dataset.tab; renderDaily();
     }));
+    // في «قضية اليوم» محتاجين بيانات القصة عشان نعرض الأدلة اللي وصلت
+    if (info.kind === 'case' && !storyLoaded(story)) {
+      loadStory(story).then(() => { if (challengeTab === 'case') renderDaily(); }).catch(() => {});
+    }
     const dailyBtn = $('btn-daily-play');
     dailyBtn.addEventListener('click', () => {
       Sound.click();
-      if (storyLoaded(story)) { startChallenge(story, info.kind, info.key); return; }
+      const go = () => startChallenge(story, info.kind, info.key);
+      if (storyLoaded(story)) { go(); return; }
       dailyBtn.disabled = true; dailyBtn.textContent = '⏳ جاري التحميل…';
-      loadStory(story).then(() => { dailyBtn.disabled = false; dailyBtn.textContent = info.btn; startChallenge(story, info.kind, info.key); })
+      loadStory(story).then(() => { dailyBtn.disabled = false; dailyBtn.textContent = info.btn; go(); })
         .catch(() => { dailyBtn.disabled = false; dailyBtn.textContent = info.btn; toast('⚠ مش قادر أحمّل القصة — جرّب تاني', 4000); });
     });
   }
@@ -329,11 +348,18 @@
     key = key || (kind === 'weekly' ? weekKey() : dayKey());
     Engine.seed = hashStr('seed-' + kind + '-' + key + '-' + story.id) || 7;
     Engine.start(story, null);
+    let clues = [];
+    if (kind === 'case') {
+      clues = caseDailyClues(story, key);
+      if (clues.length) { clues.forEach(k => { Engine.flags[k] = true; }); Engine.save(); }
+    }
     Engine.challengeKind = kind;
     Engine.challengeDate = key;
-    $('game-story-name').textContent = story.title + ' · ' + (kind === 'weekly' ? 'تحدي الأسبوع' : 'تحدي اليوم');
+    $('game-story-name').textContent = story.title + ' · ' +
+      (kind === 'weekly' ? 'تحدي الأسبوع' : kind === 'case' ? 'قضية اليوم' : 'تحدي اليوم');
     show('screen-game');
     renderNode(true);
+    if (clues.length) toast('🔍 قضية اليوم: وصلك ' + clues.length + ' دليل قبل ما تبدأ — افتح لوحة الأدلة 📋', 4600);
   }
 
   function renderHome() {
@@ -410,6 +436,147 @@
     }
   }
 
+  /* ====== أرشيف القصص ====== */
+  let archiveQuery = '';
+  let archiveSort = 'default';
+  const ARCHIVE_SORTS = [
+    { id: 'default', label: '📚 كل القصص' },
+    { id: 'progress', label: '🏁 الأقرب لاكتمال' },
+    { id: 'short', label: '⏱ الأقصر' },
+    { id: 'long', label: '🕰 الأطول' },
+    { id: 'hard', label: '🔥 الأصعب' }
+  ];
+
+  /* تطبيع عربي بسيط للبحث: شيل التشكيل والتطويل ووحّد الألف والياء والتاء المربوطة */
+  function normalizeAr(s) {
+    return String(s || '')
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/\s+/g, ' ').trim();
+  }
+
+  function storyProgress(story) {
+    const got = getTrophies()[story.id] || {};
+    const ends = endingsOf(story);
+    const found = ends.filter(e => got[e.id]).length;
+    return { found: found, total: ends.length, pct: ends.length ? Math.round(found / ends.length * 100) : 0 };
+  }
+
+  function archiveList() {
+    const q = normalizeAr(archiveQuery);
+    let list = window.BUILTIN_STORIES.slice();
+    if (q) {
+      list = list.filter(s => normalizeAr(s.title).indexOf(q) >= 0 || normalizeAr(s.desc).indexOf(q) >= 0);
+    }
+    if (archiveSort === 'progress') list.sort((a, b) => storyProgress(b).pct - storyProgress(a).pct);
+    else if (archiveSort === 'short') list.sort((a, b) => a.minutes - b.minutes);
+    else if (archiveSort === 'long') list.sort((a, b) => b.minutes - a.minutes);
+    else if (archiveSort === 'hard') {
+      const rank = s => (s.difficulty === 'صعبة' ? 0 : s.difficulty === 'متوسطة' ? 1 : 2);
+      list.sort((a, b) => rank(a) - rank(b));
+    }
+    return list;
+  }
+
+  function archiveCard(story) {
+    const p = storyProgress(story);
+    const best = (LS.get('best_scores', {}) || {})[story.id] || 0;
+    const card = document.createElement('div');
+    card.className = 'archive-card card';
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-label', 'قصة ' + story.title + ' — ' + p.found + ' من ' + p.total + ' نهاية');
+    card.innerHTML =
+      '<div class="archive-cover" style="background:linear-gradient(140deg,' + story.cover.grad[0] + ',' + story.cover.grad[1] + ')">' +
+        window.IMA_coverArt(story) +
+        '<span class="ac-badge">' + (p.pct === 100 ? '🏆 مكتملة' : '🏆 ' + p.found + '/' + p.total + ' نهاية') + '</span>' +
+      '</div>' +
+      '<div class="archive-body"><h3>' + esc(story.title) + '</h3><p>' + esc(story.desc) + '</p>' +
+        '<div class="story-meta">' +
+          '<span class="chip">⏱ ~' + story.minutes + ' دقيقة</span>' +
+          '<span class="chip">📶 ' + esc(story.difficulty) + '</span>' +
+          (best ? '<span class="chip done">⭐ ' + best + '</span>' : '') +
+        '</div>' +
+        '<div class="progress-track"><div class="progress-bar" style="width:' + p.pct + '%"></div></div>' +
+        '<div class="progress-line"><span>اكتشفت ' + p.found + ' من ' + p.total + '</span><span>' + p.pct + '%</span></div>' +
+      '</div>';
+    const open = () => { Sound.click(); openDetail(story); };
+    card.addEventListener('click', open);
+    card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    return card;
+  }
+
+  function renderArchive() {
+    const grid = $('archive-grid');
+    if (!grid) return;
+    const sorts = $('archive-sort');
+    sorts.innerHTML = '';
+    ARCHIVE_SORTS.forEach(s => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'filter-chip' + (archiveSort === s.id ? ' active' : '');
+      b.textContent = s.label;
+      b.setAttribute('aria-pressed', String(archiveSort === s.id));
+      b.addEventListener('click', () => { Sound.click(); archiveSort = s.id; renderArchive(); });
+      sorts.appendChild(b);
+    });
+
+    let foundAll = 0, totalAll = 0;
+    window.BUILTIN_STORIES.forEach(st => { const p = storyProgress(st); foundAll += p.found; totalAll += p.total; });
+    const strip = $('archive-stats');
+    if (strip) {
+      strip.innerHTML =
+        '<div class="stat-pill"><b>' + window.BUILTIN_STORIES.length + '</b><span>قصة</span></div>' +
+        '<div class="stat-pill"><b>' + totalAll + '</b><span>نهاية</span></div>' +
+        '<div class="stat-pill"><b>' + foundAll + '/' + totalAll + '</b><span>اكتشفتها</span></div>';
+    }
+
+    const list = archiveList();
+    grid.innerHTML = '';
+    list.forEach(st => grid.appendChild(archiveCard(st)));
+    if (!list.length) {
+      const empty = document.createElement('p');
+      empty.className = 'archive-empty';
+      empty.textContent = 'مفيش قصة بالاسم ده. جرّب كلمة تانية أو ارجع للكل.';
+      grid.appendChild(empty);
+    }
+    const sub = $('archive-sub');
+    if (sub) sub.textContent = archiveQuery
+      ? 'نتايج البحث: ' + list.length + ' قصة'
+      : 'كل القصص في مكان واحد، بأغلفتها الكبيرة وتقدّمك في كل واحدة.';
+  }
+
+  function openArchive() {
+    archiveQuery = '';
+    const inp = $('archive-search');
+    if (inp) inp.value = '';
+    renderArchive();
+    show('screen-archive');
+    window.scrollTo({ top: 0 });
+  }
+
+  /* ====== قضية اليوم: نفس القضية بأدلة أولية مختلفة كل يوم ====== */
+  function caseStory() {
+    return window.BUILTIN_STORIES.find(s => s.id === 'case-23') || null;
+  }
+
+  /* دليلين بيتغيّروا كل يوم — محسوبين من تاريخ اليوم عشان كل اللاعبين ياخدوا نفس الأدلة */
+  function caseDailyClues(story, key) {
+    const ev = (story && story.evidence) || {};
+    const keys = Object.keys(ev);
+    if (keys.length < 3) return [];
+    const h = hashStr('case-clues-' + (key || dayKey()));
+    const n = keys.length;
+    const i = h % n;
+    const j = (i + 1 + ((h >>> 8) % (n - 1))) % n;
+    return [keys[i], keys[j]];
+  }
+
+  function caseBest() {
+    const b = LS.get('case_best', null);
+    return (b && b.date === dayKey()) ? b : null;
+  }
+
   /* ====== صفحة تفاصيل القصة ====== */
   function openDetail(story) {
     const trophies = getTrophies()[story.id] || {};
@@ -435,9 +602,12 @@
       el.className = 'ending-row' + (got ? '' : ' locked');
       const title = String(n.title || '').replace(/^(النهاية الحقيقية: ?|نهاية: ?)/, '');
       const typeTxt = n.type === 'win' ? 'انتصار' : n.type === 'death' ? 'مأساة' : 'مفتوحة';
+      const hint = n.type === 'win' ? 'طريق حكيم' : n.type === 'death' ? 'طريق خطِر' : 'طريق متوازن';
       el.innerHTML = '<span class="er-icon" aria-hidden="true">' + (got ? (n.icon || '🏁') : '❓') + '</span>' +
-        '<span class="er-title">' + (got ? esc(title) : 'نهاية مجهولة') + '</span>' +
-        (got ? '<span class="er-type t-' + (n.type || 'open') + '">' + typeTxt + '</span>' : '<span class="er-type">مقفولة</span>');
+        '<span class="er-title">' + (got ? esc(title) : 'نهاية مجهولة <small class="er-hint">' + hint + '</small>') + '</span>' +
+        (got
+          ? '<span class="er-type t-' + (n.type || 'open') + '">' + typeTxt + '</span>'
+          : '<span class="er-type t-' + (n.type || 'open') + ' locked-type">' + typeTxt + '</span>');
       list.appendChild(el);
     });
     $('detail-start').onclick = () => { Sound.click(); openStory(story, null, null); };
@@ -509,7 +679,11 @@
       '<span class="ev-icon" aria-hidden="true">🔍</span>' +
       '<span class="ev-text">' + esc(ev[k]) + '</span></div>').join('');
     const missing = keys.length - got.length;
-    list.innerHTML = foundRows + (missing > 0
+    const caseNote = Engine.challengeKind === 'case'
+      ? '<div class="evidence-row" style="background:rgba(232,179,75,.1);border-color:rgba(232,179,75,.3)">' +
+        '<span class="ev-icon" aria-hidden="true">🔍</span><span class="ev-text">دليلين من دول وصلوا النيابة الليلة قبل ما تبدأ، ضمن «قضية اليوم». باقي الأدلة عليك أنت.</span></div>'
+      : '';
+    list.innerHTML = caseNote + foundRows + (missing > 0
       ? '<div class="evidence-row locked"><span class="ev-icon" aria-hidden="true">❔</span>' +
         '<span class="ev-text">وباقي ' + missing + ' دليل لسه مجهولين — كمّل التحقيق وارجع للوحة.</span></div>'
       : '<div class="evidence-row"><span class="ev-icon" aria-hidden="true">🏅</span>' +
@@ -628,9 +802,10 @@
     let challengeMsg = '';
     if (Engine.challengeDate) {
       const weekly = Engine.challengeKind === 'weekly';
-      const storeKey = weekly ? 'weekly_best' : 'challenge_best';
+      const caseMode = Engine.challengeKind === 'case';
+      const storeKey = weekly ? 'weekly_best' : caseMode ? 'case_best' : 'challenge_best';
       const field = weekly ? 'week' : 'date';
-      const label = weekly ? 'تحدي الأسبوع' : 'تحدي اليوم';
+      const label = weekly ? 'تحدي الأسبوع' : caseMode ? 'قضية اليوم' : 'تحدي اليوم';
       const prev = LS.get(storeKey, null);
       const isNew = !prev || prev[field] !== Engine.challengeDate || sc > prev.score;
       if (isNew) {
@@ -693,7 +868,9 @@
 
   function shareTextForEnding() {
     const story = Engine.story;
-    const daily = Engine.challengeDate ? (Engine.challengeKind === 'weekly' ? ' (تحدي الأسبوع 📅)' : ' (تحدي اليوم 🎯)') : '';
+    const daily = Engine.challengeDate
+      ? (Engine.challengeKind === 'weekly' ? ' (تحدي الأسبوع 📅)' : Engine.challengeKind === 'case' ? ' (قضية اليوم 🔍)' : ' (تحدي اليوم 🎯)')
+      : '';
     return 'لعبتُ «' + story.title + '»' + daily + ' في «اختار مغامرتك» ووصلتُ إلى: ' +
       ($('ending-title').textContent) + ' بنتيجة ' + sc + ' نقطة!\n' +
       'جرّب أنت: ' + location.origin + location.pathname;
@@ -746,6 +923,14 @@
       twBtn.addEventListener('click', () => { LS.set('typewriter', !LS.get('typewriter', true)); paintTw(); toast(LS.get('typewriter', true) ? 'الكتابة التدريجية اتشغلت' : 'النص هيظهر كامل على طول'); });
     }
     $('btn-about').addEventListener('click', () => { Sound.click(); show('screen-about'); });
+    const navArc = $('nav-archive');
+    if (navArc) navArc.addEventListener('click', () => { Sound.click(); openArchive(); });
+    const arcHome = $('btn-archive-home');
+    if (arcHome) arcHome.addEventListener('click', () => { renderHome(); show('screen-home'); });
+    const arcBack = $('btn-archive-back');
+    if (arcBack) arcBack.addEventListener('click', () => { renderHome(); show('screen-home'); });
+    const arcSearch = $('archive-search');
+    if (arcSearch) arcSearch.addEventListener('input', () => { archiveQuery = arcSearch.value; renderArchive(); });
     $('btn-about-home').addEventListener('click', () => { renderHome(); show('screen-home'); });
     $('btn-about-play').addEventListener('click', () => { renderHome(); show('screen-home'); });
     $('btn-help-home').addEventListener('click', () => { renderHome(); show('screen-home'); });
@@ -930,4 +1115,6 @@
   window.IMA.loadStory = loadStory;
   window.IMA.storyLoaded = storyLoaded;
   window.IMA.renderHome = renderHome;
+  window.IMA.openArchive = openArchive;
+  window.IMA.caseDailyClues = caseDailyClues;
 })();
