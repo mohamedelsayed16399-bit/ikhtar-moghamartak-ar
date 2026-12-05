@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="اختار مغامرتك">
 <meta property="og:title" content="اختار مغامرتك — قصص تفاعلية عربية">
-<meta property="og:description" content="سبع قصص عربية كاملة بالفصحى، ٤٤ نهاية مختلفة، تحدي يومي وأسبوعي، ومحرر لتكتب قصتك وتشاركها برابط.">
+<meta property="og:description" content="تسع قصص عربية كاملة بالفصحى، ٥٨ نهاية مختلفة، تحدي يومي وأسبوعي وقضية كل يوم، ومحرر لتكتب قصتك وتشاركها برابط.">
 <meta property="og:image" content="https://mohamedelsayed16399-bit.github.io/ikhtar-moghamartak-ar/icon-512.png">
 <meta property="og:url" content="https://mohamedelsayed16399-bit.github.io/ikhtar-moghamartak-ar/">
 <meta name="twitter:card" content="summary_large_image">
@@ -39,6 +39,7 @@
 
     <nav id="home-nav" class="home-nav" aria-label="أقسام الصفحة">
       <button type="button" class="home-nav-chip" data-goto="story-title">📜 القصص</button>
+      <button type="button" class="home-nav-chip" id="nav-archive">📚 الأرشيف</button>
       <button type="button" class="home-nav-chip" data-goto="daily-wrap">🎯 التحدي</button>
       <button type="button" class="home-nav-chip" data-goto="trophy-title">🏆 النهايات</button>
       <button type="button" class="home-nav-chip" data-goto="badge-title">🎖 الشارات</button>
@@ -145,6 +146,28 @@
     </div>
   </section>
 
+  <!-- ======= أرشيف القصص ======= -->
+  <section id="screen-archive" class="screen">
+    <div class="game-topbar">
+      <button class="icon-btn" id="btn-archive-home" title="رجوع" aria-label="رجوع للقائمة الرئيسية">↩</button>
+      <div class="game-story-name">أرشيف القصص</div>
+      <span class="topbar-spacer" aria-hidden="true"></span>
+    </div>
+    <div class="archive-top">
+      <h2 class="archive-title">📚 أرشيف القصص</h2>
+      <p class="archive-sub" id="archive-sub">كل القصص في مكان واحد، بأغلفتها الكبيرة وتقدّمك في كل واحدة.</p>
+    </div>
+    <div id="archive-stats" class="stats-strip"></div>
+    <div class="archive-toolbar">
+      <input id="archive-search" class="archive-search" type="search" placeholder="ابحث باسم القصة أو بكلمة من وصفها…" aria-label="ابحث في القصص" autocomplete="off">
+      <div id="archive-sort" class="archive-sort" role="group" aria-label="ترتيب القصص"></div>
+    </div>
+    <div id="archive-grid" class="archive-grid"></div>
+    <div class="row gap center detail-actions">
+      <button class="btn btn-ghost" id="btn-archive-back">🏠 الرئيسية</button>
+    </div>
+  </section>
+
   <!-- ======= شاشة المحرر ======= -->
   <section id="screen-editor" class="screen">
     <div class="game-topbar">
@@ -230,11 +253,15 @@
       <h3>٤. النهايات والشارات 🏆🎖</h3>
       <p>كل قصة فيها نهايات متعددة. اللي تكتشفه بيتسجل في «النهايات»، وبتفتح شارات مع تقدمك. زرار ℹ على أي قصة بيوريك النهايات اللي لسه ما اكتشفتها.</p>
 
-      <h3>٥. تحدي اليوم والأسبوع 🎯📅</h3>
+      <h3>٥. تحدي اليوم والأسبوع وقضية اليوم 🎯📅🔍</h3>
       <p>كل يوم (وكل أسبوع) قصة واحدة، وكل اللاعبين بيلعبوها بنفس رميات الحظ بالظبط. يعني نتيجتك بتتقارن بعدل — والرقم القياسي بيتصفّر مع الدورة الجديدة.</p>
+      <p>وفي تبويب «قضية اليوم»: «الملف ٢٣» كل يوم، بس دليلين من أدلة القضية بيوصلوا للنيابة قبل ما تبدأ — والدليلين بيتغيّروا كل يوم، فكل ليلة بتبدأ من خيط مختلف. شوفهم في لوحة الأدلة 📋.</p>
 
       <h3>٦. اكتب قصتك ✍️</h3>
       <p>من «محرر القصص» تقدر تعمل مشاهد واختيارات وشروط ونهايات من غير أي برمجة، وتلعبها فورًا، وتشاركها برابط واحد مع أي حد.</p>
+
+      <h3>٧. أرشيف القصص 📚</h3>
+      <p>من زرار «📚 الأرشيف» في أول الصفحة تلاقي كل القصص بأغلفتها الكبيرة، مع بحث بالاسم أو بالوصف، وترتيب (الأقصر، الأطول، الأصعب، الأقرب لاكتمال)، وشريط تقدّم في كل قصة يوضّح كام نهاية اكتشفتها من كام.</p>
 
       <p class="muted">كل حاجة بتتسجل على جهازك أنت بس. مفيش حسابات ولا بيانات بتطلع من المتصفح.</p>
       <div class="row gap center detail-actions">
