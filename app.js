@@ -261,7 +261,9 @@
         '<span class="chip' + (found === total ? ' done' : '') + '">🏆 ' + found + '/' + total + ' نهايات</span>' +
         (best[story.id] ? '<span class="chip done">⭐ أفضل نتيجة: ' + best[story.id] + '</span>' : '') +
         (custom ? '<span class="chip">✍️ من كتابتك</span>' : '') +
-      '</div></div>';
+      '</div>' +
+      (total > 0 ? '<div class="story-progress" title="' + found + ' من ' + total + ' نهاية"><span style="width:' + Math.round(found / total * 100) + '%"></span></div>' : '') +
+      '</div>';
     card.addEventListener('click', () => { Sound.click(); openStory(story, custom ? story.id : null, card); });
     const info = document.createElement('button');
     info.type = 'button';
@@ -286,21 +288,24 @@
     { id: 'score200', icon: '⭐', name: 'نتيجة عالية', desc: 'وصلت إلى ٢٠٠ نقطة في مغامرة', test: c => c.best >= 200 },
     { id: 'daily', icon: '🎯', name: 'تحدي اليوم', desc: 'لعبت تحدي اليوم أو الأسبوع أو قضية اليوم حتى نهايتها', test: c => !!LS.get('challenge_best', null) || !!LS.get('weekly_best', null) || !!LS.get('case_best', null) },
     { id: 'writer', icon: '✍️', name: 'كاتب', desc: 'كتبت قصة خاصة بك', test: c => c.stories >= 1 },
-    { id: 'explorer', icon: '🧭', name: 'مستكشف', desc: 'لعبت كل القصص الجاهزة', test: c => c.playedAll }
+    { id: 'explorer', icon: '🧭', name: 'مستكشف', desc: 'لعبت كل القصص الجاهزة', test: c => c.playedAll },
+    { id: 'ends25', icon: '🎖️', name: 'ربع الطريق', desc: 'اكتشفت ٢٥ نهاية', test: c => c.endings >= 25 },
+    { id: 'ends50', icon: '🏆', name: 'نص الطريق', desc: 'اكتشفت ٥٠ نهاية', test: c => c.endings >= 50 },
+    { id: 'endsAll', icon: '🌟', name: 'جامع النهايات كلها', desc: 'اكتشفت كل نهايات كل القصص', test: c => c.total > 0 && c.endings >= c.total }
   ];
 
   function badgeCtx() {
     const s = getStats();
-    let found = 0, allOne = false;
+    let found = 0, allOne = false, total = 0;
     window.BUILTIN_STORIES.forEach(st => {
       const ends = endingsOf(st).length;
       const got = getTrophies()[st.id] ? Object.keys(getTrophies()[st.id]).length : 0;
-      found += got;
+      found += got; total += ends;
       if (ends && got >= ends) allOne = true;
     });
     const played = s.played || {};
     return {
-      endings: found, allOne, runs: s.runs || 0, best: s.best || 0,
+      endings: found, total, allOne, runs: s.runs || 0, best: s.best || 0,
       stories: (LS.get('my_stories', []) || []).length,
       playedAll: window.BUILTIN_STORIES.length > 0 && window.BUILTIN_STORIES.every(st => played[st.id])
     };
