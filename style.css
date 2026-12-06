@@ -53,6 +53,7 @@ body{
 .story-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:.72rem}
 .chip{background:rgba(232,179,75,.1);border:1px solid #4a3524;color:var(--ink-dim);padding:2px 9px;border-radius:20px}
 .chip.done{background:rgba(89,201,138,.12);border-color:#2c5c43;color:var(--green)}
+.chip.resume{background:rgba(232,179,75,.18);border-color:#8a6420;color:var(--gold,#e8b34b);font-weight:700}
 .editor-cta{margin-top:16px;text-align:center}
 .editor-cta-icon{font-size:2.2rem}
 .editor-cta h3{margin:4px 0}
