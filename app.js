@@ -300,6 +300,15 @@
   }
   function toast(msg, ms) {
     const t = $('toast');
+    /* على الموبايل التوست ينزل تحت الشريط العلوي بدل ما يغطيه */
+    try {
+      if (window.matchMedia && window.matchMedia('(max-width:520px)').matches) {
+        const bar = document.querySelector('.screen.active .game-topbar');
+        t.style.top = bar ? Math.round(bar.getBoundingClientRect().bottom + 8) + 'px' : '';
+      } else {
+        t.style.top = '';
+      }
+    } catch (e) { t.style.top = ''; }
     t.textContent = msg; t.hidden = false;
     clearTimeout(t._h);
     t._h = setTimeout(() => { t.hidden = true; }, ms || 2600);
@@ -435,7 +444,7 @@
     LS.set('badges_seen', now);
     if (fresh.length) {
       const b = BADGES.find(x => x.id === fresh[0]);
-      if (b) setTimeout(() => toast('🎖 شارة جديدة: ' + b.name, 3400), 1000);
+      if (b) setTimeout(() => toast('شارة جديدة: ' + b.name, 3400), 1000);
     }
   }
 
@@ -1249,7 +1258,7 @@
     if (!b) return;
     b.disabled = hintsLeft <= 0;
     b.classList.toggle('used', hintsLeft <= 0);
-    b.textContent = hintsLeft > 0 ? '💡 تلميح (فاضل ' + hintsLeft + ')' : '💡 التلميحات خلصت';
+    b.textContent = hintsLeft > 0 ? 'تلميح (فاضل ' + hintsLeft + ')' : 'التلميحات خلصت';
   }
   function useHint() {
     const story = Engine.story;
@@ -1259,7 +1268,7 @@
     haptic(15);
     Sound.click();
     if (!r.id) {
-      toast('👏 شفت كل نهايات القصة دي — مفيش تلميح تاني');
+      toast('شفت كل نهايات القصة دي — مفيش تلميح تاني');
       hintsLeft = 0;
       paintHintBtn();
       return;
@@ -1267,10 +1276,10 @@
     hintsLeft--;
     paintHintBtn();
     if (r.here) {
-      toast('💡 إنت واقف على نهاية، كمّل الاختيار اللي بيوصلك ليها');
+      toast('إنت واقف على نهاية، كمّل الاختيار اللي بيوصلك ليها');
       return;
     }
-    toast('💡 أقرب نهاية لسه ما شفتهاش: على بعد ' + decisionsWord(r.d) + ' من هنا');
+    toast('تلميح: أقرب نهاية لسه ما شفتهاش على بعد ' + decisionsWord(r.d) + ' من هنا');
   }
   function ensureHintBtn() {
     let b = document.getElementById('btn-hint');
