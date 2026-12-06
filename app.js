@@ -70,9 +70,29 @@
 
   /* إحصاءات اللاعب */
   function getStats() { return LS.get('stats', { runs: 0, endings: 0, best: 0 }); }
+  function todayKey(d) {
+    const x = d || new Date();
+    return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+  }
+  function playStreak() {
+    const days = LS.get('play_days', []) || [];
+    const set = {};
+    days.forEach(d => { set[d] = 1; });
+    let n = 0;
+    const d = new Date();
+    for (let i = 0; i < 400; i++) {
+      if (!set[todayKey(d)]) break;
+      n++;
+      d.setDate(d.getDate() - 1);
+    }
+    return n;
+  }
   function bumpRun(storyId) {
     const s = getStats();
     s.runs = (s.runs || 0) + 1;
+    const days = LS.get('play_days', []) || [];
+    const tk = todayKey();
+    if (days.indexOf(tk) === -1) { days.push(tk); LS.set('play_days', days.slice(-120)); }
     if (storyId) { s.played = s.played || {}; s.played[storyId] = (s.played[storyId] || 0) + 1; }
     LS.set('stats', s);
   }
@@ -291,7 +311,8 @@
     { id: 'explorer', icon: '🧭', name: 'مستكشف', desc: 'لعبت كل القصص الجاهزة', test: c => c.playedAll },
     { id: 'ends25', icon: '🎖️', name: 'ربع الطريق', desc: 'اكتشفت ٢٥ نهاية', test: c => c.endings >= 25 },
     { id: 'ends50', icon: '🏆', name: 'نص الطريق', desc: 'اكتشفت ٥٠ نهاية', test: c => c.endings >= 50 },
-    { id: 'endsAll', icon: '🌟', name: 'جامع النهايات كلها', desc: 'اكتشفت كل نهايات كل القصص', test: c => c.total > 0 && c.endings >= c.total }
+    { id: 'endsAll', icon: '🌟', name: 'جامع النهايات كلها', desc: 'اكتشفت كل نهايات كل القصص', test: c => c.total > 0 && c.endings >= c.total },
+    { id: 'week', icon: '📅', name: 'أسبوع كامل', desc: 'لعبت ٧ أيام على التوالي', test: c => c.streak >= 7 }
   ];
 
   function badgeCtx() {
@@ -305,7 +326,7 @@
     });
     const played = s.played || {};
     return {
-      endings: found, total, allOne, runs: s.runs || 0, best: s.best || 0,
+      endings: found, total, allOne, runs: s.runs || 0, best: s.best || 0, streak: playStreak(),
       stories: (LS.get('my_stories', []) || []).length,
       playedAll: window.BUILTIN_STORIES.length > 0 && window.BUILTIN_STORIES.every(st => played[st.id])
     };
@@ -953,6 +974,31 @@
   }
 
   /* ====== النهاية ====== */
+  /* أقصر مسافة بالقررات من البداية لأي نهاية لسه ما وصلتهاش */
+  function nearestEnding(story, got) {
+    try {
+      const nodes = story.nodes || {};
+      const dist = {};
+      dist[story.start] = 0;
+      const queue = [story.start];
+      let best = 0;
+      while (queue.length) {
+        const id = queue.shift();
+        const n = nodes[id];
+        if (!n) continue;
+        if (n.ending) {
+          if (!got[id] && (!best || dist[id] < best)) best = dist[id];
+          continue;
+        }
+        (n.choices || []).forEach(c => {
+          const to = c.to || c.failTo;
+          if (to && nodes[to] && dist[to] === undefined) { dist[to] = dist[id] + 1; queue.push(to); }
+        });
+      }
+      return best || 0;
+    } catch (e) { return 0; }
+  }
+
   function showEnding(node) {
     let ending = node;
     if (!ending || Engine.nodeId === '__death') ending = window.IMA.GENERIC_DEATH;
@@ -1028,6 +1074,10 @@
           }).join('') + '</div>' +
           (foundN < all.length
             ? '<button class="ee-reveal" type="button">👀 وريني رموز النهايات المخفية</button>' +
+              (function () {
+                const near = nearestEnding(story, got);
+                return near ? '<div class="ee-near">🧭 أقرب نهاية ناقصة: على بعد ' + near + ' قرار من البداية</div>' : '';
+              })() +
               '<div class="ee-note">فاضل ' + (all.length - foundN) + ' في القصة دي — جرّب قرارات مختلفة من أول مشهد.</div>'
             : '<div class="ee-note">🎉 جمعت كل نهايات القصة دي.</div>');
         const rv = endsEl.querySelector('.ee-reveal');
