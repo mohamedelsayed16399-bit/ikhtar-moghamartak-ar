@@ -77,6 +77,7 @@
     <footer class="home-footer">
       <button class="btn btn-ghost small" id="btn-how-to">❓ كيف تلعب</button>
       <button class="btn btn-ghost small" id="btn-typewriter">⌨️ الكتابة التدريجية: تشغيل</button>
+      <button class="btn btn-ghost small" id="btn-backup">💾 احفظ تقدّمك أو انقله</button>
       <button class="btn btn-ghost small" id="btn-about">ℹ️ عن التطبيق</button>
       <button class="btn btn-ghost small" id="btn-reset-progress">🗑 مسح كل التقدّم</button>
       <p class="muted">يعمل بالكامل دون إنترنت بعد أول تحميل · مجاني · بلا حسابات</p>
@@ -276,6 +277,27 @@
       <h2 id="evidence-title">📋 لوحة الأدلة</h2>
       <p class="muted" id="evidence-sub" style="text-align:start;margin-bottom:10px"></p>
       <div id="evidence-list" class="evidence-list"></div>
+    </div>
+  </div>
+
+  <div id="backup-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="backup-title">
+    <div class="modal-card card">
+      <button class="icon-btn modal-close" id="btn-backup-close" aria-label="إغلاق نافذة التقدّم">✖</button>
+      <h2 id="backup-title">💾 تقدّمك في مكان واحد</h2>
+      <p class="backup-note">تقدّمك محفوظ على الجهاز ده بس. الكود اللي تحت بياخد نهاياتك ونقاطك وشاراتك لجهاز تاني أو لمتصفح تاني. القصص اللي كتبتها إنت مش جوه الكود — شاركها برابط من المحرر.</p>
+      <div class="backup-summary" id="backup-summary"></div>
+      <label class="backup-label" for="backup-out">كودك</label>
+      <textarea id="backup-out" class="backup-box" readonly rows="4" spellcheck="false"></textarea>
+      <div class="row gap center backup-actions">
+        <button class="btn btn-gold small" id="btn-backup-copy">📋 انسخ الكود</button>
+      </div>
+      <hr class="backup-sep">
+      <label class="backup-label" for="backup-in">عندك كود من جهاز تاني؟ الصقه هنا</label>
+      <textarea id="backup-in" class="backup-box" rows="3" spellcheck="false" placeholder="IMA1-…"></textarea>
+      <div class="row gap center backup-actions">
+        <button class="btn btn-ghost small" id="btn-backup-restore">⤵ استعد التقدّم</button>
+      </div>
+      <p class="muted" id="backup-msg" hidden></p>
     </div>
   </div>
 
