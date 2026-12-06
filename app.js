@@ -305,13 +305,22 @@
     try {
       const endScreen = document.getElementById('screen-ending');
       if (endScreen && endScreen.classList.contains('active')) {
-        t.style.top = 'auto'; t.style.bottom = '24px';
+        /* شاشة النهاية: التوست يبقى سطر في الكارت نفسه تحت الشارة — مش طايف فوق أي حاجة */
+        t.style.top = ''; t.style.bottom = '';
+        t.classList.add('toast-inline');
+        const card = endScreen.querySelector('.ending-card');
+        const badge = endScreen.querySelector('#ending-badge');
+        if (card && t.parentElement !== card) { if (badge) badge.after(t); else card.insertBefore(t, card.firstChild); }
       } else if (window.matchMedia && window.matchMedia('(max-width:520px)').matches) {
         t.style.bottom = '';
         const bar = document.querySelector('.screen.active .game-topbar');
         t.style.top = bar ? Math.round(bar.getBoundingClientRect().bottom + 8) + 'px' : '';
       } else {
         t.style.bottom = ''; t.style.top = '';
+        if (t.classList.contains('toast-inline')) {
+          t.classList.remove('toast-inline');
+          if (t.parentElement !== document.body) document.body.appendChild(t);
+        }
       }
     } catch (e) { t.style.top = ''; t.style.bottom = ''; }
     t.textContent = msg; t.hidden = false;
