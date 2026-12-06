@@ -444,3 +444,28 @@ input[type=checkbox],input[type=radio],input[type=range]{min-height:0}
 .icon-btn{width:44px;height:44px}
 .card-info{width:44px;height:44px}
 .home-nav-chip,.daily-tab,.filter-chip{min-height:44px}
+
+/* R36: شاشات صغيرة (320-390): أول شاشة تعرض زر البدء، والتنقل في صف واحد، واللعب أقرب للاختيارات */
+@media (max-width:520px){
+  .hero{padding:18px 0 4px}
+  .hero-emblem{font-size:2.2rem}
+  .hero-title{font-size:1.8rem;margin:2px 0}
+  .hero-sub{font-size:.88rem;line-height:1.7;margin-bottom:12px}
+  .hero-actions .btn{width:100%}
+  .home-nav{display:flex;margin:0 -16px;padding:4px 16px 10px;overflow-x:auto}
+  .home-nav-chip{flex:0 0 auto;white-space:nowrap;padding:7px 14px;font-size:.78rem}
+  .daily-tabs{flex-wrap:nowrap;width:100%}
+  .daily-tab{flex:1 1 0;padding:6px 4px;font-size:.72rem;white-space:nowrap}
+  .first-tip{margin:8px 0 10px}
+}
+@media (max-width:380px){
+  .scene-art{height:92px;font-size:2.6rem;margin-bottom:12px}
+  .scene-text{line-height:1.95}
+}
+@media (max-width:380px){
+  .game-topbar{padding:8px 0}
+  .stat-bar{gap:6px;margin-bottom:4px}
+  .stat{min-width:100px;padding:4px 8px;font-size:.74rem}
+  .stat .s-name{margin-bottom:2px}
+  .first-tip{padding:8px 10px}
+}
