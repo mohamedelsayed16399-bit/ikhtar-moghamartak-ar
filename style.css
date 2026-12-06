@@ -576,3 +576,6 @@ input[type=checkbox],input[type=radio],input[type=range]{min-height:0}
 .daily-emoji .i, .scene-art .i, .ending-icon .i { width: 1em; height: 1em; }
 .b-icon .i, .t-icon .i, .er-icon .i { width: 1em; height: 1em; }
 [data-i] { display: inline-flex; align-items: center; justify-content: center; }
+
+/* توست شاشة النهاية: سطر في الكارت، مش فوق المحتوى */
+.toast.toast-inline { position: static !important; inset: auto !important; transform: none !important; margin: 10px auto 6px; max-width: 100%; }
