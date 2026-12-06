@@ -39,6 +39,21 @@
     });
   }
 
+  /* تحميل محرر القصص عند الحاجة فقط (بيوفّر ~21KB من أول تحميل) */
+  let editorPromise = null;
+  function ensureEditor() {
+    if (window.IMAEditor) return Promise.resolve(window.IMAEditor);
+    if (editorPromise) return editorPromise;
+    editorPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'editor.js';
+      s.onload = () => resolve(window.IMAEditor);
+      s.onerror = () => { editorPromise = null; reject(new Error('editor-load-failed')); };
+      document.body.appendChild(s);
+    });
+    return editorPromise;
+  }
+
   function openStory(story, customId, cardEl) {
     if (customId || storyLoaded(story)) { startStory(story, customId); return; }
     if (cardEl) cardEl.classList.add('loading');
@@ -609,9 +624,14 @@
     const strip = $('stats-strip');
     if (strip) {
       const s = getStats();
+      const days = (LS.get('play_days', []) || []).length;
+      const pct = totalAll ? Math.round(foundAll / totalAll * 100) : 0;
       strip.innerHTML =
         '<div class="stat-pill"><b>' + (s.runs || 0) + '</b><span>جولة</span></div>' +
         '<div class="stat-pill"><b>' + foundAll + '/' + totalAll + '</b><span>نهاية</span></div>' +
+        '<div class="stat-pill"><b>' + pct + '%</b><span>إنجاز</span></div>' +
+        '<div class="stat-pill"><b>' + days + '</b><span>يوم لعب</span></div>' +
+        '<div class="stat-pill"><b>' + playStreak() + '</b><span>سلسلة أيام</span></div>' +
         '<div class="stat-pill"><b>' + (s.best || 0) + '</b><span>أفضل نتيجة</span></div>';
     }
   }
@@ -1279,7 +1299,10 @@
       else if (navigator.clipboard) { navigator.clipboard.writeText(txt).then(() => toast('نُسخ! شاركه أين تريد 📤')); }
       else toast(txt, 6000);
     });
-    $('btn-open-editor').addEventListener('click', () => { window.IMAEditor.open(); show('screen-editor'); });
+    $('btn-open-editor').addEventListener('click', () => {
+      ensureEditor().then(() => { window.IMAEditor.open(); show('screen-editor'); })
+        .catch(() => toast('⚠ مش قادر أحمّل المحرر — اتأكد من الإنترنت وجرّب تاني', 4000));
+    });
     $('btn-editor-help').addEventListener('click', () => { $('help-modal').hidden = false; });
     $('btn-help-close').addEventListener('click', () => { $('help-modal').hidden = true; });
     $('help-modal').addEventListener('click', e => { if (e.target.id === 'help-modal') $('help-modal').hidden = true; });
@@ -1291,6 +1314,7 @@
       r.onload = () => {
         try {
           const story = JSON.parse(r.result);
+          if (!window.IMAEditor) { toast('⚠ المحرر لسه بيتحمّل — جرّب تاني بعد لحظة', 3000); return; }
           const err = window.IMAEditor.validate(story);
           if (err) { toast('⚠ ' + err, 4000); return; }
           story.id = 'custom-' + Date.now();
