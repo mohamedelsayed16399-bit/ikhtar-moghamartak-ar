@@ -300,15 +300,20 @@
   }
   function toast(msg, ms) {
     const t = $('toast');
-    /* على الموبايل التوست ينزل تحت الشريط العلوي بدل ما يغطيه */
+    /* على الموبايل التوست ينزل تحت الشريط العلوي بدل ما يغطيه،
+       وفي شاشة النهاية ينزل تحت خالص لأن أيقونة النهاية في النص العلوي */
     try {
-      if (window.matchMedia && window.matchMedia('(max-width:520px)').matches) {
+      const endScreen = document.getElementById('screen-ending');
+      if (endScreen && endScreen.classList.contains('active')) {
+        t.style.top = 'auto'; t.style.bottom = '24px';
+      } else if (window.matchMedia && window.matchMedia('(max-width:520px)').matches) {
+        t.style.bottom = '';
         const bar = document.querySelector('.screen.active .game-topbar');
         t.style.top = bar ? Math.round(bar.getBoundingClientRect().bottom + 8) + 'px' : '';
       } else {
-        t.style.top = '';
+        t.style.bottom = ''; t.style.top = '';
       }
-    } catch (e) { t.style.top = ''; }
+    } catch (e) { t.style.top = ''; t.style.bottom = ''; }
     t.textContent = msg; t.hidden = false;
     clearTimeout(t._h);
     t._h = setTimeout(() => { t.hidden = true; }, ms || 2600);
