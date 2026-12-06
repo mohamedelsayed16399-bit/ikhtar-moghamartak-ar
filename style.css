@@ -579,3 +579,6 @@ input[type=checkbox],input[type=radio],input[type=range]{min-height:0}
 
 /* توست شاشة النهاية: سطر في الكارت، مش فوق المحتوى */
 .toast.toast-inline { position: static !important; inset: auto !important; transform: none !important; margin: 10px auto 6px; max-width: 100%; }
+
+/* أي بلوك فاضي في شاشة النهاية مايتعرضش كصندوق فاضي */
+#ending-path:empty, #ending-score:empty, #ending-stats:empty, #ending-ends:empty { display: none !important; }
