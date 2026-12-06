@@ -880,7 +880,7 @@
       goalEl = document.createElement('div');
       goalEl.id = 'detail-goal';
       goalEl.className = 'ee-near';
-      $('detail-endings').parentNode.insertBefore(goalEl, $('detail-endings'));
+      $('detail-meta').parentNode.insertBefore(goalEl, $('detail-meta').nextSibling);
     }
     const missing = ends.length - found;
     if (missing > 0) {
