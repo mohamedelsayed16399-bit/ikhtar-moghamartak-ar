@@ -125,7 +125,14 @@
     let endings = 0, stories = 0;
     Object.keys(t).forEach(k => { const n = Object.keys(t[k] || {}).length; endings += n; if (n) stories++; });
     const s = getStats();
-    return 'الكود فيه: ' + endings + ' نهاية في ' + stories + ' قصة، و' + (s.runs || 0) + ' جولة، وأعلى نتيجة ' + (s.best || 0) + ' نقطة.';
+    if (!endings && !(s.runs || 0)) {
+      return 'لسه مفيش تقدّم على الجهاز ده. العب أول مغامرة، وبعدها الكود ده هيبقى فيه نهاياتك ونقاطك وشاراتك.';
+    }
+    const parts = [];
+    if (endings) parts.push(endings + ' نهاية في ' + stories + ' قصة');
+    if (s.runs) parts.push(s.runs + ' جولة');
+    if (s.best) parts.push('أعلى نتيجة ' + s.best + ' نقطة');
+    return 'الكود فيه: ' + parts.join('، و') + '.';
   }
 
   function mergeProgress(d) {
@@ -194,7 +201,7 @@
 
   function restoreFromCode(raw) {
     let s = String(raw || '').trim().replace(/\s+/g, '');
-    if (!s) return 'الصق الكود الأول';
+    if (!s) return 'الصق كود من جهاز تاني الأول، وبعدين اضغط «استعد التقدّم»';
     if (s.indexOf(BACKUP_PREFIX) === 0) s = s.slice(BACKUP_PREFIX.length);
     s = s.replace(/-/g, '+').replace(/_/g, '/');
     while (s.length % 4) s += '=';
@@ -775,6 +782,12 @@
     $('game-story-name').textContent = story.title;
     show('screen-game');
     renderNode(true);
+    const tip = $('first-tip');
+    if (tip) {
+      const seen = !!LS.get('seen_tip', false);
+      tip.hidden = seen;
+      if (!seen) LS.set('seen_tip', true);
+    }
   }
 
   /* لوحة الأدلة: بتظهر في القصص اللي فيها أدلة (زي «الملف ٢٣») */
@@ -1037,6 +1050,8 @@
       $('btn-evidence-close').addEventListener('click', () => { $('evidence-modal').hidden = true; });
       $('evidence-modal').addEventListener('click', e => { if (e.target.id === 'evidence-modal') $('evidence-modal').hidden = true; });
     }
+    const tipClose = $('btn-tip-close');
+    if (tipClose) tipClose.addEventListener('click', () => { Sound.click(); $('first-tip').hidden = true; });
     $('btn-how-to').addEventListener('click', () => { Sound.click(); show('screen-help'); });
     const twBtn = $('btn-typewriter');
     function paintTw() { if (twBtn) twBtn.textContent = '⌨️ الكتابة التدريجية: ' + (LS.get('typewriter', true) ? 'تشغيل' : 'إيقاف'); }
