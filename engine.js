@@ -8,6 +8,28 @@
     del(k) { try { localStorage.removeItem('ima_' + k); } catch (e) {} }
   };
 
+  /* ====== ألوان آمنة للقصص المستوردة (قائمة سماح صارمة) ======
+     قيم grad/color من ملفات قصص مستوردة بتتحط جوه style attributes،
+     فمينفعش تتساب خام: بنقبل hex وrgb()/rgba() وhsl()/hsla() الرقمية
+     وأسماء ألوان CSS من قائمة ثابتة بس، وبنرفض أي حاجة فيها url( أو
+     expression أو ; أو {} أو اقتباسات أو var( إلخ. */
+  const NAMED_COLORS = new Set(('black silver gray grey white maroon red purple fuchsia green lime olive yellow navy blue teal aqua orange pink brown gold beige ivory coral crimson indigo khaki lavender magenta salmon tan turquoise violet skyblue steelblue seagreen darkred darkblue darkgreen darkorange darkviolet lightblue lightgreen lightpink lightgray lightgrey hotpink deeppink royalblue forestgreen firebrick goldenrod chocolate tomato orchid plum slateblue slategray slategrey dimgray dimgrey saddlebrown peru sandybrown burlywood wheat snow azure mintcream honeydew seashell oldlace linen floralwhite ghostwhite whitesmoke gainsboro lightsteelblue powderblue palegreen paleturquoise palevioletred mediumblue mediumpurple mediumseagreen springgreen lawngreen chartreuse limegreen yellowgreen olive drab darkkhaki darkolivegreen darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkmagenta darkcyan darkgoldenrod darksalmon darkorchid darkviolet darkgray darkgrey mediumvioletred mediumorchid mediumslateblue mediumspringgreen mediumturquoise mediumaquamarine lightsalmon lightcoral lightcyan lightgoldenrodyellow lightseagreen lightskyblue lightslategray lightslategrey lightyellow navajowhite papayawhip peachpuff mistyrose lemonchiffon cornsilk blanchedalmond bisque antiquewhite aliceblue lavenderblush thistle plum orchid violet magenta fuchsia transparent').split(/\s+/));
+  function isSafeColor(v) {
+    if (typeof v !== 'string') return false;
+    const s = v.trim().toLowerCase();
+    if (!s || s.length > 40) return false;
+    if (/url\s*\(|expression|;|{|}|<|>|"|\\|!|var\s*\(|attr\s*\(|calc\s*\(|:/.test(s)) return false;
+    if (/^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.test(s)) return true;
+    if (/^rgba?\(\s*\d{1,3}%?\s*,\s*\d{1,3}%?\s*,\s*\d{1,3}%?\s*(,\s*(0|1|0?\.\d+)\s*)?\)$/.test(s)) return true;
+    if (/^hsla?\(\s*\d{1,3}\s*,\s*\d{1,3}%\s*,\s*\d{1,3}%\s*(,\s*(0|1|0?\.\d+)\s*)?\)$/.test(s)) return true;
+    return NAMED_COLORS.has(s);
+  }
+  function safeColor(v, fallback) { return isSafeColor(v) ? String(v).trim() : (fallback || '#888888'); }
+  function safeGrad(grad) {
+    const g = Array.isArray(grad) ? grad : [];
+    return [safeColor(g[0], '#2a3a4a'), safeColor(g[1], '#0d1420')];
+  }
+
   /* ====== الصوت (WebAudio بدون ملفات) ====== */
   const Sound = {
     enabled: LS.get('sound', true),
@@ -258,5 +280,5 @@
     score: 10
   };
 
-  window.IMA = { Engine, Sound, LS, GENERIC_DEATH };
+  window.IMA = { Engine, Sound, LS, GENERIC_DEATH, isSafeColor, safeColor, safeGrad };
 })();

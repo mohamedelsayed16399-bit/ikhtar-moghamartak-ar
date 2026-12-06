@@ -37,6 +37,11 @@
   function validate(s) {
     s = s || story;
     if (!s.title || !s.title.trim()) return 'القصة بلا عنوان';
+    // ألوان الغلاف والمؤشرات من ملفات مستوردة لازم تعدي قائمة السماح
+    const isSafe = (window.IMA && window.IMA.isSafeColor) || (() => false);
+    const grad = (s.cover && s.cover.grad) || [];
+    if (!Array.isArray(grad) || grad.some(c => !isSafe(c))) return 'ألوان غلاف غير صالحة في ملف القصة';
+    if ((s.stats || []).some(d => d && d.color !== undefined && !isSafe(d.color))) return 'ألوان مؤشرات غير صالحة في ملف القصة';
     if (!s.start || !s.nodes[s.start]) return 'مشهد البداية غير موجود';
     const ids = Object.keys(s.nodes);
     for (const id of ids) {
