@@ -310,9 +310,15 @@
     const best = LS.get('best_scores', {});
     const found = trophies[story.id] ? Object.keys(trophies[story.id]).length : 0;
     const total = countEndings(story);
+    const builtins = window.BUILTIN_STORIES || [];
+    const isNew = !custom && builtins.indexOf(story) >= Math.max(0, builtins.length - 2);
+    // هل فيه تقدّم محفوظ لهذه القصة بالتحديد؟ (بطاقة القصة بتوريك إنك بدأت ومش مكمّل)
+    const saveNow = Engine.hasSave();
+    const canResume = !!saveNow && (saveNow.visited || 0) > 0 &&
+      (custom ? saveNow.customId === story.id : (!saveNow.customId && saveNow.storyId === story.id));
     card.innerHTML =
       '<div class="story-cover" style="background:linear-gradient(140deg,' + safeGrad(story.cover && story.cover.grad)[0] + ',' + safeGrad(story.cover && story.cover.grad)[1] + ')">' +
-        window.IMA_coverArt(story) + '<span class="play-badge">▶ ابدأ</span>' +
+        window.IMA_coverArt(story) + '<span class="play-badge">' + (canResume ? '▶ كمّل' : '▶ ابدأ') + '</span>' +
       '</div>' +
       '<div class="story-body"><h3>' + esc(story.title) + '</h3><p>' + esc(story.desc) + '</p>' +
       '<div class="story-meta">' +
@@ -320,14 +326,31 @@
         '<span class="chip">📶 ' + story.difficulty + '</span>' +
         '<span class="chip' + (found === total ? ' done' : '') + '">🏆 ' + found + '/' + total + ' نهايات</span>' +
         (best[story.id] ? '<span class="chip done">⭐ أفضل نتيجة: ' + best[story.id] + '</span>' : '') +
+        (canResume ? '<span class="chip resume">⏸ عندك لعب محفوظ · ' + (saveNow.visited || 0) + ' قرار</span>' : '') +
+        (isNew ? '<span class="chip done">🆕 جديد</span>' : '') +
         (custom ? '<span class="chip">✍️ من كتابتك</span>' : '') +
       '</div>' +
       (total > 0 ? '<div class="story-progress" title="' + found + ' من ' + total + ' نهاية"><span style="width:' + Math.round(found / total * 100) + '%"></span></div>' : '') +
       '</div>';
     card.setAttribute('role', 'button');
     card.tabIndex = 0;
-    card.setAttribute('aria-label', 'ابدأ قصة ' + story.title);
-    const start = () => { Sound.click(); openStory(story, custom ? story.id : null, card); };
+    card.setAttribute('aria-label', (canResume ? 'كمّل قصة ' : 'ابدأ قصة ') + story.title);
+    // لو فيه تقدّم محفوظ: نفتح القصة ونكمّل من نفس المشهد بدل ما نبدأ من الأول
+    const resumeCard = () => {
+      if (card.classList.contains('loading')) return;
+      card.classList.add('loading');
+      const go = () => {
+        card.classList.remove('loading');
+        if (resumeInto(story, custom ? story.id : null)) return;
+        openStory(story, custom ? story.id : null, card);
+      };
+      if (custom || storyLoaded(story)) { go(); return; }
+      loadStory(story).then(go).catch(() => {
+        card.classList.remove('loading');
+        toast('⚠ مش قادر أحمّل القصة — اتأكد من الإنترنت وجرّب تاني', 4000);
+      });
+    };
+    const start = () => { Sound.click(); if (canResume) { resumeCard(); return; } openStory(story, custom ? story.id : null, card); };
     card.addEventListener('click', start);
     card.addEventListener('keydown', e => {
       if (e.target === card && (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar')) { e.preventDefault(); start(); }
@@ -582,7 +605,11 @@
     renderFilterRow();
     const list = $('story-list');
     list.innerHTML = '';
-    const shown = filterStories(window.BUILTIN_STORIES);
+    const allStories = window.BUILTIN_STORIES || [];
+    const newestFirst = allStories.length > 2
+      ? allStories.slice(-2).concat(allStories.slice(0, -2))
+      : allStories.slice();
+    const shown = filterStories(newestFirst);
     shown.forEach(s => list.appendChild(storyCard(s, false)));
     if (!shown.length) {
       const empty = document.createElement('p');
@@ -732,6 +759,7 @@
       '<div class="archive-cover" style="background:linear-gradient(140deg,' + safeGrad(story.cover && story.cover.grad)[0] + ',' + safeGrad(story.cover && story.cover.grad)[1] + ')">' +
         window.IMA_coverArt(story) +
         '<span class="ac-badge">' + (p.pct === 100 ? '🏆 مكتملة' : '🏆 ' + p.found + '/' + p.total + ' نهاية') + '</span>' +
+        ((window.BUILTIN_STORIES || []).indexOf(story) >= Math.max(0, (window.BUILTIN_STORIES || []).length - 2) ? '<span class="ac-badge new-badge" style="inset-inline-start:12px;inset-inline-end:auto">🆕 جديد</span>' : '') +
       '</div>' +
       '<div class="archive-body"><h3>' + esc(story.title) + '</h3><p>' + esc(story.desc) + '</p>' +
         '<div class="story-meta">' +
@@ -908,6 +936,18 @@
 
   /* ====== اللعب ====== */
   let typing = null;
+
+  /* كمّل من التقدّم المحفوظ بدل ما تبدأ القصة من الأول */
+  function resumeInto(story, customId) {
+    if (!Engine.resume()) return false;
+    Engine.seed = null;
+    Engine.challengeDate = null;
+    Engine.challengeKind = null;
+    $('game-story-name').textContent = Engine.story.title;
+    show('screen-game');
+    renderNode(true);
+    return true;
+  }
 
   function startStory(story, customId) {
     bumpRun(story.id);
