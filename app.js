@@ -986,6 +986,24 @@
       c.textContent = d.icon + ' ' + d.name + ': ' + (Engine.stats[d.key] || 0);
       st.appendChild(c);
     });
+    const endsEl = $('ending-ends');
+    if (endsEl) {
+      const got = getTrophies()[story.id] || {};
+      const all = endingsOf(story);
+      const foundN = all.filter(e => got[e.id]).length;
+      if (all.length > 1) {
+        endsEl.innerHTML = '<div class="ee-head">🏁 نهايات «' + esc(story.title) + '»: ' + foundN + ' من ' + all.length + '</div>' +
+          '<div class="ee-grid">' + all.map(e => {
+            if (got[e.id]) return '<span class="ee-item got">' + (e.icon || '🏁') + ' ' + esc(e.title) + '</span>';
+            const hint = e.type === 'win' ? 'طريق حكيم' : e.type === 'death' ? 'طريق خطِر' : 'طريق متوازن';
+            return '<span class="ee-item">🔒 نهاية مجهولة <small>' + hint + '</small></span>';
+          }).join('') + '</div>' +
+          (foundN < all.length
+            ? '<div class="ee-note">فاضل ' + (all.length - foundN) + ' في القصة دي — جرّب قرارات مختلفة من أول مشهد.</div>'
+            : '<div class="ee-note">🎉 جمعت كل نهايات القصة دي.</div>');
+        endsEl.hidden = false;
+      } else { endsEl.hidden = true; endsEl.innerHTML = ''; }
+    }
     const chBtn = $('btn-ending-challenge');
     if (chBtn) chBtn.hidden = !Engine.challengeDate;
     $('ending-score').innerHTML = 'نقاطك في هذه المغامرة<span class="score-num">' + sc + '</span>' +
