@@ -102,7 +102,13 @@
   }
 
   /* إحصاءات اللاعب */
+  let trophyExpanded = false;
   function getStats() { return LS.get('stats', { runs: 0, endings: 0, best: 0 }); }
+
+  /* سلسلة الأيام: كم يوم ورا بعض اللاعب فتح قصة */
+  function haptic(ms) {
+    try { if (navigator.vibrate) navigator.vibrate(ms || 12); } catch (e) {}
+  }
   function todayKey(d) {
     const x = d || new Date();
     return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
@@ -659,9 +665,30 @@
       const got = getTrophies()[st.id] || {};
       endingsOf(st).forEach(e => { totalAll++; if (got[e.id]) foundAll++; });
     });
+    /* شريحة سلسلة الأيام فوق شريط الأقسام */
+    const streakNow = playStreak();
+    const streakBest = Math.max(LS.get('streak_best', 0) || 0, streakNow);
+    if (streakBest > streakNow) LS.set('streak_best', streakBest);
+    let sc = document.getElementById('streak-chip');
+    if (streakNow > 1) {
+      if (!sc) {
+        sc = document.createElement('div');
+        sc.id = 'streak-chip';
+        sc.className = 'streak-chip';
+        const nav = document.getElementById('home-nav');
+        nav.parentNode.insertBefore(sc, nav);
+      }
+      sc.hidden = false;
+      sc.textContent = '\uD83D\uDD25 سلسلة ' + streakNow + ' أيام متتالية' +
+        (streakBest > streakNow ? ' — أطول سلسلة: ' + streakBest + ' يوم' : '');
+    } else if (sc) {
+      sc.hidden = true;
+    }
+
     const tt = $('trophy-title');
     if (tt) tt.textContent = '🏆 النهايات التي اكتشفتها (' + foundAll + '/' + totalAll + ')';
     tr.innerHTML = '';
+    const trophyItems = [];
     window.BUILTIN_STORIES.forEach(story => {
       const got = getTrophies()[story.id] || {};
       endingsOf(story).forEach(e => {
@@ -671,9 +698,29 @@
         el.innerHTML = '<div class="t-icon">' + (found ? e.icon : '❓') + '</div><b>' +
           (found ? esc(String(e.title || '').replace(/^نهاية: ?/, '').replace(/^النهاية الحقيقية: ?/, '')) : 'نهاية مجهولة') +
           '</b><span class="muted">' + esc(story.title) + '</span>';
-        tr.appendChild(el);
+        trophyItems.push(el);
       });
     });
+    /* قاعة النهايات كانت ١٠٠ كارت = صفحة طويلة جدًا، فبنعرض ١٢ وزر يفتح الباقي */
+    const TROPHY_LIMIT = 12;
+    (trophyExpanded ? trophyItems : trophyItems.slice(0, TROPHY_LIMIT)).forEach(el => tr.appendChild(el));
+    let moreBtn = document.getElementById('trophy-more');
+    if (!moreBtn) {
+      moreBtn = document.createElement('button');
+      moreBtn.id = 'trophy-more';
+      moreBtn.type = 'button';
+      moreBtn.className = 'btn btn-ghost small trophy-more';
+      tr.parentNode.insertBefore(moreBtn, tr.nextSibling);
+      moreBtn.addEventListener('click', () => { trophyExpanded = !trophyExpanded; renderHome(); });
+    }
+    if (trophyItems.length > TROPHY_LIMIT) {
+      moreBtn.hidden = false;
+      moreBtn.textContent = trophyExpanded
+        ? 'اطوِ القائمة'
+        : 'شوف كل النهايات (' + trophyItems.length + ')';
+    } else {
+      moreBtn.hidden = true;
+    }
 
     // كمّل اللي فاضل: أضعف قصة في النهايات المكتشفة
     const flBtn = $('btn-finish-left'), flNote = $('finish-left-note');
@@ -1109,6 +1156,7 @@
   }
 
   function afterChoice(res) {
+    haptic(12);
     const node = Engine.node();
     if (!node) return;
     if (node.ending || Engine.nodeId === '__death') { showEnding(node); return; }
