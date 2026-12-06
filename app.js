@@ -996,11 +996,21 @@
           '<div class="ee-grid">' + all.map(e => {
             if (got[e.id]) return '<span class="ee-item got">' + (e.icon || '🏁') + ' ' + esc(e.title) + '</span>';
             const hint = e.type === 'win' ? 'طريق حكيم' : e.type === 'death' ? 'طريق خطِر' : 'طريق متوازن';
-            return '<span class="ee-item">🔒 نهاية مجهولة <small>' + hint + '</small></span>';
+            return '<span class="ee-item locked" data-icon="' + esc(e.icon || '🏁') + '" data-hint="' + hint + '">🔒 نهاية مجهولة <small>' + hint + '</small></span>';
           }).join('') + '</div>' +
           (foundN < all.length
-            ? '<div class="ee-note">فاضل ' + (all.length - foundN) + ' في القصة دي — جرّب قرارات مختلفة من أول مشهد.</div>'
+            ? '<button class="ee-reveal" type="button">👀 وريني رموز النهايات المخفية</button>' +
+              '<div class="ee-note">فاضل ' + (all.length - foundN) + ' في القصة دي — جرّب قرارات مختلفة من أول مشهد.</div>'
             : '<div class="ee-note">🎉 جمعت كل نهايات القصة دي.</div>');
+        const rv = endsEl.querySelector('.ee-reveal');
+        if (rv) rv.addEventListener('click', function () {
+          endsEl.querySelectorAll('.ee-item.locked').forEach(function (it) {
+            it.classList.remove('locked');
+            it.classList.add('hinted');
+            it.innerHTML = (it.getAttribute('data-icon') || '🔒') + ' نهاية مجهولة <small>' + (it.getAttribute('data-hint') || '') + '</small>';
+          });
+          rv.hidden = true;
+        });
         endsEl.hidden = false;
       } else { endsEl.hidden = true; endsEl.innerHTML = ''; }
     }
