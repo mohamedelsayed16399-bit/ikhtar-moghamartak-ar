@@ -614,6 +614,7 @@
     key = key || (kind === 'weekly' ? weekKey() : dayKey());
     Engine.seed = hashStr('seed-' + kind + '-' + key + '-' + story.id) || 7;
     Engine.start(story, null);
+    Engine._snap = null;
     let clues = [];
     if (kind === 'case') {
       clues = caseDailyClues(story, key);
@@ -1029,6 +1030,7 @@
   /* كمّل من التقدّم المحفوظ بدل ما تبدأ القصة من الأول */
   function resumeInto(story, customId) {
     if (!Engine.resume()) return false;
+    Engine._snap = null;
     Engine.seed = null;
     Engine.challengeDate = null;
     Engine.challengeKind = null;
@@ -1040,6 +1042,7 @@
 
   function startStory(story, customId) {
     bumpRun(story.id);
+    Engine._snap = null;
     hintsLeft = 2;
     ensureHintBtn();
     Engine.seed = null;
@@ -1136,6 +1139,53 @@
     };
   }
 
+  /* ====== رجوع قرار واحد ======
+     بنحتفظ بصورة من حالة اللعب قبل آخر اختيار (في الذاكرة بس، مش في localStorage)،
+     وعشان كده لو اللاعب وصل لنهاية وحشة يقدر يرجع خطوة واحدة ويجرّب طريق تاني.
+     استعمال واحد لكل نهاية: بعد ما يرجع، الصورة بتتمسح. */
+  function snapBeforeChoice() {
+    Engine._snap = {
+      nodeId: Engine.nodeId,
+      stats: Object.assign({}, Engine.stats),
+      flags: Object.assign({}, Engine.flags),
+      history: (Engine.history || []).slice(),
+      visited: Engine.visited
+    };
+  }
+
+  function paintRewind() {
+    const row = document.querySelector('#screen-ending .ending-card .row.gap.center');
+    if (!row) return;
+    let btn = document.getElementById('btn-ending-rewind');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.id = 'btn-ending-rewind';
+      btn.className = 'btn btn-ghost';
+      btn.type = 'button';
+      btn.textContent = '↩ ارجع قرار واحد';
+      btn.addEventListener('click', rewindOne);
+      row.insertBefore(btn, row.firstChild);
+    }
+    btn.hidden = !Engine._snap;
+  }
+
+  function rewindOne() {
+    const s = Engine._snap;
+    if (!s) return;
+    Sound.click();
+    Engine._snap = null;
+    Engine.nodeId = s.nodeId;
+    Engine.stats = Object.assign({}, s.stats);
+    Engine.flags = Object.assign({}, s.flags);
+    Engine.history = (s.history || []).slice();
+    Engine.visited = s.visited;
+    Engine.save();
+    show('screen-game');
+    renderNode(false);
+    paintRewind();
+    toast('↩ رجعت قرار واحد للوراء — جرّب طريق تاني', 3200);
+  }
+
   function renderNode(isStart) {
     const node = Engine.node() || null;
     if (!node || node.ending || Engine.nodeId === '__death') return showEnding(node);
@@ -1159,6 +1209,7 @@
         b.title = 'اختصار لوحة المفاتيح: ' + (idx + 1);
         b.addEventListener('click', () => {
           if (!met) { Sound.bad(); toast('🔒 ' + Engine.reqText(c.req)); return; }
+          snapBeforeChoice();
           const res = Engine.choose(idx);
           if (!res) return;
           if (res.roll) {
@@ -1355,6 +1406,7 @@
       }
     }
     Engine.clearSave();
+    paintRewind();
     $('ending-icon').textContent = ending.icon || '🏁';
     $('ending-badge').textContent =
       ending.type === 'win' ? '🏆 نهاية منتصرة' :
