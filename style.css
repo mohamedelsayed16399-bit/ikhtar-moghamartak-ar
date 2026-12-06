@@ -494,3 +494,11 @@ input[type=checkbox],input[type=radio],input[type=range]{min-height:0}
   .ending-card{padding:20px 14px}
   .ending-card .row.gap.center .btn{font-size:.9rem;padding:11px 14px}
 }
+/* R40: أزرار النهاية شبكة عمودين على الموبايل، والتوست ميقفلش الأزرار */
+.toast{pointer-events:none}
+@media (max-width:520px){
+  #screen-ending .ending-card > .row.gap.center{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}
+  #screen-ending .ending-card > .row.gap.center .btn{width:100%;flex:none;white-space:normal;line-height:1.35;font-size:.86rem;padding:10px 8px}
+  #screen-ending #btn-ending-replay{grid-column:1 / -1}
+}
+@media (max-width:520px){.toast{top:10px;bottom:auto}}
