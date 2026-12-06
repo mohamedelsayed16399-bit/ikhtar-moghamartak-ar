@@ -914,7 +914,15 @@
           : '<span class="er-type t-' + (n.type || 'open') + ' locked-type">' + typeTxt + '</span>');
       list.appendChild(el);
     });
-    $('detail-start').onclick = () => { Sound.click(); openStory(story, null, null); };
+    const sv = Engine.hasSave();
+    const resumable = !!sv && !sv.customId && sv.storyId === story.id && (sv.visited || 0) > 0;
+    $('detail-start').textContent = resumable ? '▶ كمّل من حيث وقفت' : '▶ ابدأ المغامرة';
+    $('detail-start').onclick = () => {
+      Sound.click();
+      if (!resumable) { openStory(story, null, null); return; }
+      loadStory(story).then(() => { if (!resumeInto(story, null)) openStory(story, null, null); })
+        .catch(() => toast('⚠ مش قادر أحمّل القصة — اتأكد من الإنترنت وجرّب تاني', 4000));
+    };
     show('screen-detail');
   }
 
