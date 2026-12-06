@@ -556,3 +556,10 @@ input[type=checkbox],input[type=radio],input[type=range]{min-height:0}
   .daily-card{padding:10px;gap:6px}
   .daily-foot .btn{padding:9px 12px;font-size:.85rem}
 }
+
+/* R43: سلسلة الأيام — شريحة على الرئيسية، ولمسة اهتزاز عند كل قرار */
+.streak-chip{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px auto 8px;padding:8px 14px;border-radius:999px;background:linear-gradient(180deg,rgba(232,179,75,.18),rgba(232,179,75,.06));border:1px solid rgba(232,179,75,.55);color:var(--gold);font-weight:700;font-size:.82rem;width:fit-content;max-width:100%;text-align:center;animation:fadein .3s}
+.streak-chip[hidden]{display:none}
+@media (max-width:520px){.streak-chip{font-size:.78rem;padding:7px 12px}}
+
+.trophy-more{margin:10px 0 4px;width:100%;min-height:44px}
