@@ -376,3 +376,18 @@ h4.ed-h{margin:18px 0 8px;color:var(--gold);font-size:1rem}
   .daily-tabs{flex-wrap:wrap}
   .daily-tab{font-size:.75rem;padding:6px 10px}
 }
+
+/* ====== نافذة حفظ التقدّم ونقله ====== */
+.backup-note{font-size:.86rem;color:var(--ink-dim);line-height:1.7;margin:6px 0 12px}
+.backup-summary{background:rgba(232,179,75,.1);border:1px solid #4a3524;border-radius:12px;padding:8px 12px;
+  font-size:.82rem;color:var(--gold);margin-bottom:14px}
+.backup-label{display:block;font-size:.8rem;color:var(--ink-dim);margin:0 0 6px}
+.backup-box{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;line-height:1.5;
+  background:#150c0e;border:1px solid #3a2228;border-radius:12px;color:var(--ink);padding:10px 12px;
+  resize:vertical;word-break:break-all;direction:ltr;text-align:left}
+.backup-box:focus{outline:none;border-color:var(--gold2)}
+.backup-actions{margin-top:10px}
+.backup-sep{border:none;border-top:1px solid #3a2228;margin:18px 0 14px}
+#backup-msg{margin-top:10px}
+#backup-msg.ok{color:var(--green)}
+#backup-msg.bad{color:var(--red)}
