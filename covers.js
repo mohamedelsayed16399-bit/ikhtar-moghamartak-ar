@@ -352,6 +352,22 @@
     <g><rect x="76" y="62" width="8" height="20" rx="2" fill="#e8dcc0"/><path d="M80 62 q-7 -12 0 -14 q7 2 0 14" fill="#ffcf7a"/><circle cx="80" cy="52" r="16" fill="url(#wsWin)"/></g>
   </svg>`;
 
+  /* ٢٢) الخزنة — باب خزنة حديد في حيطة قديمة */
+  C['khazna'] = `<svg ${V}>
+    <defs><linearGradient id="khWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232a34"/><stop offset="1" stop-color="#0a0d12"/></linearGradient>
+    <radialGradient id="khLamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a" stop-opacity=".4"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>
+    <rect width="400" height="110" fill="url(#khWall)"/>
+    <g stroke="#2f3946" stroke-width="1" opacity=".45"><path d="M0 26 H400 M0 56 H400 M0 86 H400"/><path d="M60 0 V110 M140 0 V110 M260 0 V110 M340 0 V110"/></g>
+    <circle cx="200" cy="28" r="34" fill="url(#khLamp)"/>
+    <path d="M200 0 V16" stroke="#3a4552" stroke-width="1.4"/>
+    <circle cx="200" cy="21" r="5" fill="#ffd27a"/>
+    <circle cx="200" cy="66" r="29" fill="#161c24" stroke="#5a6a7a" stroke-width="2.2"/>
+    <circle cx="200" cy="66" r="19" fill="none" stroke="#46525f" stroke-width="1.3"/>
+    <g stroke="#7d8fa0" stroke-width="2.2" stroke-linecap="round"><path d="M200 47 V85"/><path d="M181 66 H219"/><path d="M187 53 L213 79"/></g>
+    <circle cx="200" cy="66" r="4.2" fill="#e8b34b"/>
+    <path d="M0 101 H400" stroke="#161c24" stroke-width="2"/>
+  </svg>`;
+
   /* غلاف القصة العشوائية */
   C['__random'] = `<svg ${V}>
     <defs><linearGradient id="rBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3a4a"/><stop offset="1" stop-color="#0d1420"/></linearGradient></defs>
