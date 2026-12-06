@@ -502,3 +502,37 @@ input[type=checkbox],input[type=radio],input[type=range]{min-height:0}
   #screen-ending #btn-ending-replay{grid-column:1 / -1}
 }
 @media (max-width:520px){.toast{top:10px;bottom:auto}}
+
+/* R41: أول اختيار فوق الطيّة في شاشة اللعب، أرشيف أكثف على الموبايل، وشريط المحرر ثابت */
+@media (max-width:560px){
+  .game-topbar{padding:10px 0}
+  #screen-game .scene-art{height:104px;font-size:2.9rem;margin-bottom:12px}
+  #screen-game .scene-title{font-size:1.2rem;margin-bottom:6px}
+  #screen-game .scene-text{line-height:1.9}
+  #screen-game .first-tip{padding:8px 10px;gap:8px;margin:6px 0 8px}
+  #screen-game .first-tip .ft-text{font-size:.72rem;line-height:1.5}
+}
+@media (max-width:380px){
+  #screen-game .scene-art{height:84px;font-size:2.4rem;margin-bottom:10px}
+  #screen-game .scene-text{line-height:1.8}
+}
+@media (max-width:520px){
+  #screen-archive .archive-top{padding:4px 0 0}
+  #screen-archive .archive-title{display:none}
+  #screen-archive .archive-sub{font-size:.8rem;line-height:1.5}
+  #screen-archive .stats-strip{gap:8px;margin-top:10px;flex-wrap:nowrap}
+  #screen-archive .stat-pill{min-width:0;padding:6px 4px;border-radius:12px}
+  #screen-archive .stat-pill b{font-size:1rem}
+  #screen-archive .stat-pill span{font-size:.68rem}
+  #screen-archive .archive-toolbar{gap:8px;margin:10px 0 12px}
+  #screen-archive .archive-sort{gap:6px}
+  #screen-archive .archive-sort .filter-chip{font-size:.76rem;padding:6px 10px;min-height:38px}
+  #screen-archive .archive-body{padding:10px 12px 12px}
+  #screen-archive .archive-body h3{font-size:1.02rem;margin-bottom:3px}
+  #screen-archive .archive-body p{font-size:.8rem;line-height:1.55;min-height:0}
+  #screen-archive .archive-body .story-meta{gap:6px;margin-top:6px}
+  #screen-archive .archive-body .chip{font-size:.68rem;padding:3px 8px}
+  #screen-archive .progress-track{margin-top:8px;height:6px}
+  #screen-archive .progress-line{margin-top:4px;font-size:.68rem}
+}
+#screen-editor .ed-toolbar{position:sticky;top:0;z-index:6;background:var(--bg);padding:8px 0 10px;margin:0 0 12px;border-bottom:1px solid #3a2228;box-shadow:0 10px 14px -12px #000}
