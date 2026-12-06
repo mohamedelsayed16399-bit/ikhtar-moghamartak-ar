@@ -1344,31 +1344,39 @@
       ambBtn.addEventListener('click', () => { Sound.toggleAmbient(); paintAmbient(); toast(Sound.ambient ? '🎵 صوت محيطي هادئ' : 'إيقاف الصوت المحيطي'); });
     }
 
-    $('btn-ending-image').addEventListener('click', async () => {
-      const btn = $('btn-ending-image');
+    function endingShareData() {
       const story = Engine.story;
       const found = (getTrophies()[story.id] ? Object.keys(getTrophies()[story.id]).length : 0);
       let total = 0;
       Object.keys(story.nodes).forEach(nid => { if (story.nodes[nid].ending) total++; });
       const endingNode = (Engine.nodeId !== '__death' && story.nodes[Engine.nodeId]) || window.IMA.GENERIC_DEATH;
+      return {
+        storyTitle: story.title, storyId: story.id,
+        endingTitle: String(endingNode.title || ''),
+        endingText: String(endingNode.text || '').replace(/\s+/g, ' ').slice(0, 260),
+        type: endingNode.type || 'open',
+        typeLabel: endingNode.type === 'win' ? 'نهاية منتصرة' : endingNode.type === 'death' ? 'نهاية مأساوية' : 'نهاية مفتوحة',
+        score: sc,
+        stats: (story.stats || []).map(d => ({ name: d.name, value: Engine.stats[d.key] || 0 })),
+        found: found, total: total,
+        url: location.host + location.pathname,
+        shareText: shareTextForEnding()
+      };
+    }
+
+    async function makeEndingImage(btn, format) {
+      if (!btn || btn.disabled) return;
       btn.disabled = true;
       try {
-        const res = await window.IMAShare.shareOrDownload({
-          storyTitle: story.title, storyId: story.id,
-          endingTitle: String(endingNode.title || '').replace(/^(?:النهاية الحقيقية|نهاية)\s*[:：]\s*/, ''),
-          type: endingNode.type || 'open',
-          typeLabel: endingNode.type === 'win' ? 'نهاية منتصرة' : endingNode.type === 'death' ? 'نهاية مأساوية' : 'نهاية مفتوحة',
-          score: sc,
-          stats: (story.stats || []).map(d => ({ name: d.name, value: Engine.stats[d.key] || 0 })),
-          found: found, total: total,
-          url: location.host + location.pathname,
-          shareText: shareTextForEnding()
-        });
-        if (res === 'downloaded') toast('🖼 نزلت صورة النتيجة — شاركها أين تريد');
+        const res = await window.IMAShare.shareOrDownload(endingShareData(), format);
+        if (res === 'downloaded') toast(format === 'story' ? '📱 نزلت صورة ٩:١٦ — جاهزة للستوري' : '🖼 نزلت صورة النتيجة — شاركها أين تريد');
         else if (res === 'shared') toast('📤 تم');
       } catch (e) { toast('تعذّر إنشاء الصورة'); }
       btn.disabled = false;
-    });
+    }
+
+    $('btn-ending-image').addEventListener('click', () => makeEndingImage($('btn-ending-image'), 'square'));
+    if ($('btn-ending-story')) $('btn-ending-story').addEventListener('click', () => makeEndingImage($('btn-ending-story'), 'story'));
 
     $('btn-ending-challenge').addEventListener('click', () => {
       const kind = Engine.challengeKind === 'weekly' ? 'تحدي الأسبوع' : 'تحدي اليوم';
