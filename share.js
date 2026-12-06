@@ -30,7 +30,12 @@
     ctx.closePath();
   }
 
-  async function buildCard(data) {
+  async function buildCard(data, format) {
+    if (format === 'story') return buildStory(data);
+    return buildSquare(data);
+  }
+
+  async function buildSquare(data) {
     // ننضّف العنوان: «النهاية الحقيقية: …» أو «نهاية: …» مش محتاجينها في الصورة
     data = Object.assign({}, data, {
       endingTitle: String(data.endingTitle || '').replace(/^(?:النهاية الحقيقية|نهاية)\s*[:：]\s*/, '')
@@ -127,21 +132,122 @@
     return new Promise(resolve => c.toBlob(resolve, 'image/jpeg', 0.93));
   }
 
-  function fileName(data) {
-    return 'natija-' + (data.storyId || 'story') + '-' + data.score + '.jpg';
+
+  /* نسخة ٩:١٦ جاهزة للستوري والتيك توك */
+  async function buildStory(data) {
+    data = Object.assign({}, data, {
+      endingTitle: String(data.endingTitle || '').replace(/^(?:النهاية الحقيقية|نهاية)\s*[:：]\s*/, '')
+    });
+    if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
+    const W = 1080, H = 1920;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+    ctx.direction = 'rtl';
+    ctx.textAlign = 'center';
+
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#331a20'); g.addColorStop(0.45, '#180c0f'); g.addColorStop(1, '#0a0506');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    const rg = ctx.createRadialGradient(W / 2, 620, 60, W / 2, 620, 900);
+    rg.addColorStop(0, 'rgba(232,179,75,.22)'); rg.addColorStop(1, 'rgba(232,179,75,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = 'rgba(232,179,75,.3)'; ctx.lineWidth = 5;
+    roundRect(ctx, 44, 44, W - 88, H - 88, 40); ctx.stroke();
+
+    ctx.fillStyle = 'rgba(232,179,75,.92)';
+    ctx.font = '600 40px Cairo, system-ui, sans-serif';
+    ctx.fillText('اختار مغامرتك', W / 2, 190);
+
+    ctx.fillStyle = 'rgba(245,234,214,.7)';
+    ctx.font = '600 46px Cairo, system-ui, sans-serif';
+    ctx.fillText(data.storyTitle, W / 2, 286);
+
+    ctx.fillStyle = data.type === 'win' ? '#59c98a' : data.type === 'death' ? '#e05555' : '#c8b598';
+    ctx.font = '700 36px Cairo, system-ui, sans-serif';
+    ctx.fillText(data.typeLabel, W / 2, 372);
+
+    ctx.fillStyle = '#f0d79a';
+    ctx.font = '900 92px Cairo, system-ui, sans-serif';
+    const titleLines = wrapText(ctx, data.endingTitle, W - 200).slice(0, 4);
+    let ty = 500;
+    titleLines.forEach(l => { ctx.fillText(l, W / 2, ty); ty += 112; });
+
+    ctx.strokeStyle = 'rgba(232,179,75,.35)'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(W / 2 - 110, ty + 14); ctx.lineTo(W / 2 + 110, ty + 14); ctx.stroke();
+
+    ctx.fillStyle = 'rgba(245,234,214,.62)';
+    ctx.font = '600 36px Cairo, system-ui, sans-serif';
+    ctx.fillText('نقاط المغامرة', W / 2, ty + 100);
+    ctx.fillStyle = '#e8b34b';
+    ctx.font = '900 170px Cairo, system-ui, sans-serif';
+    ctx.fillText(String(data.score), W / 2, ty + 260);
+
+    const stats = (data.stats || []).slice(0, 4);
+    if (stats.length) {
+      const cw = 226, gap = 20, total = stats.length * cw + (stats.length - 1) * gap;
+      let x = (W - total) / 2;
+      const y = ty + 320;
+      stats.forEach(st => {
+        ctx.fillStyle = 'rgba(232,179,75,.08)';
+        roundRect(ctx, x, y, cw, 120, 22); ctx.fill();
+        ctx.strokeStyle = 'rgba(232,179,75,.28)'; ctx.lineWidth = 2;
+        roundRect(ctx, x, y, cw, 120, 22); ctx.stroke();
+        ctx.fillStyle = 'rgba(245,234,214,.66)';
+        ctx.font = '600 28px Cairo, system-ui, sans-serif';
+        ctx.fillText(st.name, x + cw / 2, y + 46);
+        ctx.fillStyle = '#f5ead6';
+        ctx.font = '900 42px Cairo, system-ui, sans-serif';
+        ctx.fillText(String(st.value), x + cw / 2, y + 98);
+        x += cw + gap;
+      });
+    }
+
+    const quote = wrapText(ctx, data.endingText || '', W - 220).slice(0, 5);
+    if (quote.length) {
+      ctx.fillStyle = 'rgba(245,234,214,.62)';
+      ctx.font = '400 38px Cairo, system-ui, sans-serif';
+      let qy = ty + 560;
+      quote.forEach(l => { ctx.fillText(l, W / 2, qy); qy += 58; });
+    }
+
+    ctx.fillStyle = 'rgba(245,234,214,.58)';
+    ctx.font = '600 34px Cairo, system-ui, sans-serif';
+    ctx.fillText('اكتشفت ' + data.found + ' من ' + data.total + (data.total >= 3 ? ' نهايات' : ' نهاية'), W / 2, H - 420);
+
+    ctx.fillStyle = 'rgba(232,179,75,.92)';
+    roundRect(ctx, W / 2 - 250, H - 350, 500, 108, 54); ctx.fill();
+    ctx.fillStyle = '#1a0f12';
+    ctx.font = '900 42px Cairo, system-ui, sans-serif';
+    ctx.fillText('العبها أنت كمان', W / 2, H - 278);
+
+    ctx.fillStyle = 'rgba(245,234,214,.62)';
+    ctx.font = '600 32px Cairo, system-ui, sans-serif';
+    ctx.fillText('\u2066' + data.url + '\u2069', W / 2, H - 180);
+    ctx.fillStyle = 'rgba(245,234,214,.42)';
+    ctx.font = '400 28px Cairo, system-ui, sans-serif';
+    ctx.fillText('قصص تفاعلية عربية مجانية', W / 2, H - 120);
+
+    return new Promise(resolve => c.toBlob(resolve, 'image/jpeg', 0.93));
   }
 
-  async function shareOrDownload(data) {
-    const blob = await buildCard(data);
+  function fileName(data, format) {
+    return 'natija-' + (data.storyId || 'story') + '-' + data.score + (format === 'story' ? '-story' : '') + '.jpg';
+  }
+
+  async function shareOrDownload(data, format) {
+    const blob = await buildCard(data, format);
     if (!blob) throw new Error('no-blob');
-    const file = new File([blob], fileName(data), { type: 'image/jpeg' });
+    const file = new File([blob], fileName(data, format), { type: 'image/jpeg' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], text: data.shareText || '' }); return 'shared'; }
       catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; }
     }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = fileName(data);
+    a.download = fileName(data, format);
     document.body.appendChild(a);
     a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
