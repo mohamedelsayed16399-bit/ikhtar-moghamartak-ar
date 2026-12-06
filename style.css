@@ -413,3 +413,14 @@ h4.ed-h{margin:18px 0 8px;color:var(--gold);font-size:1rem}
 .ee-item.got{background:rgba(89,201,138,.12);border-color:#2c5c43;color:var(--green)}
 .ee-item small{opacity:.7;font-size:.7rem}
 .ee-note{font-size:.78rem;color:var(--ink-dim);margin-top:10px}
+
+/* بلوك نهايات القصة — زرار كشف الرموز (الجولة 20) */
+.ending-ends .ee-reveal {
+  display: block; width: 100%; margin: 10px 0 4px; padding: 10px 14px;
+  background: rgba(232, 179, 75, .10); color: var(--gold, #e8b34b);
+  border: 1px dashed rgba(232, 179, 75, .45); border-radius: 12px;
+  font-family: inherit; font-size: 15px; cursor: pointer; transition: background .18s ease;
+}
+.ending-ends .ee-reveal:hover { background: rgba(232, 179, 75, .18); }
+.ending-ends .ee-reveal[hidden] { display: none !important; }
+.ending-ends .ee-item.hinted { border-style: dashed; opacity: .95; }
