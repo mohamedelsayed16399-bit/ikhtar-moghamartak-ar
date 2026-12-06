@@ -479,3 +479,18 @@ input[type=checkbox],input[type=radio],input[type=range]{min-height:0}
   .home-nav{flex-wrap:wrap;justify-content:center;overflow:visible;margin:0;padding:4px 0 10px}
   .home-nav-chip{padding:7px 12px}
 }
+/* R39: أزرار النهاية فوق الطيّة (الأزرار انتقلت فوق المسار)، وأول شاشة أقصر على الموبايل */
+@media (max-width:520px){
+  .hero{padding:12px 0 2px}
+  .hero-emblem{font-size:1.8rem}
+  .hero-title{font-size:1.55rem;margin:0 0 2px}
+  .hero-sub{font-size:.8rem;line-height:1.55;margin-bottom:10px}
+  .hero-actions{gap:8px}
+  .hero-actions .btn{width:100%}
+  .hero-actions #btn-install{width:auto;align-self:center;padding:8px 16px;font-size:.82rem}
+  .daily-card{padding:12px;gap:8px}
+  .daily-emoji{font-size:26px}
+  .daily-txt p{font-size:12.5px;line-height:1.5}
+  .ending-card{padding:20px 14px}
+  .ending-card .row.gap.center .btn{font-size:.9rem;padding:11px 14px}
+}
