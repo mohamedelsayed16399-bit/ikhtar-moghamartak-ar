@@ -39,19 +39,37 @@
     });
   }
 
-  /* تحميل محرر القصص عند الحاجة فقط (بيوفّر ~21KB من أول تحميل) */
+  /* تحميل محرر القصص عند الحاجة فقط (بيوفّر ~21KB من أول تحميل).
+     لو التحميل فشل (شبكة قطعت أو الكاش لسه ما نزلش) بنجرّب مرة تانية بعد لحظة،
+     وبنحمّله في الخلفية بعد أول زيارة عشان يفتح حتى بدون إنترنت. */
   let editorPromise = null;
+  function loadEditorScript(attempt) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = attempt ? 'editor.js?retry=' + attempt : 'editor.js';
+      s.async = true;
+      s.onload = () => (window.IMAEditor ? resolve(window.IMAEditor) : reject(new Error('editor-empty')));
+      s.onerror = () => { if (s.parentNode) s.parentNode.removeChild(s); reject(new Error('editor-load-failed')); };
+      document.body.appendChild(s);
+    });
+  }
   function ensureEditor() {
     if (window.IMAEditor) return Promise.resolve(window.IMAEditor);
     if (editorPromise) return editorPromise;
-    editorPromise = new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = 'editor.js';
-      s.onload = () => resolve(window.IMAEditor);
-      s.onerror = () => { editorPromise = null; reject(new Error('editor-load-failed')); };
-      document.body.appendChild(s);
-    });
+    editorPromise = loadEditorScript(0)
+      .catch(() => new Promise(r => setTimeout(r, 900)).then(() => loadEditorScript(1)))
+      .catch(err => { editorPromise = null; throw err; });
     return editorPromise;
+  }
+  /* تحميل المحرر في الخلفية بعد ما الصفحة تهدى — الكاش بيبقى فيه، فالتكلفة شبه صفر */
+  function warmEditor() {
+    if (!('serviceWorker' in navigator)) return;
+    const run = () => {
+      if (!navigator.serviceWorker.controller) return;
+      ensureEditor().catch(() => {});
+    };
+    if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 6000 });
+    else setTimeout(run, 3000);
   }
 
   function openStory(story, customId, cardEl) {
@@ -134,7 +152,7 @@
 
   /* ====== حفظ التقدّم ونقله بين الأجهزة (كود واحد بدون حساب) ====== */
   const BACKUP_PREFIX = 'IMA1-';
-  const BACKUP_KEYS = ['trophies', 'best_scores', 'stats', 'weekly_medals', 'challenge_best', 'weekly_best', 'case_best', 'badges_seen'];
+  const BACKUP_KEYS = ['trophies', 'best_scores', 'stats', 'play_days', 'weekly_medals', 'challenge_best', 'weekly_best', 'case_best', 'badges_seen'];
 
   function b64encode(str) {
     const bytes = new TextEncoder().encode(str);
@@ -208,6 +226,13 @@
         });
       }
       LS.set('stats', s);
+    }
+    // أيام اللعب (عشان سلسلة الأيام تفضل موجودة بعد الاستعادة)
+    if (Array.isArray(d.play_days)) {
+      const set = {};
+      (LS.get('play_days', []) || []).forEach(x => { set[String(x)] = 1; });
+      d.play_days.forEach(x => { set[String(x)] = 1; });
+      LS.set('play_days', Object.keys(set).sort().slice(-120));
     }
     // أوسمة الأسبوع
     if (d.weekly_medals && typeof d.weekly_medals === 'object') {
@@ -719,7 +744,7 @@
       '</div>';
     const open = () => { Sound.click(); openDetail(story); };
     card.addEventListener('click', open);
-    card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    card.addEventListener('keydown', e => { if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(); } });
     return card;
   }
 
@@ -1011,25 +1036,68 @@
   }
 
   /* ====== النهاية ====== */
-  /* أقصر مسافة بالقررات من البداية لأي نهاية لسه ما وصلتهاش */
+  /* أقصر طريق ممكن (بالقررات) لنهاية لسه ما وصلتهاش، مع احترام شروط الاختيارات.
+     BFS على حالة اللعب (المكان + النقاط + الأعلام) لأن نفس المكان ممكن يتوصل له
+     باختيارات مختلفة، والمسافة للنهاية بتتغير مع الحالة. لو الحالة كبرت أوي بنرجع 0. */
   function nearestEnding(story, got) {
     try {
       const nodes = story.nodes || {};
-      const dist = {};
-      dist[story.start] = 0;
-      const queue = [story.start];
-      let best = 0;
-      while (queue.length) {
-        const id = queue.shift();
-        const n = nodes[id];
+      const defs = {};
+      (story.stats || []).forEach(d => { defs[d.key] = d; });
+      const statKeys = (story.stats || []).map(d => d.key);
+      const base = {};
+      statKeys.forEach(k => { base[k] = typeof defs[k].start === 'number' ? defs[k].start : 0; });
+      const applyFx = (stats, flags, fx) => {
+        if (!fx) return;
+        Object.keys(fx).forEach(k => {
+          if (k.indexOf('flag:') === 0) { flags[k.slice(5)] = !!fx[k]; return; }
+          const def = defs[k];
+          if (!def) return;
+          const max = typeof def.max === 'number' ? def.max : Infinity;
+          stats[k] = Math.max(0, Math.min(max, (stats[k] || 0) + fx[k]));
+        });
+      };
+      const reqMet = (req, stats, flags) => {
+        if (!req) return true;
+        return Object.keys(req).every(k =>
+          k.indexOf('flag:') === 0 ? !!flags[k.slice(5)] : (stats[k] || 0) >= req[k]);
+      };
+      const stateKey = (id, stats, flags) => {
+        let out = id + '|';
+        for (let i = 0; i < statKeys.length; i++) out += (stats[statKeys[i]] || 0) + ',';
+        return out + '|' + Object.keys(flags).filter(f => flags[f]).sort().join(',');
+      };
+      const seen = Object.create(null);
+      const q = [{ id: story.start, d: 0, stats: base, flags: {} }];
+      seen[stateKey(story.start, base, {})] = 1;
+      let best = 0, guard = 0;
+      while (q.length && guard++ < 40000) {
+        const cur = q.shift();
+        const n = nodes[cur.id];
         if (!n) continue;
         if (n.ending) {
-          if (!got[id] && (!best || dist[id] < best)) best = dist[id];
+          if (!got[cur.id] && (!best || cur.d < best)) best = cur.d;
           continue;
         }
         (n.choices || []).forEach(c => {
-          const to = c.to || c.failTo;
-          if (to && nodes[to] && dist[to] === undefined) { dist[to] = dist[id] + 1; queue.push(to); }
+          if (!reqMet(c.req, cur.stats, cur.flags)) return;
+          const branches = [];
+          if (typeof c.chance === 'number' && c.chance < 1) {
+            branches.push({ to: c.failTo || c.to, fx: c.failFx });
+            branches.push({ to: c.to, fx: c.fx });
+          } else {
+            branches.push({ to: c.to, fx: c.fx });
+          }
+          branches.forEach(b => {
+            if (!b.to || !nodes[b.to]) return;
+            const stats = Object.assign({}, cur.stats);
+            const flags = Object.assign({}, cur.flags);
+            applyFx(stats, flags, b.fx);
+            const k = stateKey(b.to, stats, flags);
+            if (seen[k]) return;
+            seen[k] = 1;
+            q.push({ id: b.to, d: cur.d + 1, stats: stats, flags: flags });
+          });
         });
       }
       return best || 0;
@@ -1113,7 +1181,7 @@
             ? '<button class="ee-reveal" type="button">👀 وريني رموز النهايات المخفية</button>' +
               (function () {
                 const near = nearestEnding(story, got);
-                return near ? '<div class="ee-near">🧭 أقرب نهاية ناقصة: على بعد ' + near + ' قرار من البداية</div>' : '';
+                return near ? '<div class="ee-near">🧭 أقصر طريق لنهاية لسه ما وصلتهاش: ' + near + ' قرارات من أول المشهد</div>' : '';
               })() +
               '<div class="ee-note">فاضل ' + (all.length - foundN) + ' في القصة دي — جرّب قرارات مختلفة من أول مشهد.</div>'
             : '<div class="ee-note">🎉 جمعت كل نهايات القصة دي.</div>');
@@ -1391,6 +1459,7 @@
     renderHome();
     show('screen-home');
     prefetchStories();
+    warmEditor();
   }
 
   /* ====== تحديث التطبيق: نعرض بانر بدل ما نستبدل النسخة تحت إيد المستخدم ====== */
