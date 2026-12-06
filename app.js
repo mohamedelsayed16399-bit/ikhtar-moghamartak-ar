@@ -639,6 +639,17 @@
     // زر الاستكمال
     const save = Engine.hasSave();
     $('btn-continue').hidden = !save;
+    // زائر جديد: زر واحد يبدأ فورًا بأسهل وأقصر قصة، بدل ما يمسك يقلّب في القائمة
+    const quick = $('btn-quick');
+    if (quick) {
+      const rank = { 'سهلة': 0, 'متوسطة': 1, 'صعبة': 2 };
+      const pick = window.BUILTIN_STORIES.slice().sort((x, y) =>
+        ((rank[x.difficulty] || 0) - (rank[y.difficulty] || 0)) || ((x.minutes || 99) - (y.minutes || 99)))[0];
+      quick._story = pick;
+      const seen = Object.keys(getTrophies()).length > 0 || (getStats().runs || 0) > 0;
+      quick.hidden = !!save || !pick || !!seen;
+      if (pick) quick.textContent = '▶ ابدأ بأسهل قصة: ' + pick.title + ' (~' + pick.minutes + ' دقيقة)';
+    }
     if (save) $('btn-continue').textContent = '▶ أكمل: ' + (save.storyTitle || 'مغامرتك الأخيرة');
 
     // قاعة النهايات
@@ -1269,6 +1280,10 @@
 
   /* ====== ربط الأزرار ====== */
   function bind() {
+    $('btn-quick').addEventListener('click', () => {
+      const s = $('btn-quick')._story;
+      if (s) { Sound.click(); openStory(s, null, null); }
+    });
     $('btn-continue').addEventListener('click', () => {
       const save = Engine.hasSave();
       const go = () => {
