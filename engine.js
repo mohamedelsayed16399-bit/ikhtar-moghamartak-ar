@@ -3,7 +3,20 @@
   'use strict';
 
   const LS = {
-    get(k, d) { try { const v = localStorage.getItem('ima_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    get(k, d) {
+      try {
+        const v = localStorage.getItem('ima_' + k);
+        if (v === null) return d;
+        const p = JSON.parse(v);
+        if (d === null || d === undefined) return p;
+        if (Array.isArray(d)) return Array.isArray(p) ? p : d;
+        if (typeof d === 'object') return (p !== null && typeof p === 'object' && !Array.isArray(p)) ? p : d;
+        if (typeof d === 'number') return (typeof p === 'number' && isFinite(p)) ? p : d;
+        if (typeof d === 'boolean') return typeof p === 'boolean' ? p : d;
+        if (typeof d === 'string') return typeof p === 'string' ? p : d;
+        return p;
+      } catch (e) { return d; }
+    },
     set(k, v) { try { localStorage.setItem('ima_' + k, JSON.stringify(v)); } catch (e) {} },
     del(k) { try { localStorage.removeItem('ima_' + k); } catch (e) {} }
   };
@@ -154,27 +167,38 @@
 
     hasSave() {
       const k = LS.get('last_save', null);
-      return k ? LS.get(k, null) : null;
+      if (typeof k !== 'string' || !k) return null;
+      const s = LS.get(k, null);
+      return (s !== null && typeof s === 'object' && !Array.isArray(s)) ? s : null;
     },
 
     resume() {
       const k = LS.get('last_save', null);
-      if (!k) return false;
+      if (typeof k !== 'string' || !k) return false;
       const s = LS.get(k, null);
-      if (!s) return false;
+      if (!s || typeof s !== 'object' || Array.isArray(s)) return false;
       let story = null;
       if (s.customId) {
         const mine = LS.get('my_stories', []);
-        story = mine.find(x => x.id === s.customId);
+        story = (Array.isArray(mine) ? mine : []).find(x => x && typeof x === 'object' && x.id === s.customId);
       } else {
         story = (window.BUILTIN_STORIES || []).find(x => x.id === s.storyId);
       }
-      if (!story) return false;
+      if (!story || !story.nodes || typeof s.nodeId !== 'string' || !story.nodes[s.nodeId]) return false;
       this.story = story;
       this.customStoryId = s.customId || null;
-      this.nodeId = s.nodeId; this.stats = s.stats; this.flags = s.flags;
-      this.history = s.history || [];
-      this.visited = s.visited; this.startedAt = s.startedAt;
+      this.nodeId = s.nodeId;
+      this.stats = {};
+      (story.stats || []).forEach(d => {
+        const v = Number(s.stats && typeof s.stats === 'object' ? s.stats[d.key] : NaN);
+        this.stats[d.key] = isFinite(v) ? Math.max(0, Math.min(d.max, v)) : d.start;
+      });
+      this.flags = (s.flags && typeof s.flags === 'object' && !Array.isArray(s.flags)) ? s.flags : {};
+      this.history = Array.isArray(s.history) ? s.history.filter(h => h && typeof h === 'object') : [];
+      const vis = Math.floor(Number(s.visited));
+      this.visited = isFinite(vis) && vis > 0 ? vis : 0;
+      const st = Number(s.startedAt);
+      this.startedAt = isFinite(st) && st > 0 ? st : Date.now();
       return true;
     },
 

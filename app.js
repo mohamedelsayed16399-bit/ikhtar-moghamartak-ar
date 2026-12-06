@@ -103,7 +103,16 @@
 
   /* إحصاءات اللاعب */
   let trophyExpanded = false;
-  function getStats() { return LS.get('stats', { runs: 0, endings: 0, best: 0 }); }
+  function getStats() {
+    const raw = LS.get('stats', { runs: 0, endings: 0, best: 0 });
+    const o = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+    const num = v => { const n = Math.floor(Number(v)); return isFinite(n) && n > 0 ? n : 0; };
+    const played = {};
+    if (o.played && typeof o.played === 'object' && !Array.isArray(o.played)) {
+      Object.keys(o.played).forEach(k => { played[k] = num(o.played[k]); });
+    }
+    return Object.assign({}, o, { runs: num(o.runs), endings: num(o.endings), best: num(o.best), played });
+  }
 
   /* سلسلة الأيام: كم يوم ورا بعض اللاعب فتح قصة */
   function haptic(ms) {
@@ -151,7 +160,7 @@
   function getTrophies() { return LS.get('trophies', {}); }
   function unlockEnding(storyId, nodeId, title) {
     const t = getTrophies();
-    if (!t[storyId]) t[storyId] = {};
+    if (!t[storyId] || typeof t[storyId] !== 'object' || Array.isArray(t[storyId])) t[storyId] = {};
     t[storyId][nodeId] = title;
     LS.set('trophies', t);
   }
@@ -663,7 +672,7 @@
     const mine = LS.get('my_stories', []);
     const myList = $('my-story-list');
     myList.innerHTML = '';
-    mine.forEach(s => myList.appendChild(storyCard(s, true)));
+    (Array.isArray(mine) ? mine : []).filter(s => s && typeof s === 'object' && s.id && s.nodes).forEach(s => myList.appendChild(storyCard(s, true)));
 
     // زر الاستكمال
     const save = Engine.hasSave();
@@ -1634,7 +1643,7 @@
     });
     $('btn-reset-progress').addEventListener('click', () => {
       if (!confirm('يمسح هذا كل التقدّم والنهايات المكتشفة وقصصك المكتوبة. متأكد؟')) return;
-      Object.keys(localStorage).filter(k => k.startsWith('ima_')).forEach(k => localStorage.removeItem(k));
+      try { Object.keys(localStorage).filter(k => k.startsWith('ima_')).forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); } catch (e) {}
       renderHome(); toast('تم المسح');
     });
 

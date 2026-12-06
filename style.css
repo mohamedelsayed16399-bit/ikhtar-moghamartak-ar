@@ -582,3 +582,30 @@ input[type=checkbox],input[type=radio],input[type=range]{min-height:0}
 
 /* أي بلوك فاضي في شاشة النهاية مايتعرضش كصندوق فاضي */
 #ending-path:empty, #ending-score:empty, #ending-stats:empty, #ending-ends:empty { display: none !important; }
+
+/* SIM-FIX-4: zoom200 (195px) — no horizontal overflow */
+img,svg,canvas,video{max-width:100%}
+@media (max-width:300px){
+  #app{padding:0 10px 48px}
+  .hero{padding:14px 0 2px}
+  .hero-emblem{font-size:1.6rem}
+  .hero-title{font-size:1.35rem;overflow-wrap:anywhere}
+  .hero-sub{font-size:.78rem}
+  .daily-tabs{flex-wrap:wrap;width:100%}
+  .daily-tab{white-space:normal;flex:1 1 70px}
+  .daily-card{flex-wrap:wrap}
+  .stat-pill{min-width:0;flex:1 1 70px}
+  .stat{min-width:0;flex:1 1 120px}
+  .trophy-room{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+  .badge-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+  .ce-text{min-width:0}
+  .ce-to{width:auto;flex:1 1 100px}
+  .first-tip{flex-wrap:wrap}
+  .first-tip .btn.small{white-space:normal}
+  .scene-text{font-size:1.05rem}
+  .ending-card{padding:18px 12px}
+  .card{padding:14px}
+  .story-body{padding:12px}
+  .home-nav-chip{white-space:normal;text-align:center}
+  .medals-head{flex-wrap:wrap}
+}

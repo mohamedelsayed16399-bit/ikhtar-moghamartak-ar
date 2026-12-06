@@ -216,10 +216,10 @@
       story = blankStory(); editing = story.start; Sound.click(); render();
     });
     const list = document.getElementById('ed-list');
-    mine.forEach(s => {
+    (Array.isArray(mine) ? mine : []).filter(s => s && typeof s === 'object' && s.id && s.nodes).forEach(s => {
       const el = document.createElement('div');
       el.className = 'node-item';
-      el.innerHTML = '<span class="n-icon">' + s.cover.emoji + '</span>' +
+      el.innerHTML = '<span class="n-icon">' + ((s.cover && s.cover.emoji) || '📖') + '</span>' +
         '<div class="n-info"><b>' + esc(s.title) + '</b><span>' + esc(s.desc) + '</span></div>' +
         '<button class="btn btn-ghost small" data-a="share">🔗</button>' +
         '<button class="btn btn-ghost small" data-a="play">▶</button>' +
@@ -237,7 +237,7 @@
       el.querySelector('[data-a=del]').addEventListener('click', e => {
         e.stopPropagation();
         if (!confirm('تحذف «' + s.title + '» نهائيًا؟')) return;
-        LS.set('my_stories', LS.get('my_stories', []).filter(x => x.id !== s.id));
+        LS.set('my_stories', (LS.get('my_stories', []) || []).filter(x => x && x.id !== s.id));
         render();
       });
       el.addEventListener('click', () => { story = s; editing = s.start; Sound.click(); render(); });
@@ -530,7 +530,7 @@
     const err = validate();
     if (err) { toast('⚠ ' + err); return false; }
     const mine = LS.get('my_stories', []);
-    const idx = mine.findIndex(x => x.id === story.id);
+    const idx = (Array.isArray(mine) ? mine : []).findIndex(x => x && x.id === story.id);
     if (idx >= 0) mine[idx] = story; else mine.push(story);
     LS.set('my_stories', mine);
     renderValidation();
