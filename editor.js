@@ -206,11 +206,11 @@
       '<div id="ed-list"></div>';
     document.getElementById('ed-new').addEventListener('click', () => {
       story = templateStory(); editing = story.start; Sound.click(); render();
-      toast('✅ القالب جاهز — غيّر النصوص واضغط «▶ تجربة اللعب». ثلاث دقايق وتكون قصتك جاهزة.');
+      note('✅ القالب جاهز — غيّر النصوص واضغط «▶ تجربة اللعب». ثلاث دقايق وتكون قصتك جاهزة.');
     });
     document.getElementById('ed-tpl2').addEventListener('click', () => {
       story = templateStory2(); editing = story.start; Sound.click(); render();
-      toast('✅ القالب التاني جاهز — فيه اختيار بالنرد 🎲 ومشهد فشل. جرّبه بـ«▶ تجربة اللعب».');
+      note('✅ القالب التاني جاهز — فيه اختيار بالنرد 🎲 ومشهد فشل. جرّبه بـ«▶ تجربة اللعب».');
     });
     document.getElementById('ed-blank').addEventListener('click', () => {
       story = blankStory(); editing = story.start; Sound.click(); render();
@@ -253,6 +253,14 @@
 
   function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
+  /* رسالة تحت شريط الأدوات بدل التوست، عشان التوست كان بيغطي الشريط */
+  function note(msg) {
+    const el = document.getElementById('ed-note');
+    if (!el) { toast(msg); return; }
+    el.textContent = msg;
+    el.hidden = false;
+  }
+
   function renderStory(root) {
     root.innerHTML =
       '<div class="ed-toolbar">' +
@@ -262,6 +270,7 @@
         '<button class="btn btn-ghost small" id="ed-share">🔗 نسخ رابط المشاركة</button>' +
         '<button class="btn btn-ghost small" id="ed-export">⬇ تصدير JSON</button>' +
       '</div>' +
+      '<div class="ed-note" id="ed-note" hidden></div>' +
       '<div class="ed-validation" id="ed-validation"></div>' +
       '<div class="card"><h4 class="ed-h">بطاقة القصة</h4><div class="ed-meta">' +
         '<div class="field"><label>العنوان</label><input id="m-title" value="' + esc(story.title) + '"></div>' +
