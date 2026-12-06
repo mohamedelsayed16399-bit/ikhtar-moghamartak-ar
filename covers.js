@@ -246,6 +246,26 @@
     <path d="M0 100 Q80 94 160 100 T320 98 T400 102" stroke="#3d6d86" stroke-width="1" fill="none" opacity=".5"/>
   </svg>`;
 
+  /* ١٣) طبيب الحجر — حارة ومصباح وبرميل ماء */
+  C['cholera-doctor'] = `<svg ${V}>
+    <defs><linearGradient id="cSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3a3a"/><stop offset="1" stop-color="#070f10"/></linearGradient></defs>
+    <rect width="400" height="110" fill="url(#cSky)"/>
+    ${stars([[40,18,1.1],[120,12,1],[300,16,1.2],[360,28,1]])}
+    <path d="M0 110 L0 52 L70 44 L70 110 Z" fill="#0d1a1c"/>
+    <path d="M400 110 L400 46 L330 38 L330 110 Z" fill="#0b1618"/>
+    <path d="M70 110 L70 60 L330 60 L330 110 Z" fill="#0a1416"/>
+    <rect x="186" y="24" width="3" height="26" fill="#2b3a3c"/>
+    <circle cx="187" cy="22" r="6" fill="#f2d489" opacity=".85"/>
+    <circle cx="187" cy="22" r="13" fill="#f2d489" opacity=".16"/>
+    <rect x="150" y="70" width="34" height="40" rx="4" fill="#1b2b2e" stroke="#3a5558" stroke-width="1.5"/>
+    <rect x="150" y="78" width="34" height="4" fill="#3a5558"/>
+    <path d="M167 64 L167 70" stroke="#3a5558" stroke-width="2"/>
+    <rect x="216" y="76" width="40" height="34" rx="4" fill="#17262a" stroke="#2f4a4d" stroke-width="1.5"/>
+    <ellipse cx="236" cy="76" rx="20" ry="4" fill="#22403f"/>
+    <path d="M236 84 q6 8 0 14 q-6 -6 0 -14" fill="#5aa9e6" opacity=".8"/>
+    <path d="M0 104 Q100 98 200 104 T400 100" stroke="#1e3a3a" stroke-width="1" fill="none" opacity=".7"/>
+  </svg>`;
+
   /* غلاف القصة العشوائية */
   C['__random'] = `<svg ${V}>
     <defs><linearGradient id="rBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3a4a"/><stop offset="1" stop-color="#0d1420"/></linearGradient></defs>
