@@ -428,3 +428,7 @@ h4.ed-h{margin:18px 0 8px;color:var(--gold);font-size:1rem}
 /* كمّل اللي فاضل (الجولة 21) */
 .finish-left-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 18px; }
 .finish-left-wrap .muted { font-size: 13px; opacity: .8; }
+
+/* شريط تقدم النهايات في كارت القصة (الجولة 22) */
+.story-progress { height: 6px; border-radius: 99px; background: rgba(255,255,255,.09); margin: 10px 0 2px; overflow: hidden; }
+.story-progress > span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #e8b34b, #f0cf7a); transition: width .35s ease; }
