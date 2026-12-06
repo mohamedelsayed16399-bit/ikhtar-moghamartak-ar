@@ -32,6 +32,66 @@
     };
   }
 
+  /* قالب جاهز: ٣ مشاهد + ٣ نهايات + شرط واحد — يلعب فورًا من غير كتابة */
+  function templateStory() {
+    return {
+      id: 'custom-' + Date.now(),
+      title: 'قصتي الأولى',
+      desc: 'قالب جاهز: ثلاثة مشاهد وثلاث نهايات وشرط واحد. غيّر النصوص كما تشاء، واضغط «تجربة اللعب».',
+      cover: { emoji: '🗝️', grad: ['#3a2a4a', '#120a1a'] },
+      difficulty: 'سهلة',
+      minutes: 5,
+      stats: [
+        { key: 'hp', name: 'الصحة', icon: '❤️', max: 100, start: 100, color: '#e05555' },
+        { key: 'courage', name: 'الشجاعة', icon: '⚔️', max: 100, start: 30, color: '#a97fd8' }
+      ],
+      start: 'n1',
+      nodes: {
+        n1: {
+          title: 'الباب القديم', icon: '🌅',
+          text: 'تقف أمام باب قديم في آخر الشارع، والمفتاح في يدك. خلفك صوت المدينة، وأمامك صوت آخر خفيض يأتي من الداخل.',
+          choices: [
+            { t: 'افتح الباب وادخل', to: 'n2', fx: { courage: 10 } },
+            { t: 'اقرع الباب أولًا', to: 'n2' },
+            { t: 'ارجع إلى البيت', to: 'e_home' }
+          ]
+        },
+        n2: {
+          title: 'القاعة', icon: '🕯️',
+          text: 'قاعة واسعة، وفي وسطها صندوق خشبي مغلق، وعلى الحائط ورقة مكتوب فيها: «من دخل بلا شجاعة، لا يفتح ما في الداخل».',
+          choices: [
+            { t: 'اقترب من الصندوق وافتحه', to: 'n3', req: { courage: 40 } },
+            { t: 'اقرأ الورقة مرة أخرى ثم اقترب', to: 'n3', fx: { courage: 10 } },
+            { t: 'اخرج من الباب', to: 'e_home' }
+          ]
+        },
+        n3: {
+          title: 'الصندوق', icon: '🗝️',
+          text: 'الصندوق أمامك، والمفتاح في يدك، والصوت الخفيض يقترب من خلفك خطوة بعد خطوة.',
+          choices: [
+            { t: 'افتح الصندوق الآن', to: 'e_treasure' },
+            { t: 'اتركه واخرج', to: 'e_leave' }
+          ]
+        },
+        e_treasure: {
+          ending: true, type: 'win', icon: '🏆', score: 100,
+          title: 'النهاية الحقيقية: ما في الصندوق',
+          text: 'في الصندوق ورقة واحدة مكتوب فيها بخط قديم: «من فتح هذا الصندوق، صار عليه أن يكتب ما فيه». وهكذا صرت كاتبًا، وهذه أول قصة تكتبها.'
+        },
+        e_leave: {
+          ending: true, type: 'open', icon: '🚪', score: 50,
+          title: 'نهاية: من خرج',
+          text: 'أغلقت الباب خلفك، والصوت الخفيض بقي في الداخل. في الصباح كان الباب مبنيًا بالطوب، ولم يصدقك أحد. لكنك تعرف أنك سمعت ما سمعت.'
+        },
+        e_home: {
+          ending: true, type: 'neutral', icon: '🏠', score: 40,
+          title: 'نهاية: البيت',
+          text: 'رجعت إلى البيت وأغلقت الباب. المفتاح بقي في جيبك سنوات، وكلما مررت بالشارع نظرت إلى الباب القديم وتذكرت أنك كنت قادرًا على فتحه.'
+        }
+      }
+    };
+  }
+
   function nodeIds() { return Object.keys(story.nodes); }
 
   function validate(s) {
@@ -73,10 +133,15 @@
     const mine = LS.get('my_stories', []);
     root.innerHTML =
       '<div class="ed-toolbar">' +
-        '<button class="btn btn-gold" id="ed-new">✚ قصة جديدة</button>' +
+        '<button class="btn btn-gold" id="ed-new">✚ قصة جديدة (قالب جاهز)</button>' +
+        '<button class="btn btn-ghost small" id="ed-blank">قصة فارغة</button>' +
       '</div>' +
       '<div id="ed-list"></div>';
     document.getElementById('ed-new').addEventListener('click', () => {
+      story = templateStory(); editing = story.start; Sound.click(); render();
+      toast('✅ القالب جاهز — غيّر النصوص واضغط «▶ تجربة اللعب». ثلاث دقايق وتكون قصتك جاهزة.');
+    });
+    document.getElementById('ed-blank').addEventListener('click', () => {
       story = blankStory(); editing = story.start; Sound.click(); render();
     });
     const list = document.getElementById('ed-list');
@@ -108,7 +173,10 @@
       list.appendChild(el);
     });
     if (!mine.length) {
-      list.innerHTML = '<p class="muted" style="margin:24px 0">لا قصص بعد. اضغط «قصة جديدة» وابدأ الكتابة ✍️</p>';
+      list.innerHTML = '<div class="muted" style="margin:24px 0">' +
+        '<p>لا قصص بعد. اضغط «قصة جديدة» وهتلاقي قالبًا جاهزًا (٣ مشاهد و٣ نهايات) تلعب فورًا وتعدّله في دقائق.</p>' +
+        '<p style="margin-top:6px">عايز تبدأ من صفحة بيضاء؟ اضغط «قصة فارغة».</p>' +
+        '</div>';
     }
   }
 
