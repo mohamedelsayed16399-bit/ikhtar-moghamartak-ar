@@ -31,6 +31,10 @@
   }
 
   async function buildCard(data) {
+    // ننضّف العنوان: «النهاية الحقيقية: …» أو «نهاية: …» مش محتاجينها في الصورة
+    data = Object.assign({}, data, {
+      endingTitle: String(data.endingTitle || '').replace(/^(?:النهاية الحقيقية|نهاية)\s*[:：]\s*/, '')
+    });
     if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
     const c = document.createElement('canvas');
     c.width = W; c.height = H;
@@ -110,12 +114,12 @@
     // التقدّم في النهايات
     ctx.fillStyle = 'rgba(245,234,214,.55)';
     ctx.font = '600 28px Cairo, system-ui, sans-serif';
-    ctx.fillText('اكتشفتُ ' + data.found + ' من ' + data.total + ' نهاية', W / 2, H - 176);
+    ctx.fillText('اكتشفت ' + data.found + ' من ' + data.total + (data.total >= 11 ? ' نهاية' : ' نهايات'), W / 2, H - 176);
 
     // رابط اللعب
     ctx.fillStyle = 'rgba(232,179,75,.85)';
     ctx.font = '600 26px Cairo, system-ui, sans-serif';
-    ctx.fillText(data.url, W / 2, H - 112);
+    ctx.fillText('\u2066' + data.url + '\u2069', W / 2, H - 112);
     ctx.fillStyle = 'rgba(245,234,214,.4)';
     ctx.font = '400 22px Cairo, system-ui, sans-serif';
     ctx.fillText('قصص تفاعلية عربية مجانية', W / 2, H - 70);
