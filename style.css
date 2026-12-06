@@ -563,3 +563,7 @@ input[type=checkbox],input[type=radio],input[type=range]{min-height:0}
 @media (max-width:520px){.streak-chip{font-size:.78rem;padding:7px 12px}}
 
 .trophy-more{margin:10px 0 4px;width:100%;min-height:44px}
+
+/* R46: زر التلميح تحت الاختيارات في شاشة اللعب */
+#btn-hint.hint-btn{width:100%;min-height:44px;margin-top:12px;font-size:.9rem;padding:10px 14px;color:var(--gold)}
+#btn-hint.hint-btn.used{opacity:.5;color:var(--ink-dim);border-color:#3a2228}
