@@ -222,7 +222,7 @@
     /* اختيار: يعيد {to, fxMsgs, roll} */
     choose(idx) {
       const node = this.node();
-      const c = node.choices[idx];
+      const c = (node.choices || [])[idx];
       if (!c || !this.reqMet(c.req)) return null;
       let to = c.to, roll = null;
       if (typeof c.chance === 'number' && c.chance < 1) {
