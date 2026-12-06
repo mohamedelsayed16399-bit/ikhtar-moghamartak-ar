@@ -92,6 +92,72 @@
     };
   }
 
+  /* قالب تانٍ مختلف: اختيار بالنرد 🎲 + مشهد فشل + نهاية مفتوحة */
+  function templateStory2() {
+    return {
+      id: 'custom-' + Date.now(),
+      title: 'المكالمة الأخيرة',
+      desc: 'قالب تانٍ: اختيار بالنرد 🎲 ومشهد فشل وثلاث نهايات. مناسب لقصة تشويق قصيرة.',
+      cover: { emoji: '📵', grad: ['#1a2a3a', '#080d14'] },
+      difficulty: 'متوسطة',
+      minutes: 5,
+      stats: [
+        { key: 'trust', name: 'الثقة', icon: '🤝', max: 100, start: 30, color: '#6fb2e8' },
+        { key: 'time', name: 'الوقت', icon: '⏳', max: 100, start: 60, color: '#e8b34b' }
+      ],
+      start: 'n1',
+      nodes: {
+        n1: {
+          title: 'الرنين', icon: '🌙',
+          text: 'الساعة الثانية بعد منتصف الليل، والهاتف يرن على رقم لا تعرفه. هذا هو الرنين الرابع، والشاشة تضيء وحدها في الغرفة المظلمة.',
+          choices: [
+            { t: 'أرفع السماعة وأستمع', to: 'n2', fx: { trust: 10 } },
+            { t: 'أرفع وأسأل: من أنت؟', to: 'n2', fx: { time: -10 } },
+            { t: 'أتركه يرن حتى يسكت', to: 'e_silence' }
+          ]
+        },
+        n2: {
+          title: 'الصوت', icon: '🎧',
+          text: 'صوت هادئ يقول: «عندي عشر دقائق فقط قبل أن ينقطع الخط. أنا في العنوان الذي سأقوله لك الآن، ولا أحد غيرك يعرف أنني هنا».',
+          choices: [
+            { t: 'أصدّقه وأكتب العنوان بسرعة', to: 'n3', fx: { trust: 15 }, chance: 0.6, failTo: 'e_wrong', failFx: { time: -20 } },
+            { t: 'أسأله سؤالًا واحدًا: كيف عرفت رقمي؟', to: 'n3', fx: { trust: -5, time: -10 } },
+            { t: 'أغلق الخط', to: 'e_silence' }
+          ]
+        },
+        n3: {
+          title: 'العنوان', icon: '🚪',
+          text: 'أنت واقف أمام البناية، والعنوان مكتوب على ورقة في يدك. في الطابق الثالث نافذة مضاءة، وباب البناية مفتوح قليلًا.',
+          choices: [
+            { t: 'أصعد وأطرق الباب الآن', to: 'e_saved', req: { trust: 40 } },
+            { t: 'أنتظر في السيارة وأراقب النافذة', to: 'e_wait' },
+            { t: 'أمشي وأترك العنوان ورائي', to: 'e_silence' }
+          ]
+        },
+        e_saved: {
+          ending: true, type: 'win', icon: '🏆', score: 100,
+          title: 'النهاية: الباب الذي انفتح',
+          text: 'فتحت الباب بهدوء. في الداخل كان هناك شخص ينتظر منذ ساعات، ولم يقل شيئًا، لكنه أشار إلى الكرسي وتنفّس للمرة الأولى منذ أن رنّ الهاتف.'
+        },
+        e_wrong: {
+          ending: true, type: 'open', icon: '🌫️', score: 45,
+          title: 'النهاية: العنوان الخطأ',
+          text: 'أخذك العنوان إلى شارع آخر، وطرقت بابًا ليس بابه. وقف رجل غريب ينظر إليك في الليل، ولم تعرف أبدًا من كان على الخط، ولا إن كان كلامه صحيحًا.'
+        },
+        e_wait: {
+          ending: true, type: 'neutral', icon: '🚗', score: 60,
+          title: 'النهاية: النافذة المضاءة',
+          text: 'انتظرت في السيارة والنافذة مضاءة. في الثالثة صباحًا انطفأ النور، ونزل رجل لا تعرفه ومشى في الشارع بلا نظرة واحدة إليك.'
+        },
+        e_silence: {
+          ending: true, type: 'open', icon: '📵', score: 40,
+          title: 'النهاية: الرنين الذي سكت',
+          text: 'سكت الهاتف، وعادت الغرفة إلى ظلامها. بعد أسبوع وصلك خطاب بلا اسم ولا عنوان، وفيه جملة واحدة: «كنت قريبًا».'
+        }
+      }
+    };
+  }
+
   function nodeIds() { return Object.keys(story.nodes); }
 
   function validate(s) {
@@ -134,12 +200,17 @@
     root.innerHTML =
       '<div class="ed-toolbar">' +
         '<button class="btn btn-gold" id="ed-new">✚ قصة جديدة (قالب جاهز)</button>' +
+        '<button class="btn btn-ghost small" id="ed-tpl2">🎲 قالب تانٍ (فيه نرد)</button>' +
         '<button class="btn btn-ghost small" id="ed-blank">قصة فارغة</button>' +
       '</div>' +
       '<div id="ed-list"></div>';
     document.getElementById('ed-new').addEventListener('click', () => {
       story = templateStory(); editing = story.start; Sound.click(); render();
       toast('✅ القالب جاهز — غيّر النصوص واضغط «▶ تجربة اللعب». ثلاث دقايق وتكون قصتك جاهزة.');
+    });
+    document.getElementById('ed-tpl2').addEventListener('click', () => {
+      story = templateStory2(); editing = story.start; Sound.click(); render();
+      toast('✅ القالب التاني جاهز — فيه اختيار بالنرد 🎲 ومشهد فشل. جرّبه بـ«▶ تجربة اللعب».');
     });
     document.getElementById('ed-blank').addEventListener('click', () => {
       story = blankStory(); editing = story.start; Sound.click(); render();
@@ -174,8 +245,8 @@
     });
     if (!mine.length) {
       list.innerHTML = '<div class="muted" style="margin:24px 0">' +
-        '<p>لا قصص بعد. اضغط «قصة جديدة» وهتلاقي قالبًا جاهزًا (٣ مشاهد و٣ نهايات) تلعب فورًا وتعدّله في دقائق.</p>' +
-        '<p style="margin-top:6px">عايز تبدأ من صفحة بيضاء؟ اضغط «قصة فارغة».</p>' +
+        '<p>لا قصص بعد. اضغط «قصة جديدة» فتحصل على قالب جاهز (ثلاثة مشاهد وثلاث نهايات) تلعبه فورًا وتعدّله في دقائق.</p>' +
+        '<p style="margin-top:6px">وهناك «قالب تانٍ» فيه اختيار بالنرد 🎲 ومشهد فشل. وإن أردت صفحة بيضاء تمامًا، اضغط «قصة فارغة».</p>' +
         '</div>';
     }
   }
@@ -427,14 +498,23 @@
     mk(c.req, 'req');
   }
 
+  /* عدّ عربي سليم: ١ مشهد، ٢ مشهدان، ٣-١٠ مشاهد، ١١+ مشهدًا */
+  function arCount(n, one, two, few, many) {
+    if (n === 1) return one;
+    if (n === 2) return two;
+    return (n >= 3 && n <= 10 ? few : many);
+  }
+
   function renderValidation() {
     const el = document.getElementById('ed-validation');
     if (!el) return;
     const err = validate();
+    const ns = nodeIds().length;
+    const es = nodeIds().filter(x => story.nodes[x].ending).length;
     el.innerHTML = err
       ? '<span class="err">⚠ ' + err + '</span>'
-      : '<span class="ok">✓ القصة سليمة: ' + nodeIds().length + ' مشهدًا، ' +
-        nodeIds().filter(x => story.nodes[x].ending).length + ' نهايات.</span>';
+      : '<span class="ok">✓ القصة سليمة: ' + ns + ' ' + arCount(ns, 'مشهد', 'مشهدان', 'مشاهد', 'مشهدًا') + '، ' +
+        es + ' ' + arCount(es, 'نهاية', 'نهايتان', 'نهايات', 'نهاية') + '.</span>';
   }
 
   function saveStory(silent) {
