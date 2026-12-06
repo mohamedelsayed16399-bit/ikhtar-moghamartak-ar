@@ -1,4 +1,4 @@
-const CACHE = 'ima-v35';
+const CACHE = 'ima-v36';
 const ASSETS = [
   './',
   './index.html',
