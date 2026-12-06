@@ -469,3 +469,10 @@ input[type=checkbox],input[type=radio],input[type=range]{min-height:0}
   .stat .s-name{margin-bottom:2px}
   .first-tip{padding:8px 10px}
 }
+
+/* R37: زر البدء ثابت أسفل صفحة التفاصيل؛ شريط التنقل يلتف فيظهر كل زر كاملًا */
+.detail-actions{position:sticky;bottom:0;z-index:4;padding:12px 0 14px;background:linear-gradient(0deg,var(--bg) 70%,transparent)}
+@media (max-width:520px){
+  .home-nav{flex-wrap:wrap;justify-content:center;overflow:visible;margin:0;padding:4px 0 10px}
+  .home-nav-chip{padding:7px 12px}
+}
