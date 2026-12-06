@@ -432,3 +432,6 @@ h4.ed-h{margin:18px 0 8px;color:var(--gold);font-size:1rem}
 /* شريط تقدم النهايات في كارت القصة (الجولة 22) */
 .story-progress { height: 6px; border-radius: 99px; background: rgba(255,255,255,.09); margin: 10px 0 2px; overflow: hidden; }
 .story-progress > span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #e8b34b, #f0cf7a); transition: width .35s ease; }
+
+/* تلميح أقرب نهاية ناقصة (الجولة 23) */
+.ending-ends .ee-near { font-size: 13.5px; opacity: .82; margin: 2px 0 8px; text-align: center; }
