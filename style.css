@@ -567,3 +567,12 @@ input[type=checkbox],input[type=radio],input[type=range]{min-height:0}
 /* R46: زر التلميح تحت الاختيارات في شاشة اللعب */
 #btn-hint.hint-btn{width:100%;min-height:44px;margin-top:12px;font-size:.9rem;padding:10px 14px;color:var(--gold)}
 #btn-hint.hint-btn.used{opacity:.5;color:var(--ink-dim);border-color:#3a2228}
+
+/* أيقونات SVG داخلية */
+.i { width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em; flex: none; }
+.stat .s-name .i { width: 1.12em; height: 1.12em; vertical-align: -0.16em; }
+.i-wrap { display: inline-flex; align-items: center; justify-content: center; }
+.icon-btn .i { width: 1.15em; height: 1.15em; }
+.daily-emoji .i, .scene-art .i, .ending-icon .i { width: 1em; height: 1em; }
+.b-icon .i, .t-icon .i, .er-icon .i { width: 1em; height: 1em; }
+[data-i] { display: inline-flex; align-items: center; justify-content: center; }
