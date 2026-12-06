@@ -21,6 +21,7 @@ const ASSETS = [
   './story-library.js',
   './story-salt.js',
   './story-lighthouse.js',
+  './story-cholera.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png'
