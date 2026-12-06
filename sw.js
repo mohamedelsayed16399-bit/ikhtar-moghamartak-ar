@@ -1,4 +1,4 @@
-const CACHE = 'ima-v50';
+const CACHE = 'ima-v51';
 const ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const ASSETS = [
   './covers.js',
   './app.js',
   './editor.js',
+  './icons.js',
   './story-pharaoh.js',
   './story-fog.js',
   './story-guard.js',
