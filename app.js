@@ -1369,7 +1369,7 @@
       if (shown.length) {
         pathEl.innerHTML = '<div class="path-head">🧭 قراراتك في الرحلة (' + hist.length + ')</div>' +
           '<ol class="path-list">' + shown.map(h =>
-            '<li>' + esc(h.text) + (h.roll === false ? ' <span class="path-roll">✖ ما نجحتش</span>' : '') + '</li>'
+            '<li>' + esc(h.text) + (h.roll === false ? ' <span class="path-roll">✖\u00A0ما\u00A0نجحتش</span>' : '') + '</li>'
           ).join('') + '</ol>';
         pathEl.hidden = false;
       } else { pathEl.innerHTML = ''; pathEl.hidden = true; }
