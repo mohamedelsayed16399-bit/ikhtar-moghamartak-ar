@@ -229,6 +229,23 @@
     <path d="M0 100 Q100 94 210 100 T400 97" stroke="#5a3418" stroke-width="1" fill="none" opacity=".45"/>
   </svg>`;
 
+  /* ١٢) منارة رأس الغراب — منارة في عاصفة */
+  C['lighthouse-storm'] = `<svg ${V}>
+    <defs><linearGradient id="lSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16293c"/><stop offset="1" stop-color="#070d14"/></linearGradient>
+    <linearGradient id="lSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3448"/><stop offset="1" stop-color="#050b10"/></linearGradient></defs>
+    <rect width="400" height="110" fill="url(#lSky)"/>
+    ${stars([[40,20,1.1],[90,34,1],[140,16,1.2],[250,22,1],[330,14,1.1],[370,32,1]])}
+    <rect x="0" y="82" width="400" height="28" fill="url(#lSea)"/>
+    <path d="M0 84 Q60 78 120 84 T240 82 T400 86 L400 92 L0 92 Z" fill="#0b1a24" opacity=".8"/>
+    <path d="M196 84 L204 34 L216 34 L224 84 Z" fill="#2b3a44"/>
+    <path d="M198 66 L222 66 L220 60 L200 60 Z" fill="#3a4b56"/>
+    <rect x="200" y="28" width="20" height="8" rx="2" fill="#e8b34b"/>
+    <path d="M220 30 L300 12 L300 46 Z" fill="#f2d489" opacity=".22"/>
+    <path d="M200 30 L120 12 L120 46 Z" fill="#f2d489" opacity=".12"/>
+    <circle cx="210" cy="32" r="4" fill="#fff3c9"/>
+    <path d="M0 100 Q80 94 160 100 T320 98 T400 102" stroke="#3d6d86" stroke-width="1" fill="none" opacity=".5"/>
+  </svg>`;
+
   /* غلاف القصة العشوائية */
   C['__random'] = `<svg ${V}>
     <defs><linearGradient id="rBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3a4a"/><stop offset="1" stop-color="#0d1420"/></linearGradient></defs>
