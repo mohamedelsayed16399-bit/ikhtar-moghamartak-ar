@@ -299,7 +299,14 @@
       '</div>' +
       (total > 0 ? '<div class="story-progress" title="' + found + ' من ' + total + ' نهاية"><span style="width:' + Math.round(found / total * 100) + '%"></span></div>' : '') +
       '</div>';
-    card.addEventListener('click', () => { Sound.click(); openStory(story, custom ? story.id : null, card); });
+    card.setAttribute('role', 'button');
+    card.tabIndex = 0;
+    card.setAttribute('aria-label', 'ابدأ قصة ' + story.title);
+    const start = () => { Sound.click(); openStory(story, custom ? story.id : null, card); };
+    card.addEventListener('click', start);
+    card.addEventListener('keydown', e => {
+      if (e.target === card && (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar')) { e.preventDefault(); start(); }
+    });
     const info = document.createElement('button');
     info.type = 'button';
     info.className = 'card-info';
@@ -494,8 +501,18 @@
       '<div class="daily-foot">' +
         (best ? '<span class="chip done">⭐ ' + info.bestLabel + ': ' + best.score + '</span>' : '<span class="chip">لسه ما لعبتها</span>') +
         '<button class="btn btn-gold small" id="btn-daily-play">' + info.btn + '</button>' +
+        (best ? '<button class="btn btn-ghost small" id="btn-daily-share">📤 شارك نتيجتك</button>' : '') +
       '</div>';
     wrap.appendChild(card);
+    const shareBtn = wrap.querySelector('#btn-daily-share');
+    if (shareBtn) shareBtn.addEventListener('click', () => {
+      Sound.click();
+      const kindLabel = challengeTab === 'weekly' ? 'تحدي الأسبوع' : challengeTab === 'case' ? 'قضية اليوم' : 'تحدي اليوم';
+      const txt = 'لعبت «' + story.title + '» (' + kindLabel + ') في «اختار مغامرتك» وجبت ' + best.score + ' نقطة! جرّب أنت: ' + location.origin + location.pathname;
+      if (navigator.share) { navigator.share({ text: txt }).catch(() => {}); }
+      else if (navigator.clipboard) { navigator.clipboard.writeText(txt).then(() => toast('نُسخ! شاركه أين تريد 📤')); }
+      else toast(txt, 6000);
+    });
     wrap.querySelectorAll('.daily-tab').forEach(b => b.addEventListener('click', () => {
       Sound.click(); challengeTab = b.dataset.tab; renderDaily();
     }));
