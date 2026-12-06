@@ -284,6 +284,74 @@
     <g fill="#e8b34b" opacity=".85"><circle cx="28" cy="38" r="6"/><circle cx="372" cy="42" r="5"/></g>
   </svg>`;
 
+  /* ١٨) دكان الأمنيات — دكان في زقاق، وبرطمانات على الرفوف */
+  C['wishshop'] = `<svg ${V}>
+    <defs><linearGradient id="wSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1f3a"/><stop offset="1" stop-color="#0a0710"/></linearGradient>
+    <radialGradient id="wGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".5"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient></defs>
+    <rect width="400" height="110" fill="url(#wSky)"/>
+    ${stars([[34,18,1],[86,30,1.1],[132,12,1],[256,20,1.2],[330,14,1],[382,28,1.1]])}
+    <circle cx="200" cy="56" r="76" fill="url(#wGlow)"/>
+    <rect x="148" y="24" width="104" height="78" rx="7" fill="#160f22" stroke="#4a3558" stroke-width="1.6"/>
+    <rect x="158" y="34" width="84" height="58" rx="3" fill="#0d0916"/>
+    <path d="M158 52 H242 M158 70 H242" stroke="#4a3558" stroke-width="1.3"/>
+    <g fill="#c9a2e8" opacity=".85"><rect x="166" y="41" width="8" height="11" rx="3"/><rect x="180" y="43" width="7" height="9" rx="3"/><rect x="194" y="40" width="9" height="12" rx="3"/><rect x="210" y="44" width="7" height="8" rx="3"/><rect x="224" y="42" width="8" height="10" rx="3"/></g>
+    <g fill="#e8b34b" opacity=".8"><rect x="168" y="59" width="7" height="11" rx="3"/><rect x="184" y="61" width="8" height="9" rx="3"/><rect x="200" y="58" width="7" height="12" rx="3"/><rect x="218" y="60" width="8" height="10" rx="3"/></g>
+    <g fill="#7fd8c0" opacity=".7"><rect x="174" y="77" width="8" height="9" rx="3"/><rect x="198" y="76" width="9" height="10" rx="3"/><rect x="220" y="78" width="7" height="8" rx="3"/></g>
+    <path d="M200 0 V13" stroke="#4a3558" stroke-width="1.3"/>
+    <circle cx="200" cy="20" r="6" fill="#ffcf7a"/><circle cx="200" cy="20" r="15" fill="url(#wGlow)"/>
+    <path d="M0 102 H400" stroke="#241a30" stroke-width="2"/>
+  </svg>`;
+
+  /* ١٩) سوق السمك قبل الفجر — لمبات معلّقة وصناديق على البلاط */
+  C['fishmarket'] = `<svg ${V}>
+    <defs><linearGradient id="fsSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12303a"/><stop offset="1" stop-color="#050d10"/></linearGradient>
+    <radialGradient id="fsLamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>
+    <rect width="400" height="110" fill="url(#fsSky)"/>
+    <path d="M0 16 Q200 36 400 14" stroke="#2c4a52" stroke-width="1.2" fill="none"/>
+    <g><circle cx="92" cy="27" r="20" fill="url(#fsLamp)"/><circle cx="92" cy="27" r="4.4" fill="#ffd27a"/>
+       <circle cx="200" cy="31" r="24" fill="url(#fsLamp)"/><circle cx="200" cy="31" r="5" fill="#ffd27a"/>
+       <circle cx="308" cy="26" r="20" fill="url(#fsLamp)"/><circle cx="308" cy="26" r="4.4" fill="#ffd27a"/></g>
+    <g fill="#0c1a1f" stroke="#2c4a52" stroke-width="1.2">
+      <rect x="36" y="64" width="86" height="36" rx="3"/>
+      <rect x="140" y="72" width="72" height="28" rx="3"/>
+      <rect x="230" y="62" width="94" height="38" rx="3"/>
+    </g>
+    <path d="M36 76 H122 M140 82 H212 M230 74 H324" stroke="#2c4a52" stroke-width="1" opacity=".7"/>
+    <g fill="#8fb8c4" opacity=".9"><path d="M262 48 q17 -11 32 0 q-15 11 -32 0 Z"/><path d="M294 48 l11 -8 v16 Z"/></g>
+    <g fill="#cfe6ea" opacity=".55"><circle cx="176" cy="66" r="1.5"/><circle cx="190" cy="68" r="1.2"/><circle cx="206" cy="65" r="1.4"/></g>
+    <path d="M0 102 H400" stroke="#1b333a" stroke-width="2"/>
+  </svg>`;
+
+  /* ٢٠) ميكروباص الساعة ٨ — شارع القاهرة ليلًا */
+  C['microbus'] = `<svg ${V}>
+    <defs><linearGradient id="mbSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2230"/><stop offset="1" stop-color="#080b11"/></linearGradient>
+    <linearGradient id="mbBeam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".5"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></linearGradient></defs>
+    <rect width="400" height="110" fill="url(#mbSky)"/>
+    <g fill="#0d1219"><rect x="10" y="30" width="60" height="54"/><rect x="82" y="18" width="46" height="66"/><rect x="290" y="26" width="52" height="58"/><rect x="352" y="38" width="42" height="46"/></g>
+    <g fill="#e8b34b" opacity=".5"><rect x="20" y="40" width="7" height="9"/><rect x="34" y="40" width="7" height="9"/><rect x="94" y="30" width="7" height="9"/><rect x="110" y="30" width="7" height="9"/><rect x="300" y="36" width="7" height="9"/><rect x="316" y="36" width="7" height="9"/><rect x="362" y="48" width="7" height="9"/></g>
+    <path d="M0 84 H400" stroke="#20262f" stroke-width="2"/>
+    <g fill="#151d26" stroke="#3a4a5a" stroke-width="1.4"><path d="M120 84 L128 52 H232 L246 84 Z"/><rect x="246" y="60" width="44" height="24" rx="4"/></g>
+    <g fill="#8fb6d6" opacity=".8"><rect x="132" y="58" width="30" height="14" rx="2"/><rect x="168" y="58" width="30" height="14" rx="2"/><rect x="204" y="58" width="22" height="14" rx="2"/></g>
+    <path d="M290 72 L400 60 V88 L290 80 Z" fill="url(#mbBeam)"/>
+    <circle cx="126" cy="86" r="6" fill="#0a0d12" stroke="#3a4a5a"/><circle cx="272" cy="86" r="6" fill="#0a0d12" stroke="#3a4a5a"/>
+  </svg>`;
+
+  /* ٢١) وصية العمّة — بيت العيلة قبل ما يتهدّ */
+  C['wasseyah'] = `<svg ${V}>
+    <defs><linearGradient id="wsSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2418"/><stop offset="1" stop-color="#0c0a07"/></linearGradient>
+    <radialGradient id="wsWin" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".45"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient></defs>
+    <rect width="400" height="110" fill="url(#wsSky)"/>
+    <rect x="248" y="16" width="112" height="64" rx="4" fill="#0a0806" stroke="#4a3c26" stroke-width="1.6"/>
+    <circle cx="304" cy="48" r="58" fill="url(#wsWin)"/>
+    <path d="M304 16 V80 M248 48 H360" stroke="#4a3c26" stroke-width="1.4"/>
+    <path d="M0 96 H400" stroke="#241d12" stroke-width="2"/>
+    <path d="M60 96 H230 L212 82 H78 Z" fill="#1a140c"/>
+    <g><rect x="118" y="58" width="54" height="26" rx="2" fill="#e8dcc0" transform="rotate(-6 145 71)"/>
+       <path d="M120 72 L172 64" stroke="#c9b48c" stroke-width="1"/>
+       <circle cx="145" cy="72" r="4" fill="#a8402f"/></g>
+    <g><rect x="76" y="62" width="8" height="20" rx="2" fill="#e8dcc0"/><path d="M80 62 q-7 -12 0 -14 q7 2 0 14" fill="#ffcf7a"/><circle cx="80" cy="52" r="16" fill="url(#wsWin)"/></g>
+  </svg>`;
+
   /* غلاف القصة العشوائية */
   C['__random'] = `<svg ${V}>
     <defs><linearGradient id="rBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3a4a"/><stop offset="1" stop-color="#0d1420"/></linearGradient></defs>
