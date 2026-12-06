@@ -729,7 +729,7 @@
     card.setAttribute('tabindex', '0');
     card.setAttribute('aria-label', 'قصة ' + story.title + ' — ' + p.found + ' من ' + p.total + ' نهاية');
     card.innerHTML =
-      '<div class="archive-cover" style="background:linear-gradient(140deg,' + story.cover.grad[0] + ',' + story.cover.grad[1] + ')">' +
+      '<div class="archive-cover" style="background:linear-gradient(140deg,' + safeGrad(story.cover && story.cover.grad)[0] + ',' + safeGrad(story.cover && story.cover.grad)[1] + ')">' +
         window.IMA_coverArt(story) +
         '<span class="ac-badge">' + (p.pct === 100 ? '🏆 مكتملة' : '🏆 ' + p.found + '/' + p.total + ' نهاية') + '</span>' +
       '</div>' +
