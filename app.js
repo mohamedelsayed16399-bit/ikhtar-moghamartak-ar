@@ -1369,7 +1369,7 @@
       if (shown.length) {
         pathEl.innerHTML = '<div class="path-head">🧭 قراراتك في الرحلة (' + hist.length + ')</div>' +
           '<ol class="path-list">' + shown.map(h =>
-            '<li>' + esc(h.text) + (h.roll === false ? ' <span class="path-roll">🎲 ما نجحتش</span>' : '') + '</li>'
+            '<li>' + esc(h.text) + (h.roll === false ? ' <span class="path-roll">✖ ما نجحتش</span>' : '') + '</li>'
           ).join('') + '</ol>';
         pathEl.hidden = false;
       } else { pathEl.innerHTML = ''; pathEl.hidden = true; }
@@ -1418,7 +1418,7 @@
     }
     const chBtn = $('btn-ending-challenge');
     if (chBtn) chBtn.hidden = !Engine.challengeDate;
-    $('ending-score').innerHTML = 'نقاطك في هذه المغامرة<span class="score-num">' + sc + '</span>' +
+    $('ending-score').innerHTML = 'نقاطك في هذه المغامرة: <span class="score-num">' + sc + '</span>' +
       (challengeMsg ? '<div class="challenge-line">' + challengeMsg + '</div>' : '');
     if (ending.type === 'win') Sound.win(); else if (ending.type === 'death') Sound.lose(); else Sound.good();
     show('screen-ending');
