@@ -95,6 +95,128 @@
     LS.set('trophies', t);
   }
 
+  /* ====== حفظ التقدّم ونقله بين الأجهزة (كود واحد بدون حساب) ====== */
+  const BACKUP_PREFIX = 'IMA1-';
+  const BACKUP_KEYS = ['trophies', 'best_scores', 'stats', 'weekly_medals', 'challenge_best', 'weekly_best', 'case_best', 'badges_seen'];
+
+  function b64encode(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function b64decode(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function backupCode() {
+    const d = {};
+    BACKUP_KEYS.forEach(k => { const v = LS.get(k, null); if (v !== null) d[k] = v; });
+    const payload = { v: 1, at: Date.now(), d };
+    const raw = b64encode(JSON.stringify(payload)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return BACKUP_PREFIX + raw;
+  }
+
+  function backupSummary() {
+    const t = getTrophies();
+    let endings = 0, stories = 0;
+    Object.keys(t).forEach(k => { const n = Object.keys(t[k] || {}).length; endings += n; if (n) stories++; });
+    const s = getStats();
+    return 'الكود فيه: ' + endings + ' نهاية في ' + stories + ' قصة، و' + (s.runs || 0) + ' جولة، وأعلى نتيجة ' + (s.best || 0) + ' نقطة.';
+  }
+
+  function mergeProgress(d) {
+    let added = 0;
+    // النهايات المكتشفة
+    if (d.trophies && typeof d.trophies === 'object') {
+      const t = getTrophies();
+      Object.keys(d.trophies).forEach(sid => {
+        const src = d.trophies[sid];
+        if (!src || typeof src !== 'object') return;
+        t[sid] = t[sid] || {};
+        Object.keys(src).forEach(nid => {
+          if (!t[sid][nid]) { t[sid][nid] = String(src[nid] || 'نهاية'); added++; }
+        });
+      });
+      LS.set('trophies', t);
+    }
+    // أعلى نتيجة لكل قصة
+    if (d.best_scores && typeof d.best_scores === 'object') {
+      const b = LS.get('best_scores', {});
+      Object.keys(d.best_scores).forEach(sid => {
+        const v = Number(d.best_scores[sid]) || 0;
+        if (!b[sid] || v > b[sid]) b[sid] = v;
+      });
+      LS.set('best_scores', b);
+    }
+    // الإحصاءات
+    if (d.stats && typeof d.stats === 'object') {
+      const s = getStats();
+      s.runs = Math.max(s.runs || 0, Number(d.stats.runs) || 0);
+      s.best = Math.max(s.best || 0, Number(d.stats.best) || 0);
+      if (d.stats.played && typeof d.stats.played === 'object') {
+        s.played = s.played || {};
+        Object.keys(d.stats.played).forEach(sid => {
+          s.played[sid] = Math.max(s.played[sid] || 0, Number(d.stats.played[sid]) || 0);
+        });
+      }
+      LS.set('stats', s);
+    }
+    // أوسمة الأسبوع
+    if (d.weekly_medals && typeof d.weekly_medals === 'object') {
+      const m = getMedals();
+      Object.keys(d.weekly_medals).forEach(w => {
+        const rec = d.weekly_medals[w];
+        if (!rec || typeof rec !== 'object') return;
+        if (!m[w] || (Number(rec.score) || 0) > (m[w].score || 0)) m[w] = rec;
+      });
+      LS.set('weekly_medals', m);
+    }
+    // أرقام التحديات
+    ['challenge_best', 'weekly_best', 'case_best'].forEach(k => {
+      const rec = d[k];
+      if (!rec || typeof rec !== 'object') return;
+      const cur = LS.get(k, null);
+      if (!cur || (Number(rec.score) || 0) > (cur.score || 0)) LS.set(k, rec);
+    });
+    // الشارات
+    if (Array.isArray(d.badges_seen)) {
+      const seen = LS.get('badges_seen', []);
+      const set = seen.slice();
+      d.badges_seen.forEach(id => { if (set.indexOf(id) === -1) set.push(String(id)); });
+      LS.set('badges_seen', set);
+    }
+    return added;
+  }
+
+  function restoreFromCode(raw) {
+    let s = String(raw || '').trim().replace(/\s+/g, '');
+    if (!s) return 'الصق الكود الأول';
+    if (s.indexOf(BACKUP_PREFIX) === 0) s = s.slice(BACKUP_PREFIX.length);
+    s = s.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    let data;
+    try { data = JSON.parse(b64decode(s)); } catch (e) { return 'الكود مش مفهوم — اتأكد إنك نسخته كامل من غير ما ينقص حرف'; }
+    if (!data || data.v !== 1 || !data.d || typeof data.d !== 'object') return 'الكود ده مش من النسخة دي من التطبيق';
+    const added = mergeProgress(data.d);
+    refreshStats(0);
+    renderHome();
+    return added > 0 ? 'ok:' + added : 'ok:0';
+  }
+
+  function openBackup() {
+    const out = $('backup-out');
+    out.value = backupCode();
+    $('backup-summary').textContent = backupSummary();
+    const msg = $('backup-msg');
+    msg.hidden = true; msg.textContent = ''; msg.className = 'muted';
+    $('backup-in').value = '';
+    $('backup-modal').hidden = false;
+  }
+
   /* ====== التنقّل بين الشاشات ====== */
   function show(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -921,6 +1043,35 @@
     if (twBtn) {
       paintTw();
       twBtn.addEventListener('click', () => { LS.set('typewriter', !LS.get('typewriter', true)); paintTw(); toast(LS.get('typewriter', true) ? 'الكتابة التدريجية اتشغلت' : 'النص هيظهر كامل على طول'); });
+    }
+    const bkBtn = $('btn-backup');
+    if (bkBtn) {
+      bkBtn.addEventListener('click', () => { Sound.click(); openBackup(); });
+      $('btn-backup-close').addEventListener('click', () => { $('backup-modal').hidden = true; });
+      $('backup-modal').addEventListener('click', e => { if (e.target.id === 'backup-modal') $('backup-modal').hidden = true; });
+      $('btn-backup-copy').addEventListener('click', () => {
+        const out = $('backup-out');
+        const done = () => toast('📋 الكود اتنسخ — احفظه في مكان آمن', 3000);
+        const fail = () => { out.select(); out.setSelectionRange(0, out.value.length); toast('حدّد الكود وانسخه بإيدك', 3500); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(out.value).then(done).catch(fail);
+        } else { try { out.select(); document.execCommand('copy'); done(); } catch (e) { fail(); } }
+      });
+      $('btn-backup-restore').addEventListener('click', () => {
+        const msg = $('backup-msg');
+        const res = restoreFromCode($('backup-in').value);
+        msg.hidden = false;
+        if (res.indexOf('ok:') === 0) {
+          const n = parseInt(res.slice(3), 10) || 0;
+          msg.className = 'muted ok';
+          msg.textContent = n > 0 ? '✅ اتضافت ' + n + ' نهاية جديدة لتقدّمك' : '✅ التقدّم موجود عندك بالفعل — محدش ضاع';
+          $('backup-out').value = backupCode();
+          $('backup-summary').textContent = backupSummary();
+        } else {
+          msg.className = 'muted bad';
+          msg.textContent = '⚠ ' + res;
+        }
+      });
     }
     $('btn-about').addEventListener('click', () => { Sound.click(); show('screen-about'); });
     const navArc = $('nav-archive');
