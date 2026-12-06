@@ -1,7 +1,7 @@
 /* واجهة التطبيق والتنقّل */
 (function () {
   'use strict';
-  const { Engine, Sound, LS } = window.IMA;
+  const { Engine, Sound, LS, safeColor, safeGrad } = window.IMA;
   const $ = id => document.getElementById(id);
 
   /* فهرس القصص خفيف: بييجي مع أول تحميل، ونص القصة نفسه بيتحمّل عند الطلب */
@@ -120,7 +120,7 @@
     const found = trophies[story.id] ? Object.keys(trophies[story.id]).length : 0;
     const total = countEndings(story);
     card.innerHTML =
-      '<div class="story-cover" style="background:linear-gradient(140deg,' + (story.cover.grad[0]) + ',' + (story.cover.grad[1]) + ')">' +
+      '<div class="story-cover" style="background:linear-gradient(140deg,' + safeGrad(story.cover && story.cover.grad)[0] + ',' + safeGrad(story.cover && story.cover.grad)[1] + ')">' +
         window.IMA_coverArt(story) + '<span class="play-badge">▶ ابدأ</span>' +
       '</div>' +
       '<div class="story-body"><h3>' + esc(story.title) + '</h3><p>' + esc(story.desc) + '</p>' +
@@ -417,7 +417,7 @@
     const found = ends.filter(k => trophies[k]).length;
     const best = (LS.get('best_scores', {}) || {})[story.id] || 0;
     const played = ((getStats().played || {})[story.id] || 0);
-    $('detail-cover').style.background = 'linear-gradient(140deg,' + story.cover.grad[0] + ',' + story.cover.grad[1] + ')';
+    $('detail-cover').style.background = 'linear-gradient(140deg,' + safeGrad(story.cover && story.cover.grad)[0] + ',' + safeGrad(story.cover && story.cover.grad)[1] + ')';
     $('detail-emoji').innerHTML = window.IMA_coverArt(story);
     $('detail-title').textContent = story.title;
     $('detail-desc').textContent = story.desc;
@@ -528,7 +528,7 @@
       const el = document.createElement('div');
       el.className = 'stat';
       el.innerHTML = '<div class="s-name"><span>' + d.icon + ' ' + d.name + '</span><span>' + v + '</span></div>' +
-        '<div class="s-track"><div class="s-fill" style="width:' + Math.round(v / d.max * 100) + '%;background:' + d.color + '"></div></div>';
+        '<div class="s-track"><div class="s-fill" style="width:' + Math.round(v / d.max * 100) + '%;background:' + safeColor(d.color, '#e8b34b') + '"></div></div>';
       bar.appendChild(el);
     });
   }
