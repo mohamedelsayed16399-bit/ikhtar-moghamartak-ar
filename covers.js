@@ -194,6 +194,41 @@
     <rect x="212" y="76" width="8" height="8" fill="#e8b34b" opacity=".8"/>
   </svg>`;
 
+  /* ١٠) قافلة الملح — غروب في الصحراء الكبرى وقافلة على حرف الكثيب */
+  const camelAt = (x, y, sc, c) => `<g transform="translate(${x} ${y}) scale(${sc})" fill="${c}">
+      <ellipse cx="0" cy="0" rx="9" ry="4.2"/>
+      <path d="M-4 -3 q4 -5.5 8 0 z"/>
+      <rect x="-7.6" y="2" width="1.5" height="8.5"/>
+      <rect x="-2" y="2" width="1.5" height="8.5"/>
+      <rect x="3.4" y="2" width="1.5" height="8.5"/>
+      <path d="M7.6 -2 q4 -1 5 -8.5 h2 q-1 8.5 -4 10.5 z"/>
+      <circle cx="14.6" cy="-11" r="2.1"/>
+    </g>`;
+  C['salt-caravan'] = `<svg ${V}>
+    <defs><linearGradient id="sSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d1f0c"/><stop offset=".55" stop-color="#8a4a1c"/><stop offset="1" stop-color="#d08a3a"/></linearGradient>
+    <radialGradient id="sSun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd98a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs>
+    <rect width="400" height="110" fill="url(#sSky)"/>
+    ${stars([[36,14,1],[92,24,1.1],[160,12,1],[228,20,1.2],[352,16,1]])}
+    <circle cx="296" cy="66" r="46" fill="url(#sSun)"/>
+    <circle cx="296" cy="66" r="22" fill="#ffcf78" opacity=".92"/>
+    <path d="M0 70 Q70 52 150 68 T300 62 T400 70 L400 110 L0 110 Z" fill="#6b3a16"/>
+    <path d="M0 80 Q90 66 190 80 T400 76 L400 110 L0 110 Z" fill="#43230d"/>
+    <path d="M0 92 Q120 82 250 94 T400 90 L400 110 L0 110 Z" fill="#26140a"/>
+    <g opacity=".96">
+      ${camelAt(78, 84, .82, '#120a04')}
+      ${camelAt(120, 86, .74, '#120a04')}
+      ${camelAt(158, 87, .68, '#140b04')}
+      ${camelAt(192, 88, .62, '#150c05')}
+      ${camelAt(222, 89, .56, '#160c05')}
+    </g>
+    <g fill="#120a04">
+      <circle cx="52" cy="76" r="2.2"/>
+      <rect x="51" y="78" width="2" height="8"/>
+      <path d="M53 80 L60 72" stroke="#120a04" stroke-width="1.4"/>
+    </g>
+    <path d="M0 100 Q100 94 210 100 T400 97" stroke="#5a3418" stroke-width="1" fill="none" opacity=".45"/>
+  </svg>`;
+
   /* غلاف القصة العشوائية */
   C['__random'] = `<svg ${V}>
     <defs><linearGradient id="rBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3a4a"/><stop offset="1" stop-color="#0d1420"/></linearGradient></defs>
