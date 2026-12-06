@@ -554,6 +554,29 @@
       });
     });
 
+    // كمّل اللي فاضل: أضعف قصة في النهايات المكتشفة
+    const flBtn = $('btn-finish-left'), flNote = $('finish-left-note');
+    if (flBtn) {
+      let pick = null, pickLeft = 0, pickRatio = 2;
+      window.BUILTIN_STORIES.forEach(st => {
+        const got = getTrophies()[st.id] || {};
+        const all = endingsOf(st);
+        const f = all.filter(e => got[e.id]).length;
+        if (f >= all.length) return;
+        const r = f / all.length;
+        if (r < pickRatio) { pickRatio = r; pick = st; pickLeft = all.length - f; }
+      });
+      if (pick) {
+        flBtn.hidden = false;
+        flBtn.textContent = '🧩 كمّل «' + pick.title + '» — فاضل ' + pickLeft;
+        flBtn.onclick = function () { openStory(pick); };
+        if (flNote) flNote.textContent = '';
+      } else {
+        flBtn.hidden = true;
+        if (flNote) flNote.textContent = '🎉 جمعت كل النهايات في كل القصص.';
+      }
+    }
+
     renderBadges();
 
     // شريط الإحصاءات
