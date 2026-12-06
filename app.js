@@ -1017,6 +1017,8 @@
 
   function startStory(story, customId) {
     bumpRun(story.id);
+    hintsLeft = 2;
+    ensureHintBtn();
     Engine.seed = null;
     Engine.challengeDate = null;
     Engine.challengeKind = null;
@@ -1210,6 +1212,80 @@
       }
       return { d: 0, id: null, type: null, fromTitle: '' };
     } catch (e) { return { d: 0, id: null, type: null, fromTitle: '' }; }
+  }
+
+  /* ====== التلميح: أقرب نهاية لسه ما شفتهاش من المكان اللي إنت فيه ====== */
+  let hintsLeft = 2;
+  function nearestFromHere(story, fromId, got) {
+    try {
+      const nodes = story.nodes || {};
+      got = got || {};
+      const seen = Object.create(null);
+      const q = [{ id: fromId, d: 0 }];
+      seen[fromId] = 1;
+      let guard = 0;
+      while (q.length && guard++ < 20000) {
+        const cur = q.shift();
+        const n = nodes[cur.id];
+        if (!n) continue;
+        if (n.ending) {
+          if (cur.d === 0) return { d: 0, id: cur.id, here: true };
+          if (!got[cur.id]) return { d: cur.d, id: cur.id };
+          continue;
+        }
+        (n.choices || []).forEach(c => {
+          [c.to, c.failTo].forEach(to => {
+            if (!to || !nodes[to] || seen[to]) return;
+            seen[to] = 1;
+            q.push({ id: to, d: cur.d + 1 });
+          });
+        });
+      }
+      return { d: 0, id: null };
+    } catch (e) { return { d: 0, id: null }; }
+  }
+  function paintHintBtn() {
+    const b = document.getElementById('btn-hint');
+    if (!b) return;
+    b.disabled = hintsLeft <= 0;
+    b.classList.toggle('used', hintsLeft <= 0);
+    b.textContent = hintsLeft > 0 ? '💡 تلميح (فاضل ' + hintsLeft + ')' : '💡 التلميحات خلصت';
+  }
+  function useHint() {
+    const story = Engine.story;
+    if (!story || hintsLeft <= 0) return;
+    const got = getTrophies()[story.id] || {};
+    const r = nearestFromHere(story, Engine.nodeId, got);
+    haptic(15);
+    Sound.click();
+    if (!r.id) {
+      toast('👏 شفت كل نهايات القصة دي — مفيش تلميح تاني');
+      hintsLeft = 0;
+      paintHintBtn();
+      return;
+    }
+    hintsLeft--;
+    paintHintBtn();
+    if (r.here) {
+      toast('💡 إنت واقف على نهاية، كمّل الاختيار اللي بيوصلك ليها');
+      return;
+    }
+    toast('💡 أقرب نهاية لسه ما شفتهاش: على بعد ' + decisionsWord(r.d) + ' من هنا');
+  }
+  function ensureHintBtn() {
+    let b = document.getElementById('btn-hint');
+    if (b) { paintHintBtn(); return b; }
+    const scene = document.getElementById('scene');
+    if (!scene) return null;
+    b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'btn-hint';
+    b.className = 'btn btn-ghost hint-btn';
+    b.setAttribute('aria-label', 'تلميح: أقرب نهاية لسه ما شفتهاش');
+    scene.appendChild(b);
+    b.addEventListener('click', useHint);
+    paintHintBtn();
+    return b;
   }
 
   function showEnding(node) {
