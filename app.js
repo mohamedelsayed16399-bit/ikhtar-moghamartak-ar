@@ -836,6 +836,29 @@
       '<span class="chip' + (found === ends.length ? ' done' : '') + '">🏆 ' + found + '/' + ends.length + ' نهاية</span>' +
       (best ? '<span class="chip done">⭐ أفضل نتيجة: ' + best + '</span>' : '') +
       (played ? '<span class="chip">🎮 لعبتها ' + played + ' مرة</span>' : '');
+    let goalEl = document.getElementById('detail-goal');
+    if (!goalEl) {
+      goalEl = document.createElement('div');
+      goalEl.id = 'detail-goal';
+      goalEl.className = 'ee-near';
+      $('detail-endings').parentNode.insertBefore(goalEl, $('detail-endings'));
+    }
+    const missing = ends.length - found;
+    if (missing > 0) {
+      const countTxt = '🎯 هدفك في القصة دي: فاضل ' + missing + (missing === 1 ? ' نهاية' : ' نهايات');
+      goalEl.hidden = false;
+      goalEl.innerHTML = countTxt;
+      loadStory(story).then(function () {
+        const near = nearestEnding(story, trophies);
+        if (!near || !near.d) return;
+        const hint = near.type === 'win' ? 'طريق حكيم' : near.type === 'death' ? 'طريق خطِر' : 'طريق متوازن';
+        goalEl.innerHTML = countTxt + ' — أقربها على بُعد ' + decisionsWord(near.d) +
+          (near.fromTitle ? '، والفرع الأخير قبلها في مشهد «' + esc(near.fromTitle) + '»' : '') + ' (' + hint + ')';
+      }).catch(function () {});
+    } else {
+      goalEl.hidden = true;
+      goalEl.innerHTML = '';
+    }
     const list = $('detail-endings');
     list.innerHTML = '';
     ends.forEach(n => {
@@ -1039,69 +1062,47 @@
   /* أقصر طريق ممكن (بالقررات) لنهاية لسه ما وصلتهاش، مع احترام شروط الاختيارات.
      BFS على حالة اللعب (المكان + النقاط + الأعلام) لأن نفس المكان ممكن يتوصل له
      باختيارات مختلفة، والمسافة للنهاية بتتغير مع الحالة. لو الحالة كبرت أوي بنرجع 0. */
+  function decisionsWord(n) {
+    if (n === 1) return 'قرار واحد';
+    if (n === 2) return 'قرارين';
+    if (n >= 3 && n <= 10) return n + ' قرارات';
+    return n + ' قرارًا';
+  }
+
+  /* أقرب نهاية لسه ما وصلتهاش: BFS على المشاهد (مسافة بالقرارات) */
   function nearestEnding(story, got) {
     try {
       const nodes = story.nodes || {};
-      const defs = {};
-      (story.stats || []).forEach(d => { defs[d.key] = d; });
-      const statKeys = (story.stats || []).map(d => d.key);
-      const base = {};
-      statKeys.forEach(k => { base[k] = typeof defs[k].start === 'number' ? defs[k].start : 0; });
-      const applyFx = (stats, flags, fx) => {
-        if (!fx) return;
-        Object.keys(fx).forEach(k => {
-          if (k.indexOf('flag:') === 0) { flags[k.slice(5)] = !!fx[k]; return; }
-          const def = defs[k];
-          if (!def) return;
-          const max = typeof def.max === 'number' ? def.max : Infinity;
-          stats[k] = Math.max(0, Math.min(max, (stats[k] || 0) + fx[k]));
-        });
-      };
-      const reqMet = (req, stats, flags) => {
-        if (!req) return true;
-        return Object.keys(req).every(k =>
-          k.indexOf('flag:') === 0 ? !!flags[k.slice(5)] : (stats[k] || 0) >= req[k]);
-      };
-      const stateKey = (id, stats, flags) => {
-        let out = id + '|';
-        for (let i = 0; i < statKeys.length; i++) out += (stats[statKeys[i]] || 0) + ',';
-        return out + '|' + Object.keys(flags).filter(f => flags[f]).sort().join(',');
-      };
+      got = got || {};
       const seen = Object.create(null);
-      const q = [{ id: story.start, d: 0, stats: base, flags: {} }];
-      seen[stateKey(story.start, base, {})] = 1;
-      let best = 0, guard = 0;
-      while (q.length && guard++ < 40000) {
+      const q = [{ id: story.start, d: 0, from: null }];
+      seen[story.start] = 1;
+      let guard = 0;
+      while (q.length && guard++ < 20000) {
         const cur = q.shift();
         const n = nodes[cur.id];
         if (!n) continue;
-        if (n.ending) {
-          if (!got[cur.id] && (!best || cur.d < best)) best = cur.d;
+        if (n.ending && cur.d > 0) {
+          if (!got[cur.id]) {
+            return {
+              d: cur.d,
+              id: cur.id,
+              type: n.type || 'open',
+              fromTitle: cur.from && nodes[cur.from] ? (nodes[cur.from].title || '') : ''
+            };
+          }
           continue;
         }
         (n.choices || []).forEach(c => {
-          if (!reqMet(c.req, cur.stats, cur.flags)) return;
-          const branches = [];
-          if (typeof c.chance === 'number' && c.chance < 1) {
-            branches.push({ to: c.failTo || c.to, fx: c.failFx });
-            branches.push({ to: c.to, fx: c.fx });
-          } else {
-            branches.push({ to: c.to, fx: c.fx });
-          }
-          branches.forEach(b => {
-            if (!b.to || !nodes[b.to]) return;
-            const stats = Object.assign({}, cur.stats);
-            const flags = Object.assign({}, cur.flags);
-            applyFx(stats, flags, b.fx);
-            const k = stateKey(b.to, stats, flags);
-            if (seen[k]) return;
-            seen[k] = 1;
-            q.push({ id: b.to, d: cur.d + 1, stats: stats, flags: flags });
+          [c.to, c.failTo].forEach(to => {
+            if (!to || !nodes[to] || seen[to]) return;
+            seen[to] = 1;
+            q.push({ id: to, d: cur.d + 1, from: cur.id });
           });
         });
       }
-      return best || 0;
-    } catch (e) { return 0; }
+      return { d: 0, id: null, type: null, fromTitle: '' };
+    } catch (e) { return { d: 0, id: null, type: null, fromTitle: '' }; }
   }
 
   function showEnding(node) {
@@ -1181,7 +1182,9 @@
             ? '<button class="ee-reveal" type="button">👀 وريني رموز النهايات المخفية</button>' +
               (function () {
                 const near = nearestEnding(story, got);
-                return near ? '<div class="ee-near">🧭 أقصر طريق لنهاية لسه ما وصلتهاش: ' + near + ' قرارات من أول المشهد</div>' : '';
+                if (!near || !near.d) return '';
+                return '<div class="ee-near">🧭 أقرب نهاية لسه ما وصلتهاش: على بُعد ' + decisionsWord(near.d) +
+                  (near.fromTitle ? '، والفرع الأخير قبلها في مشهد «' + esc(near.fromTitle) + '»' : '') + '</div>';
               })() +
               '<div class="ee-note">فاضل ' + (all.length - foundN) + ' في القصة دي — جرّب قرارات مختلفة من أول مشهد.</div>'
             : '<div class="ee-note">🎉 جمعت كل نهايات القصة دي.</div>');
