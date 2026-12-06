@@ -266,6 +266,24 @@
     <path d="M0 104 Q100 98 200 104 T400 100" stroke="#1e3a3a" stroke-width="1" fill="none" opacity=".7"/>
   </svg>`;
 
+  /* ١٤) دوري الأحياء — ملعب ترابي وكأس */
+  C['neighborhood-cup'] = `<svg ${V}>
+    <defs><linearGradient id="kSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f3a24"/><stop offset="1" stop-color="#070f09"/></linearGradient></defs>
+    <rect width="400" height="110" fill="url(#kSky)"/>
+    ${stars([[60,16,1],[140,10,1.1],[300,18,1],[360,26,1]])}
+    <rect x="0" y="72" width="400" height="38" fill="#14240f"/>
+    <path d="M0 72 Q100 66 200 72 T400 68" stroke="#2c4a24" stroke-width="1" fill="none" opacity=".8"/>
+    <rect x="150" y="52" width="100" height="4" rx="2" fill="#cfd8c4" opacity=".35"/>
+    <rect x="150" y="52" width="4" height="22" fill="#cfd8c4" opacity=".35"/>
+    <rect x="246" y="52" width="4" height="22" fill="#cfd8c4" opacity=".35"/>
+    <circle cx="200" cy="86" r="9" fill="#f3f1e6"/>
+    <path d="M200 77 l4 6 -4 6 -4 -6 z" fill="#1f3a24"/>
+    <path d="M191 86 l6 3 6 -3" stroke="#1f3a24" stroke-width="1.2" fill="none"/>
+    <path d="M209 86 l-6 3 -6 -3" stroke="#1f3a24" stroke-width="1.2" fill="none"/>
+    <g fill="#0f1a0b"><rect x="24" y="40" width="8" height="32"/><rect x="368" y="44" width="8" height="28"/></g>
+    <g fill="#e8b34b" opacity=".85"><circle cx="28" cy="38" r="6"/><circle cx="372" cy="42" r="5"/></g>
+  </svg>`;
+
   /* غلاف القصة العشوائية */
   C['__random'] = `<svg ${V}>
     <defs><linearGradient id="rBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3a4a"/><stop offset="1" stop-color="#0d1420"/></linearGradient></defs>
