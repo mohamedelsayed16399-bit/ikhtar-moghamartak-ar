@@ -470,8 +470,11 @@ input[type=checkbox],input[type=radio],input[type=range]{min-height:0}
   .first-tip{padding:8px 10px}
 }
 
-/* R37: زر البدء ثابت أسفل صفحة التفاصيل؛ شريط التنقل يلتف فيظهر كل زر كاملًا */
-.detail-actions{position:sticky;bottom:0;z-index:4;padding:12px 0 14px;background:linear-gradient(0deg,var(--bg) 70%,transparent)}
+/* R37: شريط التنقل يلتف فيظهر كل زر كاملًا */
+/* R38: شريط البدء ثابت في صفحة التفاصيل وحدها، بخلفية صلبة وحد علوي، ومسافة تحت تمنع تغطيته لآخر المحتوى */
+#screen-detail .detail-actions{position:sticky;bottom:0;z-index:4;padding:10px 0 12px;background:var(--bg);border-top:1px solid #3a2228;box-shadow:0 -10px 18px rgba(0,0,0,.5)}
+#screen-detail{padding-bottom:104px}
+.archive-sort{flex-wrap:wrap;overflow:visible}
 @media (max-width:520px){
   .home-nav{flex-wrap:wrap;justify-content:center;overflow:visible;margin:0;padding:4px 0 10px}
   .home-nav-chip{padding:7px 12px}
