@@ -6,7 +6,7 @@
 
   /* R82: مصدر واحد لرقم النسخة. الهارنس (harness/checkrelease.sh) بيقارنه بـCACHE جوه sw.js
      وبيطلع ERROR لو اختلفوا — عشان ما ننشرش نسخة واللاعب الراجع يفضل على القديمة من الكاش. */
-  const APP_VER = 'v125';
+  const APP_VER = 'v126';
   window.APP_VER = APP_VER;
   /* R124: لو الصفحة اتحمّلت بنسختين مختلفتين (HTML جديد + app.js قديم من كاش المتصفح)
      نعمل reload مرة واحدة بس — بعدها بنستسلم عشان ما يبقاش فيه لوب. */
@@ -1468,7 +1468,7 @@
   }
 
   function paintRewind() {
-    const row = document.querySelector('#screen-ending .ending-card .row.gap.center');
+    const row = document.querySelector('#screen-ending .ending-primary') || document.querySelector('#screen-ending .ending-card .row.gap.center');
     if (!row) return;
     let btn = document.getElementById('btn-ending-rewind');
     if (!btn) {
@@ -1506,7 +1506,7 @@
           : (ending && ending.secret ? 'دي النهاية السرّية من ' + all.length : (foundN === 1 ? 'دي أول نهاية من ' + all.length : 'دي النهاية رقم ' + foundN + ' من ' + all.length))) + '</span></span>';
 
     /* زرار «جرّب طريق تاني» لما تكون دي نهاية متكررة */
-    const row = document.querySelector('#screen-ending .ending-card .row.gap.center');
+    const row = document.querySelector('#screen-ending .ending-primary') || document.querySelector('#screen-ending .ending-card .row.gap.center');
     if (!row) return;
     let retry = document.getElementById('btn-ending-retry');
     const canRetry = !hardMode() && alreadyGot && (Engine._snaps || []).length > 0;
@@ -2291,7 +2291,13 @@
           banner.hidden = false;
           document.body.classList.add('update-open');
           document.documentElement.style.setProperty('--ub-h', banner.offsetHeight + 'px');
-          $('btn-update').onclick = () => { worker.postMessage('skip-waiting'); };
+          $('btn-update').onclick = () => {
+            /* R44: البانر يختفي فورًا مع الدوسة، مش يستنى الريلود */
+            banner.hidden = true;
+            document.body.classList.remove('update-open');
+            document.documentElement.style.setProperty('--ub-h', '0px');
+            worker.postMessage('skip-waiting');
+          };
         };
         if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
         reg.addEventListener('updatefound', () => {
