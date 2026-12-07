@@ -229,7 +229,7 @@ h4.ed-h{margin:18px 0 8px;color:var(--gold);font-size:1rem}
 @media (max-width:420px){.badge-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.badge b{font-size:.76rem}.badge span{font-size:.66rem}}
 
 /* ====== تبويبات التحدي ====== */
-.daily-tabs{display:flex;gap:6px;background:rgba(0,0,0,.25);padding:4px;border-radius:999px;align-self:flex-start}
+.daily-tabs{display:flex;gap:6px;background:rgba(0,0,0,.25);padding:4px;border-radius:999px;align-self:flex-start;max-width:100%;min-width:0;flex-wrap:wrap}
 .daily-tab{font-family:inherit;font-size:.8rem;font-weight:700;padding:6px 12px;border-radius:999px;border:none;background:transparent;color:var(--ink-dim);cursor:pointer}
 .daily-tab.active{background:rgba(232,179,75,.2);color:var(--gold)}
 .daily-tab:hover{color:var(--gold)}
