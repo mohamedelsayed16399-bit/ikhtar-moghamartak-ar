@@ -37,7 +37,13 @@
       '.ending-discovery .d-sub{font-weight:400;font-size:.76rem;color:var(--ink-dim);line-height:1.4}' +
       '.ending-discovery.repeat{color:var(--ink-dim);background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.12)}' +
       '.ending-discovery .d-ico{flex:none;display:inline-flex}' +
-      '.ending-discovery .d-ico svg{width:1.05em;height:1.05em}';
+      '.ending-discovery .d-ico svg{width:1.05em;height:1.05em}' +
+      '.alt-route{margin:10px 0 6px;padding:12px 14px;border:1px solid rgba(232,179,75,.35);border-radius:14px;background:rgba(232,179,75,.06)}' +
+      '.alt-head{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--gold);font-weight:700;margin-bottom:6px}' +
+      '.alt-ico{flex:none;display:inline-flex}' +
+      '.alt-txt{font-size:.92rem;line-height:1.7;margin-bottom:10px}' +
+      '.alt-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;font:inherit;font-size:.86rem;font-weight:700;color:var(--ink);background:rgba(255,255,255,.04);border:1px solid rgba(232,179,75,.45);border-radius:12px;padding:8px 12px;cursor:pointer}' +
+      '.alt-btn:active{background:rgba(232,179,75,.16)}';
     var st = document.createElement('style');
     st.id = 'ima-cover-fix';
     st.textContent = css;
@@ -1552,6 +1558,46 @@
     return b;
   }
 
+  /* ====== R63: الطريق اللي مانتهيتوش ======
+     آخر قرار خده اللاعب، لو كان فيه اختيار تاني، بنوريه نصه وزرار بيرجّعه
+     لنفس القرار عشان يجرّبه — من غير ما نحرق المشهد اللي هيوصله. */
+  function altRouteInfo() {
+    const snaps = Engine._snaps || [];
+    if (!snaps.length) return null;
+    const lastSnap = snaps[snaps.length - 1];
+    const nodes = Engine.story && Engine.story.nodes;
+    const node = nodes && nodes[lastSnap.nodeId];
+    if (!node || !Array.isArray(node.choices) || !node.choices.length) return null;
+    const hist = Engine.history || [];
+    const h = hist[hist.length - 1];
+    if (!h) return null;
+    const chosen = node.choices.filter(c => c && c.t === h.text)[0];
+    const other = node.choices.filter(c => c && c !== chosen && c.to)[0];
+    if (!other || !other.t) return null;
+    return { idx: snaps.length - 1, text: other.t };
+  }
+
+  function paintAltRoute() {
+    const pathEl = $('ending-path');
+    if (!pathEl || !pathEl.parentNode) return;
+    let box = document.getElementById('ending-alt');
+    const info = altRouteInfo();
+    if (!info) { if (box) box.remove(); return; }
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'ending-alt';
+      box.className = 'alt-route';
+      pathEl.parentNode.insertBefore(box, pathEl);
+    }
+    const ico = (window.Icon && window.Icon.svg) ? window.Icon.svg('undo') : '';
+    box.innerHTML = '<div class="alt-head">' + (ico ? '<span class="alt-ico" aria-hidden="true">' + ico + '</span>' : '') +
+        'الطريق اللي مانتهيتوش</div>' +
+      '<div class="alt-txt">«' + esc(info.text) + '»</div>' +
+      '<button type="button" class="alt-btn" id="btn-alt-try">ارجع للقرار ده وجرّب التاني</button>';
+    const b = box.querySelector('#btn-alt-try');
+    if (b) b.addEventListener('click', () => rewindTo(info.idx));
+  }
+
   function showEnding(node) {
     let ending = node;
     if (!ending || Engine.nodeId === '__death') ending = window.IMA.GENERIC_DEATH;
@@ -1596,6 +1642,7 @@
       ending.type === 'death' ? '💀 نهاية مأساوية' : '🌫️ نهاية مفتوحة';
     $('ending-badge').classList.toggle('death', ending.type === 'death');
     paintDiscovery(story, ending, alreadyGot);
+    paintAltRoute();
     $('ending-title').textContent = ending.title;
     $('ending-text').textContent = ending.text;
     const pathEl = $('ending-path');
