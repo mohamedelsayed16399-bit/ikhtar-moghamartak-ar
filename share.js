@@ -79,28 +79,38 @@
     // عنوان النهاية
     ctx.fillStyle = '#f0d79a';
     ctx.font = '900 68px Cairo, system-ui, sans-serif';
-    const titleLines = wrapText(ctx, data.endingTitle, W - 220).slice(0, 3);
+    const titleLines = wrapText(ctx, data.endingTitle, W - 220).slice(0, 2);
     let ty = 350;
     titleLines.forEach(l => { ctx.fillText(l, W / 2, ty); ty += 84; });
 
+    // R86: رقم النهاية من إجمالي نهايات القصة + رقم المحاولة (أرقام لاتينية، مقاس مقروء)
+    const metaBits = [];
+    if (data.endingIndex && data.total) metaBits.push('النهاية ' + data.endingIndex + ' من ' + data.total);
+    if (data.attempts) metaBits.push('المحاولة ' + data.attempts);
+    if (metaBits.length) {
+      ctx.fillStyle = 'rgba(245,234,214,.72)';
+      ctx.font = '600 32px Cairo, system-ui, sans-serif';
+      ctx.fillText(metaBits.join(' · '), W / 2, ty + 40);
+    }
+
     // فاصل
     ctx.strokeStyle = 'rgba(232,179,75,.35)'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(W / 2 - 90, ty + 10); ctx.lineTo(W / 2 + 90, ty + 10); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(W / 2 - 90, ty + 64); ctx.lineTo(W / 2 + 90, ty + 64); ctx.stroke();
 
     // النقاط
     ctx.fillStyle = 'rgba(245,234,214,.6)';
     ctx.font = '600 30px Cairo, system-ui, sans-serif';
-    ctx.fillText('نقاط المغامرة', W / 2, ty + 76);
+    ctx.fillText('نقاط المغامرة', W / 2, ty + 120);
     ctx.fillStyle = '#e8b34b';
-    ctx.font = '900 118px Cairo, system-ui, sans-serif';
-    ctx.fillText(String(data.score), W / 2, ty + 196);
+    ctx.font = '900 112px Cairo, system-ui, sans-serif';
+    ctx.fillText(String(data.score), W / 2, ty + 236);
 
     // مؤشرات
     const stats = (data.stats || []).slice(0, 4);
     if (stats.length) {
       const cw = 196, gap = 18, total = stats.length * cw + (stats.length - 1) * gap;
       let x = (W - total) / 2;
-      const y = ty + 246;
+      const y = ty + 272;
       stats.forEach(s => {
         ctx.fillStyle = 'rgba(232,179,75,.08)';
         roundRect(ctx, x, y, cw, 96, 18); ctx.fill();
