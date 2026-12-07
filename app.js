@@ -17,7 +17,19 @@
       '.path-row.flat{cursor:default;background:transparent;border-color:transparent;padding-inline-start:2px}' +
       '.path-row .path-back{flex:none;color:var(--gold);line-height:1.5}' +
       '.path-row .path-txt{flex:1 1 auto}' +
-      '.path-tip{display:block;font-weight:400;color:var(--ink-dim);font-size:.78rem;margin-top:3px}';
+      '.path-tip{display:block;font-weight:400;color:var(--ink-dim);font-size:.78rem;margin-top:3px}' +
+      '.route-head{font-size:.82rem;color:var(--gold);font-weight:700;margin:2px 0 8px}' +
+      '.route-item{margin-bottom:8px}' +
+      '.route-row{display:flex;gap:10px;align-items:center;width:100%;min-height:44px;text-align:start;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:9px 12px;color:inherit;font:inherit;cursor:pointer}' +
+      '.route-item.open .route-row{border-color:rgba(232,179,75,.5)}' +
+      '.route-ico{flex:none}' +
+      '.route-main{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-width:0}' +
+      '.route-main b{font-weight:700}' +
+      '.route-sub{font-size:.74rem;color:var(--ink-dim)}' +
+      '.route-caret{flex:none;color:var(--gold);transition:transform .15s}' +
+      '.route-item.open .route-caret{transform:rotate(180deg)}' +
+      '.route-path{margin:6px 0 0;padding-inline-start:22px;color:var(--ink-dim);font-size:.8rem;line-height:1.85}' +
+      '.route-empty{font-size:.82rem;margin:2px 0 14px}';
     var st = document.createElement('style');
     st.id = 'ima-cover-fix';
     st.textContent = css;
@@ -174,6 +186,33 @@
     if (!t[storyId]) t[storyId] = {};
     t[storyId][nodeId] = title;
     LS.set('trophies', t);
+  }
+
+  /* سجل الطرق: كل مرة توصل لنهاية، بنحفظ الطريق اللي مشيت فيه (قرارات + نهاية + نتيجة) */
+  const ROUTES_MAX = 20;
+  function getRoutes() { return LS.get('routes', {}); }
+  function recordRoute(story, endingId, endingTitle, score) {
+    const all = getRoutes();
+    const list = all[story.id] || [];
+    const path = (Engine.history || []).map(h => String(h.text || '').slice(0, 90));
+    list.push({
+      e: endingId,
+      t: String(endingTitle || '').replace(/^(النهاية الحقيقية: ?|نهاية: ?)/, ''),
+      s: score || 0,
+      d: Date.now(),
+      p: path
+    });
+    all[story.id] = list.slice(-ROUTES_MAX);
+    LS.set('routes', all);
+    return all[story.id].length;
+  }
+  function routeDate(ts) {
+    try {
+      return new Date(ts).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'short' });
+    } catch (e) {
+      const d = new Date(ts);
+      return d.getDate() + '/' + (d.getMonth() + 1);
+    }
   }
 
   /* ====== حفظ التقدّم ونقله بين الأجهزة (كود واحد بدون حساب) ====== */
@@ -1005,6 +1044,45 @@
           : '<span class="er-type t-' + (n.type || 'open') + ' locked-type">' + typeTxt + '</span>');
       list.appendChild(el);
     });
+
+    /* سجل الطرق: كل مرة وصلت لنهاية، الطريق اللي مشيت فيه بيتحفظ هنا */
+    const routesEl = $('detail-routes'), routesTitle = $('detail-routes-title');
+    if (routesEl) {
+      const routes = (getRoutes()[story.id] || []).slice().reverse();
+      if (routes.length) {
+        routesEl.innerHTML = '<div class="route-head">جرّبت ' + routes.length + ' ' +
+          (routes.length === 1 ? 'طريق' : 'طرق') + ' في القصة دي</div>' +
+          routes.map((r, i) => {
+            const n = (r.p || []).length;
+            return '<div class="route-item">' +
+              '<button type="button" class="route-row" data-route="' + i + '" aria-expanded="false">' +
+                '<span class="route-ico" aria-hidden="true">' + ((window.Icon && window.Icon.svg) ? window.Icon.svg('flag') : '🏁') + '</span>' +
+                '<span class="route-main"><b>' + esc(r.t) + '</b>' +
+                  '<span class="route-sub">' + n + ' قرارات · ' + esc(routeDate(r.d)) + ' · النتيجة: ' + (r.s || 0) + '</span>' +
+                '</span>' +
+                '<span class="route-caret" aria-hidden="true">▾</span>' +
+              '</button>' +
+              '<ol class="route-path" hidden>' + (r.p || []).map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>' +
+            '</div>';
+          }).join('');
+      } else {
+        routesEl.innerHTML = '<p class="muted route-empty">لسه مفيش طرق مسجّلة. أول ما توصل لنهاية في القصة دي، الطريق كله هيتحفظ هنا وتقدر تشوفه في أي وقت.</p>';
+      }
+      if (routesTitle) routesTitle.hidden = !routes.length;
+      if (!routesEl._wired) {
+        routesEl._wired = true;
+        routesEl.addEventListener('click', ev => {
+          const b = ev.target && ev.target.closest ? ev.target.closest('[data-route]') : null;
+          if (!b) return;
+          const item = b.parentNode;
+          const ol = item ? item.querySelector('.route-path') : null;
+          const open = b.getAttribute('aria-expanded') === 'true';
+          b.setAttribute('aria-expanded', open ? 'false' : 'true');
+          if (ol) ol.hidden = open;
+          if (item) item.classList.toggle('open', !open);
+        });
+      }
+    }
     const sv = Engine.hasSave();
     const resumable = !!sv && !sv.customId && sv.storyId === story.id && (sv.visited || 0) > 0;
     $('detail-start').textContent = resumable ? '▶ كمّل من حيث وقفت' : '▶ ابدأ المغامرة';
@@ -1427,6 +1505,7 @@
     const story = Engine.story;
     unlockEnding(story.id, Engine.nodeId, ending.title);
     sc = Engine.score(ending);
+    const routeNo = recordRoute(story, Engine.nodeId, ending.title, sc);
     const best = LS.get('best_scores', {});
     if (!best[story.id] || sc > best[story.id]) { best[story.id] = sc; LS.set('best_scores', best); }
     refreshStats(sc);
