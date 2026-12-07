@@ -20,9 +20,24 @@
       else if (isPlainObj(s.played)) { const p = {}; Object.keys(s.played).forEach(k => { p[k] = asNum(s.played[k]); }); s.played = p; }
       return s;
     },
-    trophies: v => isPlainObj(v) ? v : null,
-    best_scores: v => isPlainObj(v) ? v : null,
-    weekly_medals: v => isPlainObj(v) ? v : null,
+    trophies: v => {
+      if (!isPlainObj(v)) return null;
+      const o = {};
+      Object.keys(v).forEach(k => { if (isPlainObj(v[k])) o[k] = v[k]; });
+      return o;
+    },
+    best_scores: v => {
+      if (!isPlainObj(v)) return null;
+      const o = {};
+      Object.keys(v).forEach(k => { if (typeof v[k] === 'number' && Number.isFinite(v[k])) o[k] = v[k]; });
+      return o;
+    },
+    weekly_medals: v => {
+      if (!isPlainObj(v)) return null;
+      const o = {};
+      Object.keys(v).forEach(k => { if (isPlainObj(v[k])) o[k] = v[k]; });
+      return o;
+    },
     perfect_paths: v => isPlainObj(v) ? v : null,
     challenge_best: v => isPlainObj(v) ? v : null,
     weekly_best: v => isPlainObj(v) ? v : null,
