@@ -241,7 +241,7 @@
 
   /* ====== حفظ التقدّم ونقله بين الأجهزة (كود واحد بدون حساب) ====== */
   const BACKUP_PREFIX = 'IMA1-';
-  const BACKUP_KEYS = ['trophies', 'best_scores', 'stats', 'play_days', 'weekly_medals', 'challenge_best', 'weekly_best', 'case_best', 'badges_seen'];
+  const BACKUP_KEYS = ['trophies', 'best_scores', 'stats', 'play_days', 'weekly_medals', 'challenge_best', 'weekly_best', 'case_best', 'badges_seen', 'perfect_paths'];
 
   function b64encode(str) {
     const bytes = new TextEncoder().encode(str);
@@ -436,7 +436,7 @@
       '<div class="story-meta">' +
         '<span class="chip">⏱ حوالي ' + story.minutes + ' دقيقة</span>' +
         '<span class="chip">📶 ' + story.difficulty + '</span>' +
-        '<span class="chip' + (found === total ? ' done' : '') + '">🏆 ' + found + '/' + total + ' نهايات</span>' +
+        '<span class="chip' + (found === total ? ' done' : '') + '">🏆 <bdi dir="ltr">' + found + '/' + total + '</bdi> نهايات</span>' +
         (best[story.id] ? '<span class="chip done">⭐ أفضل نتيجة: ' + best[story.id] + '</span>' : '') +
         (canResume ? '<span class="chip resume">⏸ عندك لعب محفوظ · ' + (saveNow.visited || 0) + ' قرار</span>' : '') +
         (isNew ? '<span class="chip done">🆕 جديد</span>' : '') +
@@ -480,19 +480,23 @@
 
   function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
-  /* ====== R68: كل الأرقام في الواجهة عربية (٠١٢٣) ======
-     دالة واحدة بتحوّل أي رقم لاتيني لعربي، ومراقب على الصفحة بيمرّر عليها
-     أي نص بيتضاف — من غير ما يلمس حقول الإدخال أو الأكواد أو الـ script/style. */
+  /* ====== R69: الأرقام لاتينية زي باقي الموقع ======
+     دالة تنسيق واحدة (toArabic) بتاخد أي قيمة وترجّعها نص نضيف: بتحوّل أي رقم
+     عربي هندي (٠-٩) للاتيني وبتشيل التلدة، من غير أي تحويل عكسي. والمراقب
+     بيمرّرها على أي نص بيتضاف للصفحة، من غير ما يلمس الإدخال أو الأكواد. */
   function toArabic(str) {
-    return String(str == null ? '' : str).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+    return String(str == null ? '' : str)
+      .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+      .replace(/[~\u223C\u02DC]/g, '');
   }
   const AR_SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, CODE: 1, PRE: 1 };
-  function arabize(root) {
+  const NEEDS_FIX = /[\u0660-\u0669~\u223C\u02DC]/;
+  function normalizeNumbers(root) {
     const host = root || document.body;
     if (!host) return;
     const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT, {
       acceptNode(n) {
-        if (!/[0-9]/.test(n.nodeValue || '')) return NodeFilter.FILTER_REJECT;
+        if (!NEEDS_FIX.test(n.nodeValue || '')) return NodeFilter.FILTER_REJECT;
         let p = n.parentNode;
         while (p && p !== document.body) {
           if (p.nodeType === 1 && AR_SKIP[p.tagName]) return NodeFilter.FILTER_REJECT;
@@ -503,20 +507,19 @@
     });
     const hits = [];
     while (walker.nextNode()) hits.push(walker.currentNode);
-    hits.forEach(n => { n.nodeValue = toArabic(n.nodeValue); });
+    hits.forEach(n => { const v = toArabic(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; });
   }
-  function startArabicNumbers() {
-    arabize(document.body);
+  function startNumberFormat() {
+    normalizeNumbers(document.body);
     if (typeof MutationObserver !== 'function') return;
     const obs = new MutationObserver(list => {
       for (const m of list) {
         if (m.type === 'characterData') {
-          const v = m.target.nodeValue;
-          if (v && /[0-9]/.test(v)) arabize(m.target.parentNode);
+          if (NEEDS_FIX.test(m.target.nodeValue || '')) normalizeNumbers(m.target.parentNode);
         } else {
           for (const n of m.addedNodes) {
-            if (n.nodeType === 1) arabize(n);
-            else if (n.nodeType === 3 && /[0-9]/.test(n.nodeValue || '')) arabize(n.parentNode);
+            if (n.nodeType === 1) normalizeNumbers(n);
+            else if (n.nodeType === 3 && NEEDS_FIX.test(n.nodeValue || '')) normalizeNumbers(n.parentNode);
           }
         }
       }
@@ -528,18 +531,19 @@
   /* ====== الشارات ====== */
   const BADGES = [
     { id: 'first', icon: '🥇', name: 'أول نهاية', desc: 'وصلت إلى نهاية أول مغامرة', test: c => c.endings >= 1 },
-    { id: 'ten', icon: '🏅', name: 'جامع النهايات', desc: 'اكتشفت ١٠ نهايات مختلفة', test: c => c.endings >= 10 },
+    { id: 'ten', icon: '🏅', name: 'جامع النهايات', desc: 'اكتشفت 10 نهايات مختلفة', test: c => c.endings >= 10 },
     { id: 'master', icon: '👑', name: 'سيد قصة', desc: 'اكتشفت كل نهايات قصة واحدة', test: c => c.allOne },
-    { id: 'runs10', icon: '🎮', name: 'لاعب', desc: 'لعبت ١٠ جولات', test: c => c.runs >= 10 },
-    { id: 'runs50', icon: '🔥', name: 'مدمن مغامرات', desc: 'لعبت ٥٠ جولة', test: c => c.runs >= 50 },
-    { id: 'score200', icon: '⭐', name: 'نتيجة عالية', desc: 'وصلت إلى ٢٠٠ نقطة في مغامرة', test: c => c.best >= 200 },
+    { id: 'runs10', icon: '🎮', name: 'لاعب', desc: 'لعبت 10 جولات', test: c => c.runs >= 10 },
+    { id: 'runs50', icon: '🔥', name: 'مدمن مغامرات', desc: 'لعبت 50 جولة', test: c => c.runs >= 50 },
+    { id: 'score200', icon: '⭐', name: 'نتيجة عالية', desc: 'وصلت إلى 200 نقطة في مغامرة', test: c => c.best >= 200 },
     { id: 'daily', icon: '🎯', name: 'تحدي اليوم', desc: 'لعبت تحدي اليوم أو الأسبوع أو قضية اليوم حتى نهايتها', test: c => !!LS.get('challenge_best', null) || !!LS.get('weekly_best', null) || !!LS.get('case_best', null) },
     { id: 'writer', icon: '✍️', name: 'كاتب', desc: 'كتبت قصة خاصة بك', test: c => c.stories >= 1 },
     { id: 'explorer', icon: '🧭', name: 'مستكشف', desc: 'لعبت كل القصص الجاهزة', test: c => c.playedAll },
-    { id: 'ends25', icon: '🎖️', name: 'ربع الطريق', desc: 'اكتشفت ٢٥ نهاية', test: c => c.endings >= 25 },
-    { id: 'ends50', icon: '🏆', name: 'نص الطريق', desc: 'اكتشفت ٥٠ نهاية', test: c => c.endings >= 50 },
+    { id: 'shortpath', icon: '⚡', name: 'أقل عدد قرارات', desc: 'وصلت لأقل عدد قرارات ممكن في قصة', test: c => c.perfect >= 1 },
+    { id: 'ends25', icon: '🎖️', name: 'ربع الطريق', desc: 'اكتشفت 25 نهاية', test: c => c.endings >= 25 },
+    { id: 'ends50', icon: '🏆', name: 'نص الطريق', desc: 'اكتشفت 50 نهاية', test: c => c.endings >= 50 },
     { id: 'endsAll', icon: '🌟', name: 'جامع النهايات كلها', desc: 'اكتشفت كل نهايات كل القصص', test: c => c.total > 0 && c.endings >= c.total },
-    { id: 'week', icon: '📅', name: 'أسبوع كامل', desc: 'لعبت ٧ أيام على التوالي', test: c => c.streak >= 7 }
+    { id: 'week', icon: '📅', name: 'أسبوع كامل', desc: 'لعبت 7 أيام على التوالي', test: c => c.streak >= 7 }
   ];
 
   function badgeCtx() {
@@ -554,6 +558,7 @@
     const played = s.played || {};
     return {
       endings: found, total, allOne, runs: s.runs || 0, best: s.best || 0, streak: playStreak(),
+      perfect: Object.keys(LS.get('perfect_paths', {}) || {}).length,
       stories: (LS.get('my_stories', []) || []).length,
       playedAll: window.BUILTIN_STORIES.length > 0 && window.BUILTIN_STORIES.every(st => played[st.id])
     };
@@ -574,7 +579,7 @@
       grid.appendChild(el);
     });
     const t = $('badge-title');
-    if (t) t.textContent = '🎖 الشارات (' + on + '/' + BADGES.length + ')';
+    if (t) t.innerHTML = '🎖 الشارات (<bdi dir="ltr">' + on + '/' + BADGES.length + '</bdi>)';
     return on;
   }
 
@@ -594,8 +599,8 @@
   let storyFilter = 'all';
   const FILTERS = [
     { id: 'all', label: 'الكل' },
-    { id: 'short', label: '⏱ ≤ ١٥ دقيقة' },
-    { id: 'long', label: '🕰 ≥ ١٨ دقيقة' },
+    { id: 'short', label: '⏱ ≤ 15 دقيقة' },
+    { id: 'long', label: '🕰 ≥ 18 دقيقة' },
     { id: 'mid', label: '🌿 متوسطة' },
     { id: 'hard', label: '🔥 صعبة' }
   ];
@@ -838,7 +843,7 @@
     }
 
     const tt = $('trophy-title');
-    if (tt) tt.textContent = '🏆 النهايات التي اكتشفتها (' + foundAll + '/' + totalAll + ')';
+    if (tt) tt.innerHTML = '🏆 النهايات التي اكتشفتها (<bdi dir="ltr">' + foundAll + '/' + totalAll + '</bdi>)';
     tr.innerHTML = '';
     const trophyItems = [];
     window.BUILTIN_STORIES.forEach(story => {
@@ -853,7 +858,7 @@
         trophyItems.push(el);
       });
     });
-    /* قاعة النهايات كانت ١٠٠ كارت = صفحة طويلة جدًا، فبنعرض ١٢ وزر يفتح الباقي */
+    /* قاعة النهايات كانت 100 كارت = صفحة طويلة جدًا، فبنعرض 12 وزر يفتح الباقي */
     const TROPHY_LIMIT = 12;
     (trophyExpanded ? trophyItems : trophyItems.slice(0, TROPHY_LIMIT)).forEach(el => tr.appendChild(el));
     let moreBtn = document.getElementById('trophy-more');
@@ -907,7 +912,7 @@
       const pct = totalAll ? Math.round(foundAll / totalAll * 100) : 0;
       strip.innerHTML =
         '<div class="stat-pill"><b>' + (s.runs || 0) + '</b><span>جولة</span></div>' +
-        '<div class="stat-pill"><b>' + foundAll + '/' + totalAll + '</b><span>نهاية</span></div>' +
+        '<div class="stat-pill"><b><bdi dir="ltr">' + foundAll + '/' + totalAll + '</bdi></b><span>نهاية</span></div>' +
         '<div class="stat-pill"><b>' + pct + '%</b><span>إنجاز</span></div>' +
         '<div class="stat-pill"><b>' + days + '</b><span>يوم لعب</span></div>' +
         '<div class="stat-pill"><b>' + playStreak() + '</b><span>سلسلة أيام</span></div>' +
@@ -968,7 +973,7 @@
     card.innerHTML =
       '<div class="archive-cover" style="background:linear-gradient(140deg,' + safeGrad(story.cover && story.cover.grad)[0] + ',' + safeGrad(story.cover && story.cover.grad)[1] + ')">' +
         window.IMA_coverArt(story) +
-        '<span class="ac-badge">' + (p.pct === 100 ? '🏆 مكتملة' : '🏆 ' + p.found + '/' + p.total + ' نهاية') + '</span>' +
+        '<span class="ac-badge">' + (p.pct === 100 ? '🏆 مكتملة' : '🏆 <bdi dir="ltr">' + p.found + '/' + p.total + '</bdi> نهاية') + '</span>' +
         ((window.BUILTIN_STORIES || []).indexOf(story) >= Math.max(0, (window.BUILTIN_STORIES || []).length - 2) ? '<span class="ac-badge new-badge" style="inset-inline-start:12px;inset-inline-end:auto">🆕 جديد</span>' : '') +
       '</div>' +
       '<div class="archive-body"><h3>' + esc(story.title) + '</h3><p>' + esc(story.desc) + '</p>' +
@@ -1008,7 +1013,7 @@
       strip.innerHTML =
         '<div class="stat-pill"><b>' + window.BUILTIN_STORIES.length + '</b><span>قصة</span></div>' +
         '<div class="stat-pill"><b>' + totalAll + '</b><span>نهاية</span></div>' +
-        '<div class="stat-pill"><b>' + foundAll + '/' + totalAll + '</b><span>اكتشفتها</span></div>';
+        '<div class="stat-pill"><b><bdi dir="ltr">' + foundAll + '/' + totalAll + '</bdi></b><span>اكتشفتها</span></div>';
     }
 
     const list = archiveList();
@@ -1071,7 +1076,7 @@
     $('detail-meta').innerHTML =
       '<span class="chip">⏱ حوالي ' + story.minutes + ' دقيقة</span>' +
       '<span class="chip">📶 ' + story.difficulty + '</span>' +
-      '<span class="chip' + (found === ends.length ? ' done' : '') + '">🏆 ' + found + '/' + ends.length + ' نهاية</span>' +
+      '<span class="chip' + (found === ends.length ? ' done' : '') + '">🏆 <bdi dir="ltr">' + found + '/' + ends.length + '</bdi> نهاية</span>' +
       (best ? '<span class="chip done">⭐ أفضل نتيجة: ' + best + '</span>' : '') +
       (played ? '<span class="chip">🎮 لعبتها ' + played + ' مرة</span>' : '');
     let goalEl = document.getElementById('detail-goal');
@@ -1090,12 +1095,27 @@
         const near = nearestEnding(story, trophies);
         if (!near || !near.d) return;
         const hint = near.type === 'win' ? 'طريق حكيم' : near.type === 'death' ? 'طريق خطِر' : 'طريق متوازن';
+        const minD2 = shortestDecisions(story);
         goalEl.innerHTML = countTxt + ' — أقربها على بُعد ' + decisionsWord(near.d) +
-          (near.fromTitle ? '، والفرع الأخير قبلها في مشهد «' + esc(near.fromTitle) + '»' : '') + ' (' + hint + ')';
+          (near.fromTitle ? '، والفرع الأخير قبلها في مشهد «' + esc(near.fromTitle) + '»' : '') + ' (' + hint + ')' +
+          (minD2 ? '<br>⚡ أقل عدد قرارات ممكن للقصة: ' + decisionsWord(minD2) : '');
+        paintRoutes();
       }).catch(function () {});
     } else {
-      goalEl.hidden = true;
-      goalEl.innerHTML = '';
+      const minAll = shortestDecisions(story);
+      if (minAll) {
+        goalEl.hidden = false;
+        goalEl.innerHTML = '🏆 خلّصت كل نهايات القصة دي — ⚡ أقل عدد قرارات ممكن: ' + decisionsWord(minAll);
+      } else {
+        goalEl.hidden = true;
+        goalEl.innerHTML = '';
+        loadStory(story).then(function () {
+          const m = shortestDecisions(story);
+          if (!m) return;
+          goalEl.hidden = false;
+          goalEl.innerHTML = '🏆 خلّصت كل نهايات القصة دي — ⚡ أقل عدد قرارات ممكن: ' + decisionsWord(m);
+        }).catch(function () {});
+      }
     }
     const list = $('detail-endings');
     list.innerHTML = '';
@@ -1116,21 +1136,28 @@
 
     /* سجل الطرق: كل مرة وصلت لنهاية، الطريق اللي مشيت فيه بيتحفظ هنا */
     const routesEl = $('detail-routes'), routesTitle = $('detail-routes-title');
-    if (routesEl) {
+    function paintRoutes() {
+      if (!routesEl) return;
+      const minD = shortestDecisions(story);
       const routes = (getRoutes()[story.id] || []).slice().reverse();
       if (routes.length) {
+        const bestN = Math.min.apply(null, routes.map(r => (r.p || []).length));
         routesEl.innerHTML = '<div class="route-head">جرّبت ' + routes.length + ' ' +
-          (routes.length === 1 ? 'طريق' : 'طرق') + ' في القصة دي</div>' +
+          (routes.length === 1 ? 'طريق' : 'طرق') + ' في القصة دي' +
+          (minD ? ' · ⚡ أقل عدد قرارات ممكن: ' + decisionsWord(minD) : '') + '</div>' +
           routes.map((r, i) => {
             const n = (r.p || []).length;
             const chrono = routes.slice().reverse();
             const firstTime = chrono.findIndex(x => x.e === r.e) === chrono.indexOf(r);
+            const fastTag = (minD && n === minD)
+              ? ' <span class="route-new" style="border-color:rgba(232,179,75,.6);color:#e8b34b">⚡ أقل عدد قرارات</span>'
+              : (n === bestN && routes.length > 1 ? ' <span class="route-new">⚡ أفضل طريق لك</span>' : '');
             return '<div class="route-item">' +
               '<button type="button" class="route-row" data-route="' + i + '" aria-expanded="false">' +
                 '<span class="route-ico" aria-hidden="true">' + ((window.Icon && window.Icon.svg) ? window.Icon.svg('flag') : '🏁') + '</span>' +
                 '<span class="route-main"><b>' + esc(r.t) + '</b>' +
-                  '<span class="route-sub">' + n + ' قرارات · ' + esc(routeDate(r.d)) + ' · النتيجة: ' + (r.s || 0) +
-                    (firstTime ? ' <span class="route-new">نهاية جديدة</span>' : '') + '</span>' +
+                  '<span class="route-sub">' + decisionsWord(n) + ' · ' + esc(routeDate(r.d)) + ' · النتيجة: ' + (r.s || 0) +
+                    (firstTime ? ' <span class="route-new">نهاية جديدة</span>' : '') + fastTag + '</span>' +
                 '</span>' +
                 '<span class="route-caret" aria-hidden="true">▾</span>' +
               '</button>' +
@@ -1141,6 +1168,10 @@
         routesEl.innerHTML = '<p class="muted route-empty">لسه مفيش طرق مسجّلة. أول ما توصل لنهاية في القصة دي، الطريق كله هيتحفظ هنا وتقدر تشوفه في أي وقت.</p>';
       }
       if (routesTitle) routesTitle.hidden = !routes.length;
+    }
+    if (routesEl) {
+      paintRoutes();
+      if (!story.nodes) loadStory(story).then(paintRoutes).catch(function () {});
       if (!routesEl._wired) {
         routesEl._wired = true;
         routesEl.addEventListener('click', ev => {
@@ -1282,7 +1313,7 @@
     }
   }
 
-  /* لوحة الأدلة: بتظهر في القصص اللي فيها أدلة (زي «الملف ٢٣») */
+  /* لوحة الأدلة: بتظهر في القصص اللي فيها أدلة (زي «الملف 23») */
   function renderEvidenceBtn() {
     const btn = $('btn-evidence');
     if (!btn) return 0;
@@ -1291,7 +1322,7 @@
     const got = Object.keys(ev).filter(k => Engine.flags && Engine.flags[k]);
     btn.hidden = false;
     btn.textContent = '📋';
-    btn.title = 'لوحة الأدلة (' + got.length + '/' + Object.keys(ev).length + ')';
+    btn.title = 'لوحة الأدلة (' + got.length + ' من ' + Object.keys(ev).length + ')';
     btn.setAttribute('aria-label', btn.title);
     return got.length;
   }
@@ -1555,6 +1586,30 @@
     return n + ' قرارًا';
   }
 
+  /* R69: أقصر طريق ممكن — أقل عدد قرارات ممكن يوصّلك لنهاية في القصة.
+     BFS على المشاهد من غير شروط (أقل مسافة نظرية)، وبتتحسب مرة واحدة وتتخزن. */
+  const _minPath = {};
+  function shortestDecisions(story) {
+    if (!story || !story.nodes || !story.start) return 0;
+    if (_minPath[story.id] != null) return _minPath[story.id];
+    const nodes = story.nodes, seen = {}, q = [[story.start, 0]];
+    seen[story.start] = 1;
+    let best = 0;
+    while (q.length) {
+      const cur = q.shift(), id = cur[0], d = cur[1], n = nodes[id];
+      if (!n) continue;
+      if (n.ending) { best = d; break; }
+      (n.choices || []).forEach(c => {
+        [c.to, c.failTo].forEach(t => {
+          if (!t || !nodes[t] || seen[t]) return;
+          seen[t] = 1; q.push([t, d + 1]);
+        });
+      });
+    }
+    if (best > 0) _minPath[story.id] = best;
+    return best;
+  }
+
   /* أقرب نهاية لسه ما وصلتهاش: BFS على المشاهد (مسافة بالقرارات) */
   function nearestEnding(story, got) {
     try {
@@ -1763,6 +1818,12 @@
     sc = Engine.score(ending);
     if (hardMode()) sc = sc * 2;
     const routeNo = recordRoute(story, Engine.nodeId, ending.title, sc);
+    const minPossible = shortestDecisions(story);
+    const decisionsMade = (Engine.history || []).length;
+    if (minPossible && decisionsMade === minPossible) {
+      const pp = LS.get('perfect_paths', {}) || {};
+      if (!pp[story.id]) { pp[story.id] = 1; LS.set('perfect_paths', pp); }
+    }
     const best = LS.get('best_scores', {});
     const prevBestScore = best[story.id] || 0;
     if (!best[story.id] || sc > best[story.id]) { best[story.id] = sc; LS.set('best_scores', best); }
@@ -1809,7 +1870,10 @@
         const snaps = Engine._snaps || [];
         const canRewind = !hardMode() && hist.length > 0 && snaps.length === hist.length;
         const base = hist.length - shown.length;
+        const perfectPath = !!minPossible && hist.length === minPossible;
         pathEl.innerHTML = '<div class="path-head">🧭 قراراتك في الرحلة (' + hist.length + ')' +
+          (perfectPath ? ' · ⚡ ده أقل عدد قرارات ممكن في القصة دي'
+            : (minPossible ? ' · أقل عدد قرارات ممكن: ' + decisionsWord(minPossible) : '')) +
           (canRewind ? '<span class="path-tip">دوس على أي قرار ترجع له وتغيّر مصيره</span>' : '') + '</div>' +
           '<ol class="path-list">' + shown.map((h, k) => {
             const idx = base + k;
@@ -2052,7 +2116,7 @@
       btn.disabled = true;
       try {
         const res = await window.IMAShare.shareOrDownload(endingShareData(), format);
-        if (res === 'downloaded') toast(format === 'story' ? '📱 نزلت صورة ٩:١٦ — جاهزة للستوري' : '🖼 نزلت صورة النتيجة — شاركها أين تريد');
+        if (res === 'downloaded') toast(format === 'story' ? '📱 نزلت صورة 9:16 — جاهزة للستوري' : '🖼 نزلت صورة النتيجة — شاركها أين تريد');
         else if (res === 'shared') toast('📤 تم');
       } catch (e) { toast('تعذّر إنشاء الصورة'); }
       btn.disabled = false;
@@ -2147,7 +2211,7 @@
         return;
       }
     }
-    startArabicNumbers();
+    startNumberFormat();
     renderHome();
     show('screen-home');
     prefetchStories();
