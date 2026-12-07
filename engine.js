@@ -221,6 +221,15 @@
       }).join(' · ');
     },
 
+    /* تأثير الاختيار + تكلفة الوقت الافتراضية للقصة (لو الاختيار مش محدد وقت بنفسه) */
+    choiceFx(c) {
+      const base = Object.assign({}, c.fx || {});
+      const t = this.story && this.story.timePerChoice;
+      const ck = this.story && this.story.clock && this.story.clock.key;
+      if (t && ck && base[ck] === undefined) base[ck] = t;
+      return base;
+    },
+
     /* اختيار: يعيد {to, fxMsgs, roll} */
     choose(idx) {
       const node = this.node();
@@ -232,7 +241,7 @@
         const ok = r < c.chance;
         roll = { ok, value: Math.round(r * 100), need: Math.round(c.chance * 100) };
         if (!ok) {
-          const failMsgs = this.applyFx(c.failFx || null);
+          const failMsgs = this.applyFx(c.failFx ? this.choiceFx({ fx: c.failFx }) : this.choiceFx(c));
           to = c.failTo || c.to;
           this.history = this.history || [];
           this.history.push({ node: node.title || '', text: c.t, roll: false });
@@ -243,7 +252,7 @@
           return { to, fxMsgs: failMsgs, roll, failed: true };
         }
       }
-      const fxMsgs = this.applyFx(c.fx);
+      const fxMsgs = this.applyFx(this.choiceFx(c));
       this.history = this.history || [];
       this.history.push({ node: node.title || '', text: c.t, roll: roll ? roll.ok : null });
       this.visited++;
