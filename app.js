@@ -1503,7 +1503,14 @@
     const hasFlag = keys.some(k => k.startsWith('flag:'));
     const stats = keys.filter(k => !k.startsWith('flag:'));
     if (hasFlag && !stats.length) return met ? 'قرارك السابق فتح الطريق ده' : 'الطريق ده محتاج قرار سابق';
-    return Engine.reqText(req);
+    const parts = stats.map(k => {
+      const def = Engine.statDef(k);
+      const name = def ? def.name : k;
+      const cur = Math.round(Engine.stats[k] || 0);
+      return met ? name + ' ' + cur + '/' + req[k] : name + ' ' + cur + '، محتاج ' + req[k];
+    });
+    if (hasFlag) parts.push(met ? 'قرارك السابق فتح الطريق ده' : 'الطريق ده محتاج قرار سابق');
+    return parts.join(' · ');
   }
 
   function renderNode(isStart) {
