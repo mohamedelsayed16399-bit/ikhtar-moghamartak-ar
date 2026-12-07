@@ -6,7 +6,7 @@
 
   /* R82: مصدر واحد لرقم النسخة. الهارنس (harness/checkrelease.sh) بيقارنه بـCACHE جوه sw.js
      وبيطلع ERROR لو اختلفوا — عشان ما ننشرش نسخة واللاعب الراجع يفضل على القديمة من الكاش. */
-  const APP_VER = 'v112';
+  const APP_VER = 'v113';
   window.APP_VER = APP_VER;
 
   /* R58: أيقونة شارة «ابدأ» جوه الغلاف كانت بتاخد مقاس الغلاف كله (قاعدة .story-cover svg)
@@ -2141,7 +2141,11 @@
         found: found, total: total,
         endingIndex: (function () {
           const list = endingsOf(story);
-          const i = list.map(e => e.id).indexOf(endingNode.id);
+          let i = list.map(e => e.id).indexOf(endingNode.id);
+          if (i < 0 && endingNode.title) {
+            const t = String(endingNode.title).replace(/\s+/g, ' ').trim();
+            i = list.map(e => String(e.title || '').replace(/\s+/g, ' ').trim()).indexOf(t);
+          }
           return i >= 0 ? i + 1 : 0;
         })(),
         attempts: ((getStats().played || {})[story.id] || 1),
