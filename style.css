@@ -76,6 +76,8 @@ body{
 .stat .s-name{display:flex;justify-content:space-between;margin-bottom:3px}
 .stat .s-track{height:7px;background:#160b0d;border-radius:6px;overflow:hidden}
 .stat .s-fill{height:100%;border-radius:6px;transition:width .5s ease}
+.er-secret,.t-secret{font-size:.62rem;line-height:1;font-weight:700;color:#f0d9a8;background:rgba(232,179,75,.14);border:1px solid rgba(232,179,75,.45);border-radius:99px;padding:3px 7px;margin-inline-start:6px;white-space:nowrap}
+.trophy .t-secret{display:inline-block;margin-top:4px}
 .progress-wrap{display:flex;align-items:center;gap:8px;margin:0 0 6px}
 .pw-label{font-size:.66rem;line-height:1;color:var(--ink-dim);opacity:.85;white-space:nowrap;flex:none}
 .pw-pct{font-size:.66rem;line-height:1;font-weight:700;color:var(--gold);flex:none;min-width:32px;text-align:start}
