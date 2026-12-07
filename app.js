@@ -1191,11 +1191,18 @@
     $('game-story-name').textContent = Engine.story.title;
     show('screen-game');
     renderNode(true);
+    if (hardMode()) {
+      const tip = $('first-tip');
+      if (tip) {
+        const ft = tip.querySelector('.ft-text');
+        if (ft) ft.textContent = HARD_TIP;
+        tip.hidden = false;
+      }
+    }
     return true;
   }
 
   function startStory(story, customId, hard) {
-    challengeMode = !!hard;
     bumpRun(story.id);
     Engine._snaps = [];
     hintsLeft = 2;
@@ -1203,7 +1210,7 @@
     Engine.seed = null;
     Engine.challengeDate = null;
     Engine.challengeKind = null;
-    Engine.start(story, customId);
+    Engine.start(story, customId, hard);
     $('game-story-name').textContent = story.title;
     const oldFlag = document.getElementById('challenge-flag');
     if (oldFlag) oldFlag.remove();
@@ -1212,8 +1219,8 @@
     const tip = $('first-tip');
     if (tip) {
       const ft = tip.querySelector('.ft-text');
-      if (challengeMode) {
-        if (ft) ft.textContent = 'تحدي بلا رجوع: النتيجة مضروبة في 2، ومفيش رجوع لأي قرار ولا تلميحات.';
+      if (hardMode()) {
+        if (ft) ft.textContent = HARD_TIP;
         tip.hidden = false;
       } else {
         if (ft) ft.textContent = TIP_TEXT;
@@ -1354,7 +1361,7 @@
       btn.addEventListener('click', rewindOne);
       row.insertBefore(btn, row.firstChild);
     }
-    btn.hidden = challengeMode || !(Engine._snaps && Engine._snaps.length);
+    btn.hidden = hardMode() || !(Engine._snaps && Engine._snaps.length);
   }
 
   /* سطر «نهاية جديدة» / «وصلت النهاية دي قبل كده» تحت شارة النهاية */
@@ -1383,7 +1390,7 @@
     const row = document.querySelector('#screen-ending .ending-card .row.gap.center');
     if (!row) return;
     let retry = document.getElementById('btn-ending-retry');
-    const canRetry = !challengeMode && alreadyGot && (Engine._snaps || []).length > 0;
+    const canRetry = !hardMode() && alreadyGot && (Engine._snaps || []).length > 0;
     if (canRetry) {
       if (!retry) {
         retry = document.createElement('button');
@@ -1535,7 +1542,8 @@
 
   /* ====== التلميح: أقرب نهاية لسه ما شفتهاش من المكان اللي إنت فيه ====== */
   let hintsLeft = 2;
-  let challengeMode = false;
+  function hardMode() { return !!Engine.hard; }
+  const HARD_TIP = 'تحدي بلا رجوع: النتيجة مضروبة في 2، ومفيش رجوع لأي قرار ولا تلميحات.';
   const TIP_TEXT = 'أول مرة؟ المؤشرات اللي فوق بتتغيّر مع كل اختيار، والاختيار المقفول 🔒 بيفتح لو عملت حاجة معيّنة قبل كده.';
   let detailStory = null;
   function nearestFromHere(story, fromId, got) {
@@ -1569,7 +1577,7 @@
   function paintHintBtn() {
     const b = document.getElementById('btn-hint');
     if (!b) return;
-    if (challengeMode) { b.hidden = true; return; }
+    if (hardMode()) { b.hidden = true; return; }
     b.hidden = false;
     b.disabled = hintsLeft <= 0;
     b.classList.toggle('used', hintsLeft <= 0);
@@ -1632,7 +1640,7 @@
   }
 
   function paintAltRoute() {
-    if (challengeMode) {
+    if (hardMode()) {
       const old = document.getElementById('ending-alt');
       if (old) old.remove();
       return;
@@ -1666,7 +1674,7 @@
     const alreadyGot = !!(trophNow[story.id] && trophNow[story.id][Engine.nodeId]);
     unlockEnding(story.id, Engine.nodeId, ending.title);
     sc = Engine.score(ending);
-    if (challengeMode) sc = sc * 2;
+    if (hardMode()) sc = sc * 2;
     const routeNo = recordRoute(story, Engine.nodeId, ending.title, sc);
     const best = LS.get('best_scores', {});
     if (!best[story.id] || sc > best[story.id]) { best[story.id] = sc; LS.set('best_scores', best); }
@@ -1711,7 +1719,7 @@
       const shown = hist.slice(-8);
       if (shown.length) {
         const snaps = Engine._snaps || [];
-        const canRewind = !challengeMode && hist.length > 0 && snaps.length === hist.length;
+        const canRewind = !hardMode() && hist.length > 0 && snaps.length === hist.length;
         const base = hist.length - shown.length;
         pathEl.innerHTML = '<div class="path-head">🧭 قراراتك في الرحلة (' + hist.length + ')' +
           (canRewind ? '<span class="path-tip">دوس على أي قرار ترجع له وتغيّر مصيره</span>' : '') + '</div>' +
@@ -1779,7 +1787,7 @@
     const chBtn = $('btn-ending-challenge');
     if (chBtn) chBtn.hidden = !Engine.challengeDate;
     $('ending-score').innerHTML = 'نقاطك في هذه المغامرة: <span class="score-num">' + sc + '</span>' +
-      (challengeMode ? '<div class="challenge-line">وضع التحدي: ضعف النتيجة، من غير رجوع ولا تلميح</div>' : '') +
+      (hardMode() ? '<div class="challenge-line">وضع التحدي: ضعف النتيجة، من غير رجوع ولا تلميح</div>' : '') +
       (challengeMsg ? '<div class="challenge-line">' + challengeMsg + '</div>' : '');
     if (ending.type === 'win') Sound.win(); else if (ending.type === 'death') Sound.lose(); else Sound.good();
     show('screen-ending');
