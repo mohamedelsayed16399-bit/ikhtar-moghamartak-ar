@@ -368,6 +368,26 @@
     <path d="M0 101 H400" stroke="#161c24" stroke-width="2"/>
   </svg>`;
 
+  /* غلاف ليلة الامتحان — مكتب بالليل، ورقة، ولمبة، وشباك الفجر */
+  C['emtehan'] = `<svg ${V}>
+    <defs><linearGradient id="emRoom" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241c2e"/><stop offset="1" stop-color="#0b0a12"/></linearGradient>
+    <radialGradient id="emLamp" cx=".5" cy=".18" r=".82"><stop offset="0" stop-color="#ffd27a" stop-opacity=".42"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="emDawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c3a5a"/><stop offset="1" stop-color="#e8a86b"/></linearGradient></defs>
+    <rect width="400" height="110" fill="url(#emRoom)"/>
+    <rect x="104" y="14" width="78" height="50" rx="3" fill="url(#emDawn)" opacity=".85"/>
+    <path d="M143 14 V64 M104 39 H182" stroke="#0b0a12" stroke-width="3" opacity=".8"/>
+    <circle cx="167" cy="27" r="6" fill="#ffe6b8" opacity=".5"/>
+    <path d="M300 6 L264 76 L352 76 Z" fill="url(#emLamp)"/>
+    <path d="M291 3 h20 l-4 10 h-12 z" fill="#3a3145"/>
+    <circle cx="301" cy="15" r="4" fill="#ffd27a"/>
+    <path d="M0 78 H400 V110 H0 Z" fill="#17121d"/>
+    <path d="M0 78 H400" stroke="#4a3f56" stroke-width="1.4"/>
+    <g><rect x="66" y="72" width="46" height="6" rx="1.5" fill="#5a4a6a"/><rect x="70" y="66" width="38" height="6" rx="1.5" fill="#6b5a7a"/><rect x="74" y="60" width="30" height="6" rx="1.5" fill="#4d3f5c"/></g>
+    <g transform="rotate(-6 196 82)"><rect x="160" y="64" width="74" height="30" rx="2" fill="#efe6d2" opacity=".94"/><g stroke="#b9ab8e" stroke-width="1"><path d="M168 72 H222 M168 78 H216 M168 84 H206"/></g></g>
+    <g transform="rotate(5 246 84)"><rect x="222" y="68" width="62" height="26" rx="2" fill="#e3d8c2" opacity=".85"/><g stroke="#b9ab8e" stroke-width="1"><path d="M229 76 H276 M229 82 H268"/></g></g>
+    <g transform="rotate(-16 300 88)"><rect x="286" y="86" width="32" height="4" rx="2" fill="#e8b34b"/><path d="M318 86 h6 l-6 4 z" fill="#e8b34b"/></g>
+  </svg>`;
+
   /* غلاف القصة العشوائية */
   C['__random'] = `<svg ${V}>
     <defs><linearGradient id="rBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3a4a"/><stop offset="1" stop-color="#0d1420"/></linearGradient></defs>
