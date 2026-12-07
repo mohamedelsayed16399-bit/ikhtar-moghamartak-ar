@@ -469,7 +469,6 @@ input[type=checkbox],input[type=radio],input[type=range]{min-height:0}
 @media (max-width:380px){
   .game-topbar{padding:8px 0}
   .stat-bar{gap:6px;margin-bottom:4px}
-  .progress-wrap{margin-bottom:7px}
   .pw-label{font-size:.6rem}
   .stat{min-width:100px;padding:4px 8px;font-size:.74rem}
   .stat .s-name{margin-bottom:2px}
