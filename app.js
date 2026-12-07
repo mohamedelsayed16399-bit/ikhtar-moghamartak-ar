@@ -1513,7 +1513,9 @@
     $('scene-title').textContent = node.title || '';
     renderStats();
     renderEvidenceBtn();
-    $('progress-fill').style.width = Math.round(Engine.progress() * 100) + '%';
+    const _pr = Math.round(Engine.progress() * 100);
+    $('progress-fill').style.width = _pr + '%';
+    const _pc = $('progress-pct'); if (_pc) _pc.textContent = _pr + '%';
     $('fx-log').innerHTML = '';
     const list = $('choice-list');
     list.innerHTML = '';
