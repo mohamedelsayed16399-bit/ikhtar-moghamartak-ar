@@ -1,10 +1,11 @@
-const CACHE = 'ima-v111';
+const CACHE = 'ima-v112';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
   './engine.js',
   './share.js',
+  './qr.js',
   './stories-meta.js',
   './covers.js',
   './app.js',
