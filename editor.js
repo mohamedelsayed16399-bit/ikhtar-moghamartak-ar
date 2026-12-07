@@ -556,7 +556,11 @@
   }
 
   window.IMAEditor = {
-    open() { story = null; editing = null; render(); },
+    open(seed) {
+      story = (seed && seed.nodes && seed.start) ? seed : null;
+      editing = story ? story.start : null;
+      render();
+    },
     validate(s) { return validate(s); }
   };
 })();
