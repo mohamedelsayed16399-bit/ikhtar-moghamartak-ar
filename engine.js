@@ -253,11 +253,32 @@
       return { to, fxMsgs, roll, failed: false };
     },
 
-    /* لو الصحة وصلت صفر ونحن غير موجودين في نهاية: نهاية هزيمة تلقائية */
+    /* المؤشر الحيوي للقصة (افتراضيًا hp) */
+    vitalKey() {
+      return (this.story && this.story.vital) || 'hp';
+    },
+
+    /* لو المؤشر الحيوي وصل صفر ونحن غير موجودين في نهاية: مشهد انهيار إجباري */
     checkDeath() {
-      const hpDef = (this.story.stats || []).find(s => s.key === 'hp');
-      if (hpDef && (this.stats.hp || 0) <= 0 && !this.node().ending) {
+      const key = this.vitalKey();
+      const def = (this.story.stats || []).find(s => s.key === key);
+      if (def && (this.stats[key] || 0) <= 0 && !this.node().ending) {
         this.nodeId = this.story.deathNode || '__death';
+        return;
+      }
+      this.checkClock();
+    },
+
+    /* الساعة: لو الوقت خلص واللاعب مش في نهاية → مشهد الفجر الإجباري */
+    checkClock() {
+      const c = this.story && this.story.clock;
+      if (!c || !c.key || !c.node) return;
+      if (!this.story.nodes[c.node]) return;
+      if (this.node().ending) return;
+      if (this.nodeId === c.node) return;
+      if ((this.stats[c.key] || 0) <= 0) {
+        this.nodeId = c.node;
+        this.clockFired = true;
       }
     },
 
