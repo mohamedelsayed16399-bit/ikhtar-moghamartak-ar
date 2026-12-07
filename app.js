@@ -1854,7 +1854,7 @@
     paintRewind();
     $('ending-icon').textContent = ending.icon || '🏁';
     $('ending-badge').textContent =
-      ending.type === 'win' ? '🏆 نهاية منتصرة' :
+      ending.type === 'win' ? '🏆 نهاية ناجحة' :
       ending.type === 'death' ? '💀 نهاية مأساوية' : '🌫️ نهاية مفتوحة';
     $('ending-badge').classList.toggle('death', ending.type === 'death');
     paintDiscovery(story, ending, alreadyGot);
@@ -2101,7 +2101,7 @@
         endingTitle: String(endingNode.title || ''),
         endingText: String(endingNode.text || '').replace(/\s+/g, ' ').slice(0, 260),
         type: endingNode.type || 'open',
-        typeLabel: endingNode.type === 'win' ? 'نهاية منتصرة' : endingNode.type === 'death' ? 'نهاية مأساوية' : 'نهاية مفتوحة',
+        typeLabel: endingNode.type === 'win' ? 'نهاية ناجحة' : endingNode.type === 'death' ? 'نهاية مأساوية' : 'نهاية مفتوحة',
         score: sc,
         stats: (story.stats || []).map(d => ({ name: d.name, value: Engine.stats[d.key] || 0 })),
         found: found, total: total,
