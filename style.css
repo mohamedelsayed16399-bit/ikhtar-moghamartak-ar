@@ -494,8 +494,8 @@ input[type=checkbox],input[type=radio],input[type=range]{min-height:0}
   .hero-actions .btn{width:100%}
   .home-nav{display:flex;margin:0 -16px;padding:4px 16px 10px;overflow-x:auto}
   .home-nav-chip{flex:0 0 auto;white-space:nowrap;padding:7px 14px;font-size:.78rem}
-  .daily-tabs{flex-wrap:nowrap;width:100%}
-  .daily-tab{flex:1 1 0;padding:6px 4px;font-size:.72rem;white-space:nowrap}
+  .daily-tabs{flex-wrap:wrap;width:100%}
+  .daily-tab{flex:1 1 auto;padding:6px 8px;font-size:.72rem;white-space:nowrap}
   .first-tip{margin:8px 0 10px}
 }
 @media (max-width:380px){
