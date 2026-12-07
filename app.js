@@ -6,7 +6,7 @@
 
   /* R82: مصدر واحد لرقم النسخة. الهارنس (harness/checkrelease.sh) بيقارنه بـCACHE جوه sw.js
      وبيطلع ERROR لو اختلفوا — عشان ما ننشرش نسخة واللاعب الراجع يفضل على القديمة من الكاش. */
-  const APP_VER = 'v124';
+  const APP_VER = 'v125';
   window.APP_VER = APP_VER;
   /* R124: لو الصفحة اتحمّلت بنسختين مختلفتين (HTML جديد + app.js قديم من كاش المتصفح)
      نعمل reload مرة واحدة بس — بعدها بنستسلم عشان ما يبقاش فيه لوب. */
@@ -1365,11 +1365,12 @@
       ? '<div class="evidence-row" style="background:rgba(232,179,75,.1);border-color:rgba(232,179,75,.3)">' +
         '<span class="ev-icon" aria-hidden="true">🔍</span><span class="ev-text">دليلين من دول وصلوا النيابة الليلة قبل ما تبدأ، ضمن «قضية اليوم». باقي الأدلة عليك أنت.</span></div>'
       : '';
-    list.innerHTML = caseNote + foundRows + (missing > 0
-      ? '<div class="evidence-row locked"><span class="ev-icon" aria-hidden="true">❔</span>' +
-        '<span class="ev-text">وباقي ' + missing + ' دليل لسه مجهولين — كمّل التحقيق وارجع للوحة.</span></div>'
+    const missingRows = keys.filter(k => !(Engine.flags && Engine.flags[k])).map(() =>
+      '<div class="evidence-row locked"><span class="ev-icon" aria-hidden="true">❔</span>' +
+      '<span class="ev-text">دليل لسه مجهول</span></div>').join('');
+    list.innerHTML = caseNote + foundRows + missingRows + (missing > 0 ? ''
       : '<div class="evidence-row"><span class="ev-icon" aria-hidden="true">🏅</span>' +
-        '<span class="ev-text">جمعت كل الأدلة. دلوقتي تعرف مين اللي قتل حلمي بك.</span></div>');
+        '<span class="ev-text">جمعت كل الأدلة اللي في القصة دي.</span></div>');
     if (sub) sub.textContent = got.length
       ? 'جمعت ' + got.length + ' من ' + keys.length + ' دليل. كل دليل بيفتح طريق في التحقيق.'
       : 'لسه ما جمعتش أي دليل. افحص المكان واسأل الناس.';
