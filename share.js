@@ -49,7 +49,24 @@
     } catch (e) {}
   }
 
+  /* R131: qr.js (12KB مضغوط) بيتحمّل وقت الحاجة بس — مش على كل زائر */
+  let qrPromise = null;
+  function ensureQR() {
+    if (window.qrcode) return Promise.resolve();
+    if (qrPromise) return qrPromise;
+    qrPromise = new Promise(function (resolve) {
+      const s = document.createElement('script');
+      s.src = 'qr.js'; s.async = true;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { qrPromise = null; resolve(); };
+      document.head.appendChild(s);
+      setTimeout(resolve, 3000); /* ما نعلّقش الكارت لو الشبكة بطيئة */
+    });
+    return qrPromise;
+  }
+
   async function buildCard(data, format) {
+    await ensureQR();
     if (format === 'story') return buildStory(data);
     return buildSquare(data);
   }
