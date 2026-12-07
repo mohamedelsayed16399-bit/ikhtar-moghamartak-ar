@@ -4,6 +4,20 @@
   const { Engine, Sound, LS, safeColor, safeGrad } = window.IMA;
   const $ = id => document.getElementById(id);
 
+  /* R58: أيقونة شارة «ابدأ» جوه الغلاف كانت بتاخد مقاس الغلاف كله (قاعدة .story-cover svg)
+     فطلعت مثلث دهبي كبير بيتقصّ من فوق. هنا بنحجمها 1em، والغلاف بيتقص على حدود الكارت. */
+  (function coverBadgeFix() {
+    var css =
+      '.story-cover .play-badge svg,.archive-cover .ac-badge svg{width:1em;height:1em;display:inline-block;vertical-align:-.14em}' +
+      '.play-badge,.ac-badge{max-width:calc(100% - 16px);overflow:hidden}' +
+      '.story-cover,.archive-cover{border-radius:inherit}' +
+      '.story-cover{overflow:hidden}';
+    var st = document.createElement('style');
+    st.id = 'ima-cover-fix';
+    st.textContent = css;
+    (document.head || document.documentElement).appendChild(st);
+  })();
+
   /* فهرس القصص خفيف: بييجي مع أول تحميل، ونص القصة نفسه بيتحمّل عند الطلب */
   window.BUILTIN_STORIES = (window.STORY_META || []).slice();
 
