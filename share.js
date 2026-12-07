@@ -127,7 +127,8 @@
     ctx.fillText(String(data.score), W / 2, ty + 236);
 
     // مؤشرات
-    const stats = (data.stats || []).slice(0, 4);
+    /* R129: أي رقم صفر بيتشال من الكارت — الكارت بيوري الإنجاز مش النقص */
+    const stats = (data.stats || []).filter(function (x) { return Number(x && x.value) > 0; }).slice(0, 4);
     if (stats.length) {
       const cw = 196, gap = 18, total = stats.length * cw + (stats.length - 1) * gap;
       let x = (W - total) / 2;
@@ -228,7 +229,8 @@
     ctx.font = '900 160px Cairo, system-ui, sans-serif';
     ctx.fillText(String(data.score), W / 2, ty + 330);
 
-    const stats = (data.stats || []).slice(0, 4);
+    /* R129: أي رقم صفر بيتشال من الكارت — الكارت بيوري الإنجاز مش النقص */
+    const stats = (data.stats || []).filter(function (x) { return Number(x && x.value) > 0; }).slice(0, 4);
     if (stats.length) {
       const cw = 226, gap = 20, total = stats.length * cw + (stats.length - 1) * gap;
       let x = (W - total) / 2;
