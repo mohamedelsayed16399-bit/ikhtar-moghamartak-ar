@@ -1465,7 +1465,7 @@
       '<span class="d-txt"><b>' + (alreadyGot ? 'وصلت النهاية دي قبل كده' : 'نهاية جديدة!') + '</b>' +
         '<span class="d-sub">' + (alreadyGot
           ? 'الزرار اللي تحت بيرجّعك لأول قرار'
-          : 'دي ' + foundN + ' من ' + all.length + ' في القصة دي') + '</span></span>';
+          : (foundN === 1 ? 'دي أول نهاية من ' + all.length : 'دي النهاية رقم ' + foundN + ' من ' + all.length)) + '</span></span>';
 
     /* زرار «جرّب طريق تاني» لما تكون دي نهاية متكررة */
     const row = document.querySelector('#screen-ending .ending-card .row.gap.center');
