@@ -119,7 +119,7 @@
     '🤝': 'trust', '👥': 'users', '📝': 'pen', '🗂': 'folder', '📁': 'folder', '📄': 'file', '📃': 'file',
     '⏳': 'hourglass', '⏱': 'clock', '⏱️': 'clock', '⏰': 'clock', '🕰': 'clock', '🕰️': 'clock',
     '💧': 'drop', '⛽': 'fuel', '🙂': 'smile', '😞': 'smile', '🔋': 'battery', '🧊': 'snow',
-    '📡': 'signal', '🛰': 'signal', '🛰️': 'signal', '☀': 'sun', '☀️': 'sun', '🌅': 'sun', '🌄': 'sun',
+    '📡': 'signal', '🛰': 'signal', '🛰️': 'signal', '📶': 'signal', '📶️': 'signal', '☀': 'sun', '☀️': 'sun', '🌅': 'sun', '🌄': 'sun',
     '🌙': 'moon', '🌫': 'fog', '🌫️': 'fog', '🌊': 'wave', '⛰': 'mountain', '⛰️': 'mountain', '🌿': 'leaf',
     '✨': 'sparkle', '🧭': 'compass', '🗺': 'compass', '🗺️': 'compass', '🎯': 'target', '👁': 'eye', '👁️': 'eye',
     '🚪': 'door', '📦': 'package', '🎫': 'ticket', '☕': 'cup', '📅': 'calendar', '📊': 'chart', '📈': 'chart',
