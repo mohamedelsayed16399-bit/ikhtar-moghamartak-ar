@@ -6,7 +6,7 @@
 
   /* R82: مصدر واحد لرقم النسخة. الهارنس (harness/checkrelease.sh) بيقارنه بـCACHE جوه sw.js
      وبيطلع ERROR لو اختلفوا — عشان ما ننشرش نسخة واللاعب الراجع يفضل على القديمة من الكاش. */
-  const APP_VER = 'v110';
+  const APP_VER = 'v111';
   window.APP_VER = APP_VER;
 
   /* R58: أيقونة شارة «ابدأ» جوه الغلاف كانت بتاخد مقاس الغلاف كله (قاعدة .story-cover svg)
@@ -1889,7 +1889,7 @@
     $('ending-icon').textContent = ending.icon || '🏁';
     $('ending-badge').textContent =
       ending.type === 'win' ? '🏆 نهاية ناجحة' :
-      ending.type === 'death' ? '💀 نهاية مأساوية' : '🌫️ نهاية مفتوحة';
+      ending.type === 'death' ? '💀 خسرت — نهاية مأساوية' : '🌫️ خلصت من غير فوز ولا خسارة';
     $('ending-badge').classList.toggle('death', ending.type === 'death');
     paintDiscovery(story, ending, alreadyGot);
     paintAltRoute();
@@ -2135,7 +2135,7 @@
         endingTitle: String(endingNode.title || ''),
         endingText: String(endingNode.text || '').replace(/\s+/g, ' ').slice(0, 260),
         type: endingNode.type || 'open',
-        typeLabel: endingNode.type === 'win' ? 'نهاية ناجحة' : endingNode.type === 'death' ? 'نهاية مأساوية' : 'نهاية مفتوحة',
+        typeLabel: endingNode.type === 'win' ? 'كسبت — نهاية ناجحة' : endingNode.type === 'death' ? 'خسرت — نهاية مأساوية' : 'خلصت من غير فوز ولا خسارة',
         score: sc,
         stats: (story.stats || []).map(d => ({ name: d.name, value: Engine.stats[d.key] || 0 })),
         found: found, total: total,
