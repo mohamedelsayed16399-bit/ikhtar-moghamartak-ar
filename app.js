@@ -1124,12 +1124,9 @@
       el.className = 'ending-row' + (got ? '' : ' locked');
       const title = String(n.title || '').replace(/^(النهاية الحقيقية: ?|نهاية: ?)/, '');
       const typeTxt = n.type === 'win' ? 'انتصار' : n.type === 'death' ? 'مأساة' : 'مفتوحة';
-      const hint = n.type === 'win' ? 'طريق حكيم' : n.type === 'death' ? 'طريق خطِر' : 'طريق متوازن';
       el.innerHTML = '<span class="er-icon" aria-hidden="true">' + (got ? (n.icon || '🏁') : '❓') + '</span>' +
-        '<span class="er-title">' + (got ? esc(title) : 'نهاية مجهولة <small class="er-hint">' + hint + '</small>') + '</span>' +
-        (got
-          ? '<span class="er-type t-' + (n.type || 'open') + '">' + typeTxt + '</span>'
-          : '<span class="er-type t-' + (n.type || 'open') + ' locked-type">' + typeTxt + '</span>');
+        '<span class="er-title">' + (got ? esc(title) : 'نهاية مجهولة') + '</span>' +
+        (got ? '<span class="er-type t-' + (n.type || 'open') + '">' + typeTxt + '</span>' : '');
       list.appendChild(el);
     });
 
@@ -1164,9 +1161,9 @@
             '</div>';
           }).join('');
       } else {
-        routesEl.innerHTML = '<p class="muted route-empty">لسه مفيش طرق مسجّلة. أول ما توصل لنهاية في القصة دي، الطريق كله هيتحفظ هنا وتقدر تشوفه في أي وقت.</p>';
+        routesEl.innerHTML = '<p class="muted route-empty">لسه ما وصلتش لنهاية في القصة دي. أول ما توصل، الطريق اللي مشيت فيه هيتحفظ هنا وتقدر تشوفه في أي وقت.</p>';
       }
-      if (routesTitle) routesTitle.hidden = !routes.length;
+      if (routesTitle) routesTitle.hidden = false;
     }
     if (routesEl) {
       paintRoutes();
