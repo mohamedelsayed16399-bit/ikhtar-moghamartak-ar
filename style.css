@@ -117,6 +117,18 @@ body{
 .ending-score{font-size:1.05rem;color:var(--gold);font-weight:700;margin-bottom:18px}
 .ending-score .score-num{font-size:2rem;display:block;margin-inline-start:.3em}
 
+/* R44: شاشة النهاية — «العب من جديد» الأول وكبير وباين من غير سكرول، «قصة تانية» بعده، والمشاركة آخر حاجة */
+.ending-primary{display:flex;flex-direction:column;gap:8px;margin:4px 0 16px}
+.ending-primary .btn{width:100%;min-height:52px;font-size:1.05rem;font-weight:800}
+.ending-primary #btn-ending-home{min-height:46px;font-size:.95rem;font-weight:600}
+.ending-primary #btn-ending-rewind,.ending-primary #btn-ending-retry{min-height:46px;font-size:.95rem;font-weight:600}
+@media (max-width:520px){
+  #screen-ending .ending-card{margin-top:10px}
+  #screen-ending .ending-primary{margin:2px 0 12px}
+  #screen-ending .ending-primary .btn{min-height:50px;font-size:1rem}
+  #screen-ending .ending-primary #btn-ending-home{min-height:46px;font-size:.92rem}
+}
+
 /* ==== المحرر ==== */
 .editor-root{padding-bottom:50px}
 .ed-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
