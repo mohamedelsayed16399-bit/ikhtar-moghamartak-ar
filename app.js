@@ -1096,9 +1096,8 @@
         if (!near || !near.d) return;
         const hint = near.type === 'win' ? 'طريق حكيم' : near.type === 'death' ? 'طريق خطِر' : 'طريق متوازن';
         const minD2 = shortestDecisions(story);
-        goalEl.innerHTML = countTxt + ' — أقربها على بُعد ' + decisionsWord(near.d) +
-          (near.fromTitle ? '، والفرع الأخير قبلها في مشهد «' + esc(near.fromTitle) + '»' : '') + ' (' + hint + ')' +
-          (minD2 ? '<br>⚡ أقل عدد قرارات للقصة: ' + minD2 : '');
+        goalEl.innerHTML = countTxt + ' — أقربها على بُعد ' + decisionsWord(near.d) + ' (' + hint + ')' +
+          (minD2 ? '<span style="display:block;margin-top:10px">⚡ أقل عدد قرارات للقصة: ' + minD2 + '</span>' : '');
         paintRoutes();
       }).catch(function () {});
     } else {
