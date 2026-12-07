@@ -414,6 +414,32 @@
     </g>
   </svg>`;
 
+  /* 23) قاعة 3 — منصة القاضي وميزان وحجرة محكمة */
+  C['court'] = `<svg ${V}>
+    <defs><linearGradient id="ctBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2530"/><stop offset="1" stop-color="#0b0910"/></linearGradient>
+    <linearGradient id="ctWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3524"/><stop offset="1" stop-color="#1d1510"/></linearGradient>
+    <linearGradient id="ctGlow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8b34b" stop-opacity=".22"/><stop offset="1" stop-color="#e8b34b" stop-opacity="0"/></linearGradient></defs>
+    <rect width="400" height="110" fill="url(#ctBg)"/>
+    <path d="M0 0 h400 v54 H0 z" fill="url(#ctGlow)"/>
+    <rect x="126" y="6" width="148" height="40" fill="#16202c" opacity=".75"/>
+    <g stroke="#33465c" stroke-width="1.4" opacity=".65" fill="none"><path d="M163 6v40M200 6v40M237 6v40M126 26h148"/></g>
+    <path d="M0 74 Q200 60 400 74 L400 110 L0 110 Z" fill="url(#ctWood)"/>
+    <rect x="146" y="34" width="108" height="30" rx="5" fill="#241a12" stroke="#5a422c" stroke-width="1.4"/>
+    <g stroke="#e8b34b" stroke-width="2" fill="none" stroke-linecap="round">
+      <path d="M200 44v-16"/><path d="M183 28h34"/>
+      <path d="M183 28l-8 10M183 28l8 10M217 28l-8 10M217 28l8 10"/>
+    </g>
+    <path d="M168 39a7.5 5 0 0 0 15 0z" fill="#e8b34b" opacity=".85"/>
+    <path d="M209 39a7.5 5 0 0 0 15 0z" fill="#e8b34b" opacity=".85"/>
+    <g stroke="#c9a273" stroke-width="2.6" stroke-linecap="round" opacity=".9">
+      <path d="M272 66l14-11"/>
+    </g>
+    <rect x="262" y="62" width="13" height="9" rx="2.5" transform="rotate(-38 268 66)" fill="#c9a273" opacity=".9"/>
+    <path d="M0 96h400v14H0z" fill="#08060b" opacity=".85"/>
+    <path d="M22 96h96v14H22zM152 96h96v14h-96zM282 96h96v14h-96z" fill="#120d12" opacity=".9"/>
+    <circle cx="70" cy="24" r="1.2" fill="#f5ead6" opacity=".5"/><circle cx="330" cy="18" r="1" fill="#f5ead6" opacity=".45"/>
+  </svg>`;
+
   /* غلاف القصة العشوائية */
   C['__random'] = `<svg ${V}>
     <defs><linearGradient id="rBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3a4a"/><stop offset="1" stop-color="#0d1420"/></linearGradient></defs>
