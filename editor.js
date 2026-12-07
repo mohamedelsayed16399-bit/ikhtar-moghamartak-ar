@@ -10,7 +10,7 @@
   const EMOJIS = ['🌅','🏜️','🌊','🔥','⚔️','🛡️','👑','🐍','🕳️','📜','💀','🌫️','🚪','🗝️','💰','🧭','🌙','⭐','🎭','🏺','🦅','🐎','🏰','🌲','🌵','🕯️','📦','🎲','❄️','⛈️'];
   const PRESET_STATS = [
     { key: 'hp', name: 'الصحة', icon: '❤️', color: '#e05555' },
-    { key: 'gold', name: 'الذهب', icon: '🪙', color: '#e8b34b' },
+    { key: 'gold', name: 'الذهب', icon: '💰', color: '#e8b34b' },
     { key: 'courage', name: 'الشجاعة', icon: '⚔️', color: '#a97fd8' },
     { key: 'wisdom', name: 'الحكمة', icon: '📜', color: '#5aa9e6' },
     { key: 'honor', name: 'الشرف', icon: '🛡️', color: '#59c98a' }
@@ -32,7 +32,7 @@
     };
   }
 
-  /* قالب جاهز: ٣ مشاهد + ٣ نهايات + شرط واحد — يلعب فورًا من غير كتابة */
+  /* قالب جاهز: 3 مشاهد + 3 نهايات + شرط واحد — يلعب فورًا من غير كتابة */
   function templateStory() {
     return {
       id: 'custom-' + Date.now(),
@@ -216,10 +216,10 @@
       story = blankStory(); editing = story.start; Sound.click(); render();
     });
     const list = document.getElementById('ed-list');
-    (Array.isArray(mine) ? mine : []).filter(s => s && typeof s === 'object' && s.id && s.nodes).forEach(s => {
+    mine.forEach(s => {
       const el = document.createElement('div');
       el.className = 'node-item';
-      el.innerHTML = '<span class="n-icon">' + ((s.cover && s.cover.emoji) || '📖') + '</span>' +
+      el.innerHTML = '<span class="n-icon">' + s.cover.emoji + '</span>' +
         '<div class="n-info"><b>' + esc(s.title) + '</b><span>' + esc(s.desc) + '</span></div>' +
         '<button class="btn btn-ghost small" data-a="share">🔗</button>' +
         '<button class="btn btn-ghost small" data-a="play">▶</button>' +
@@ -237,7 +237,7 @@
       el.querySelector('[data-a=del]').addEventListener('click', e => {
         e.stopPropagation();
         if (!confirm('تحذف «' + s.title + '» نهائيًا؟')) return;
-        LS.set('my_stories', (LS.get('my_stories', []) || []).filter(x => x && x.id !== s.id));
+        LS.set('my_stories', LS.get('my_stories', []).filter(x => x.id !== s.id));
         render();
       });
       el.addEventListener('click', () => { story = s; editing = s.start; Sound.click(); render(); });
@@ -507,7 +507,7 @@
     mk(c.req, 'req');
   }
 
-  /* عدّ عربي سليم: ١ مشهد، ٢ مشهدان، ٣-١٠ مشاهد، ١١+ مشهدًا */
+  /* عدّ عربي سليم: 1 مشهد، 2 مشهدان، 3-10 مشاهد، 11+ مشهدًا */
   function arCount(n, one, two, few, many) {
     if (n === 1) return one;
     if (n === 2) return two;
@@ -530,7 +530,7 @@
     const err = validate();
     if (err) { toast('⚠ ' + err); return false; }
     const mine = LS.get('my_stories', []);
-    const idx = (Array.isArray(mine) ? mine : []).findIndex(x => x && x.id === story.id);
+    const idx = mine.findIndex(x => x.id === story.id);
     if (idx >= 0) mine[idx] = story; else mine.push(story);
     LS.set('my_stories', mine);
     renderValidation();
