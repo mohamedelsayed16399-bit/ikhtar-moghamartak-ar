@@ -1098,14 +1098,14 @@
         const minD2 = shortestDecisions(story);
         goalEl.innerHTML = countTxt + ' — أقربها على بُعد ' + decisionsWord(near.d) +
           (near.fromTitle ? '، والفرع الأخير قبلها في مشهد «' + esc(near.fromTitle) + '»' : '') + ' (' + hint + ')' +
-          (minD2 ? '<br>⚡ أقل عدد قرارات ممكن للقصة: ' + decisionsWord(minD2) : '');
+          (minD2 ? '<br>⚡ أقل عدد قرارات للقصة: ' + minD2 : '');
         paintRoutes();
       }).catch(function () {});
     } else {
       const minAll = shortestDecisions(story);
       if (minAll) {
         goalEl.hidden = false;
-        goalEl.innerHTML = '🏆 خلّصت كل نهايات القصة دي — ⚡ أقل عدد قرارات ممكن: ' + decisionsWord(minAll);
+        goalEl.innerHTML = '🏆 خلّصت كل نهايات القصة دي — ⚡ أقل عدد قرارات: ' + minAll;
       } else {
         goalEl.hidden = true;
         goalEl.innerHTML = '';
@@ -1113,7 +1113,7 @@
           const m = shortestDecisions(story);
           if (!m) return;
           goalEl.hidden = false;
-          goalEl.innerHTML = '🏆 خلّصت كل نهايات القصة دي — ⚡ أقل عدد قرارات ممكن: ' + decisionsWord(m);
+          goalEl.innerHTML = '🏆 خلّصت كل نهايات القصة دي — ⚡ أقل عدد قرارات: ' + m;
         }).catch(function () {});
       }
     }
@@ -1144,7 +1144,7 @@
         const bestN = Math.min.apply(null, routes.map(r => (r.p || []).length));
         routesEl.innerHTML = '<div class="route-head">جرّبت ' + routes.length + ' ' +
           (routes.length === 1 ? 'طريق' : 'طرق') + ' في القصة دي' +
-          (minD ? ' · ⚡ أقل عدد قرارات ممكن: ' + decisionsWord(minD) : '') + '</div>' +
+          (minD ? ' · ⚡ أقل عدد قرارات: ' + minD : '') + '</div>' +
           routes.map((r, i) => {
             const n = (r.p || []).length;
             const chrono = routes.slice().reverse();
@@ -1873,7 +1873,7 @@
         const perfectPath = !!minPossible && hist.length === minPossible;
         pathEl.innerHTML = '<div class="path-head">🧭 قراراتك في الرحلة (' + hist.length + ')' +
           (perfectPath ? ' · ⚡ ده أقل عدد قرارات ممكن في القصة دي'
-            : (minPossible ? ' · أقل عدد قرارات ممكن: ' + decisionsWord(minPossible) : '')) +
+            : (minPossible ? ' · أقل عدد قرارات: ' + minPossible : '')) +
           (canRewind ? '<span class="path-tip">دوس على أي قرار ترجع له وتغيّر مصيره</span>' : '') + '</div>' +
           '<ol class="path-list">' + shown.map((h, k) => {
             const idx = base + k;
