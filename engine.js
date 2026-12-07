@@ -2,8 +2,61 @@
 (function () {
   'use strict';
 
+  /* ====== تخزين آمن: أي قيمة محفوظة بشكل خاطئ (من نسخة قديمة أو
+     كود استعادة أو عبث) تُرفض ويُرجع الافتراضي بدل ما تكسر الصفحة.
+     SIM-FIX-6: كان LS.get بيرجع أي JSON زي ما هو، فـ play_days ككائن
+     كان بيكسر days.forEach، وstats=null كان بيكسر s.runs. ====== */
+  function isPlainObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+  function asNum(v) { const n = Number(v); return Number.isFinite(n) ? n : 0; }
+  const LS_SHAPES = {
+    play_days: v => Array.isArray(v) ? v.filter(x => typeof x === 'string') : null,
+    badges_seen: v => Array.isArray(v) ? v.map(x => String(x)) : null,
+    my_stories: v => Array.isArray(v) ? v.filter(x => isPlainObj(x) && typeof x.id === 'string') : null,
+    stats: v => {
+      if (!isPlainObj(v)) return null;
+      const s = Object.assign({}, v);
+      s.runs = asNum(s.runs); s.endings = asNum(s.endings); s.best = asNum(s.best);
+      if (s.played && !isPlainObj(s.played)) delete s.played;
+      else if (isPlainObj(s.played)) { const p = {}; Object.keys(s.played).forEach(k => { p[k] = asNum(s.played[k]); }); s.played = p; }
+      return s;
+    },
+    trophies: v => isPlainObj(v) ? v : null,
+    best_scores: v => isPlainObj(v) ? v : null,
+    weekly_medals: v => isPlainObj(v) ? v : null,
+    perfect_paths: v => isPlainObj(v) ? v : null,
+    challenge_best: v => isPlainObj(v) ? v : null,
+    weekly_best: v => isPlainObj(v) ? v : null,
+    case_best: v => isPlainObj(v) ? v : null,
+    routes: v => {
+      if (!isPlainObj(v)) return null;
+      const o = {};
+      Object.keys(v).forEach(k => {
+        if (!Array.isArray(v[k])) return;
+        o[k] = v[k].filter(r => isPlainObj(r)).map(r => ({
+          e: r.e, t: r.t, s: asNum(r.s), d: asNum(r.d),
+          p: Array.isArray(r.p) ? r.p.map(x => String(x)) : []
+        }));
+      });
+      return o;
+    },
+    sound: v => typeof v === 'boolean' ? v : null,
+    ambient: v => typeof v === 'boolean' ? v : null,
+    typewriter: v => typeof v === 'boolean' ? v : null,
+    seen_tip: v => typeof v === 'boolean' ? v : null,
+    streak_best: v => (typeof v === 'number' && Number.isFinite(v)) ? v : null,
+    last_save: v => (typeof v === 'string' || v === null) ? v : null
+  };
+  function lsValidate(k, v, d) {
+    if (v === null || v === undefined) return d;
+    const fn = LS_SHAPES[k] || (k.indexOf('save_') === 0 ? LS_SHAPES.__save : null);
+    if (!fn) return v;
+    const ok = fn(v);
+    return ok === null || ok === undefined ? d : ok;
+  }
+  LS_SHAPES.__save = v => isPlainObj(v) ? v : null;
+
   const LS = {
-    get(k, d) { try { const v = localStorage.getItem('ima_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    get(k, d) { try { const v = localStorage.getItem('ima_' + k); if (v === null) return d; return lsValidate(k, JSON.parse(v), d); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('ima_' + k, JSON.stringify(v)); } catch (e) {} },
     del(k) { try { localStorage.removeItem('ima_' + k); } catch (e) {} }
   };
@@ -173,9 +226,14 @@
       if (!story) return false;
       this.story = story;
       this.customStoryId = s.customId || null;
-      this.nodeId = s.nodeId; this.stats = s.stats; this.flags = s.flags;
-      this.history = s.history || [];
-      this.visited = s.visited; this.startedAt = s.startedAt;
+      this.nodeId = s.nodeId;
+      /* SIM-FIX-6: حالة حفظ مشوّهة الشكل (stats/flags مش كائن، history مش مصفوفة)
+         كانت بتكسر اللعب بعد الاستئناف — نطهّرها لآمن افتراضي. */
+      this.stats = isPlainObj(s.stats) ? s.stats : {};
+      this.flags = isPlainObj(s.flags) ? s.flags : {};
+      this.history = Array.isArray(s.history) ? s.history : [];
+      this.visited = asNum(s.visited);
+      this.startedAt = asNum(s.startedAt) || Date.now();
       this.hard = !!s.hard;
       return true;
     },
