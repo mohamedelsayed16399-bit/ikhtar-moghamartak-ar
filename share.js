@@ -30,6 +30,25 @@
     ctx.closePath();
   }
 
+
+  // R88: QR على الكارت — بيولّد في المتصفح من غير أي سيرفر أو مكتبة خارجية وقت التشغيل
+  function drawQR(ctx, text, x, y, size) {
+    try {
+      if (!window.qrcode || !text) return;
+      const qr = window.qrcode(0, 'M');
+      qr.addData(text); qr.make();
+      const n = qr.getModuleCount(), pad = 4, cell = size / (n + pad * 2);
+      ctx.save();
+      ctx.fillStyle = '#f7f1e6';
+      roundRect(ctx, x, y, size, size, 16); ctx.fill();
+      ctx.fillStyle = '#120a0c';
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        if (qr.isDark(r, c)) ctx.fillRect(x + (c + pad) * cell, y + (r + pad) * cell, Math.ceil(cell), Math.ceil(cell));
+      }
+      ctx.restore();
+    } catch (e) {}
+  }
+
   async function buildCard(data, format) {
     if (format === 'story') return buildStory(data);
     return buildSquare(data);
@@ -60,6 +79,8 @@
     // إطار
     ctx.strokeStyle = 'rgba(232,179,75,.32)'; ctx.lineWidth = 4;
     roundRect(ctx, 40, 40, W - 80, H - 80, 34); ctx.stroke();
+
+    drawQR(ctx, 'https://' + data.url, 68, 68, 150);
 
     // رأس الصفحة
     ctx.fillStyle = 'rgba(232,179,75,.9)';
@@ -167,6 +188,8 @@
     ctx.strokeStyle = 'rgba(232,179,75,.3)'; ctx.lineWidth = 5;
     roundRect(ctx, 44, 44, W - 88, H - 88, 40); ctx.stroke();
 
+    drawQR(ctx, 'https://' + data.url, 76, 76, 170);
+
     ctx.fillStyle = 'rgba(232,179,75,.92)';
     ctx.font = '600 40px Cairo, system-ui, sans-serif';
     ctx.fillText('اختار مغامرتك', W / 2, 190);
@@ -185,21 +208,31 @@
     let ty = 500;
     titleLines.forEach(l => { ctx.fillText(l, W / 2, ty); ty += 112; });
 
+    // R88: نفس سطر الأرقام اللي في الكارت المربع — النهاية N من M والمحاولة
+    const metaBits = [];
+    if (data.endingIndex && data.total) metaBits.push('النهاية ' + data.endingIndex + ' من ' + data.total);
+    if (data.attempts) metaBits.push('المحاولة ' + data.attempts);
+    if (metaBits.length) {
+      ctx.fillStyle = 'rgba(245,234,214,.82)';
+      ctx.font = '700 46px Cairo, system-ui, sans-serif';
+      ctx.fillText(metaBits.join(' · '), W / 2, ty + 56);
+    }
+
     ctx.strokeStyle = 'rgba(232,179,75,.35)'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(W / 2 - 110, ty + 14); ctx.lineTo(W / 2 + 110, ty + 14); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(W / 2 - 110, ty + 92); ctx.lineTo(W / 2 + 110, ty + 92); ctx.stroke();
 
     ctx.fillStyle = 'rgba(245,234,214,.62)';
     ctx.font = '600 36px Cairo, system-ui, sans-serif';
-    ctx.fillText('نقاط المغامرة', W / 2, ty + 100);
+    ctx.fillText('نقاط المغامرة', W / 2, ty + 172);
     ctx.fillStyle = '#e8b34b';
-    ctx.font = '900 170px Cairo, system-ui, sans-serif';
-    ctx.fillText(String(data.score), W / 2, ty + 260);
+    ctx.font = '900 160px Cairo, system-ui, sans-serif';
+    ctx.fillText(String(data.score), W / 2, ty + 330);
 
     const stats = (data.stats || []).slice(0, 4);
     if (stats.length) {
       const cw = 226, gap = 20, total = stats.length * cw + (stats.length - 1) * gap;
       let x = (W - total) / 2;
-      const y = ty + 320;
+      const y = ty + 390;
       stats.forEach(st => {
         ctx.fillStyle = 'rgba(232,179,75,.08)';
         roundRect(ctx, x, y, cw, 120, 22); ctx.fill();
@@ -219,7 +252,7 @@
     if (quote.length) {
       ctx.fillStyle = 'rgba(245,234,214,.62)';
       ctx.font = '400 38px Cairo, system-ui, sans-serif';
-      let qy = ty + 560;
+      let qy = ty + 620;
       quote.forEach(l => { ctx.fillText(l, W / 2, qy); qy += 58; });
     }
 
@@ -236,9 +269,9 @@
     ctx.fillStyle = 'rgba(245,234,214,.62)';
     ctx.font = '600 32px Cairo, system-ui, sans-serif';
     ctx.fillText('\u2066' + data.url + '\u2069', W / 2, H - 180);
-    ctx.fillStyle = 'rgba(245,234,214,.42)';
-    ctx.font = '400 28px Cairo, system-ui, sans-serif';
-    ctx.fillText('قصص تفاعلية عربية مجانية', W / 2, H - 120);
+    ctx.fillStyle = 'rgba(245,234,214,.78)';
+    ctx.font = '600 30px Cairo, system-ui, sans-serif';
+    ctx.fillText('قصص تفاعلية عربية مجانية', W / 2, H - 116);
 
     return new Promise(resolve => c.toBlob(resolve, 'image/jpeg', 0.93));
   }
