@@ -133,7 +133,7 @@
   }
 
 
-  /* نسخة ٩:١٦ جاهزة للستوري والتيك توك */
+  /* نسخة 9:16 جاهزة للستوري والتيك توك */
   async function buildStory(data) {
     data = Object.assign({}, data, {
       endingTitle: String(data.endingTitle || '').replace(/^(?:النهاية الحقيقية|نهاية)\s*[:：]\s*/, '')
