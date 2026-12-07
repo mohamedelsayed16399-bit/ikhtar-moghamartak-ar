@@ -153,12 +153,12 @@
     ctx.fillText('اكتشفت ' + data.found + ' من ' + data.total + (data.total >= 11 ? ' نهاية' : ' نهايات'), W / 2, H - 176);
 
     // رابط اللعب
-    ctx.fillStyle = 'rgba(232,179,75,.85)';
-    ctx.font = '600 26px Cairo, system-ui, sans-serif';
+    ctx.fillStyle = '#f0d79a';
+    ctx.font = '700 27px Cairo, system-ui, sans-serif';
     ctx.fillText('\u2066' + data.url + '\u2069', W / 2, H - 112);
-    ctx.fillStyle = 'rgba(245,234,214,.78)';
-    ctx.font = '600 26px Cairo, system-ui, sans-serif';
-    ctx.fillText('قصص تفاعلية عربية مجانية', W / 2, H - 66);
+    ctx.fillStyle = '#f5ead6';
+    ctx.font = '700 27px Cairo, system-ui, sans-serif';
+    ctx.fillText('اختار مغامرتك — العب على الموقع', W / 2, H - 62);
 
     return new Promise(resolve => c.toBlob(resolve, 'image/jpeg', 0.93));
   }
@@ -266,12 +266,12 @@
     ctx.font = '900 42px Cairo, system-ui, sans-serif';
     ctx.fillText('العبها أنت كمان', W / 2, H - 278);
 
-    ctx.fillStyle = 'rgba(245,234,214,.62)';
-    ctx.font = '600 32px Cairo, system-ui, sans-serif';
+    ctx.fillStyle = '#f0d79a';
+    ctx.font = '700 33px Cairo, system-ui, sans-serif';
     ctx.fillText('\u2066' + data.url + '\u2069', W / 2, H - 180);
-    ctx.fillStyle = 'rgba(245,234,214,.78)';
-    ctx.font = '600 30px Cairo, system-ui, sans-serif';
-    ctx.fillText('قصص تفاعلية عربية مجانية', W / 2, H - 116);
+    ctx.fillStyle = '#f5ead6';
+    ctx.font = '700 32px Cairo, system-ui, sans-serif';
+    ctx.fillText('اختار مغامرتك — العب على الموقع', W / 2, H - 116);
 
     return new Promise(resolve => c.toBlob(resolve, 'image/jpeg', 0.93));
   }
