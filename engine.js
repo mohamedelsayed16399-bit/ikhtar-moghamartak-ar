@@ -126,8 +126,9 @@
       return this._seedState / 4294967296;
     },
 
-    start(story, customId) {
+    start(story, customId, hard) {
       this._seedState = (this.seed >>> 0) || 1;
+      this.hard = !!hard;
       this.story = story;
       this.customStoryId = customId || null;
       this.nodeId = story.start;
@@ -147,7 +148,7 @@
         history: this.history || [],
         visited: this.visited, startedAt: this.startedAt,
         storyTitle: this.story.title, storyId: this.story.id,
-        customId: this.customStoryId
+        customId: this.customStoryId, hard: !!this.hard
       });
       LS.set('last_save', this.progressKey());
     },
@@ -175,6 +176,7 @@
       this.nodeId = s.nodeId; this.stats = s.stats; this.flags = s.flags;
       this.history = s.history || [];
       this.visited = s.visited; this.startedAt = s.startedAt;
+      this.hard = !!s.hard;
       return true;
     },
 
