@@ -229,7 +229,7 @@ h4.ed-h{margin:18px 0 8px;color:var(--gold);font-size:1rem}
 @media (max-width:420px){.badge-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.badge b{font-size:.76rem}.badge span{font-size:.66rem}}
 
 /* ====== تبويبات التحدي ====== */
-.daily-tabs{display:flex;gap:6px;background:rgba(0,0,0,.25);padding:4px;border-radius:999px;align-self:flex-start;max-width:100%;min-width:0;flex-wrap:wrap}
+.daily-tabs{display:flex;gap:6px;background:rgba(0,0,0,.25);padding:4px;border-radius:999px;align-self:flex-start}
 .daily-tab{font-family:inherit;font-size:.8rem;font-weight:700;padding:6px 12px;border-radius:999px;border:none;background:transparent;color:var(--ink-dim);cursor:pointer}
 .daily-tab.active{background:rgba(232,179,75,.2);color:var(--gold)}
 .daily-tab:hover{color:var(--gold)}
@@ -461,7 +461,7 @@ input[type=checkbox],input[type=radio],input[type=range]{min-height:0}
   .hero-actions .btn{width:100%}
   .home-nav{display:flex;margin:0 -16px;padding:4px 16px 10px;overflow-x:auto}
   .home-nav-chip{flex:0 0 auto;white-space:nowrap;padding:7px 14px;font-size:.78rem}
-  .daily-tabs{flex-wrap:wrap;width:100%}
+  .daily-tabs{flex-wrap:nowrap;width:100%}
   .daily-tab{flex:1 1 0;padding:6px 4px;font-size:.72rem;white-space:nowrap}
   .first-tip{margin:8px 0 10px}
 }
@@ -598,5 +598,6 @@ input[type=checkbox],input[type=radio],input[type=range]{min-height:0}
 .s-delta { display: inline-block; margin-inline-start: 6px; font-size: 11.5px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: rgba(89,201,138,.2); color: #59c98a; animation: deltaFloat 1.5s ease forwards; pointer-events: none; vertical-align: 1px; }
 .s-delta.down { background: rgba(224,85,85,.2); color: #e05555; }
 .stat.pulse .s-track { animation: statPulse .55s ease; }
+.s-delta.hold { animation-duration: 2.9s; }
 @keyframes deltaFloat { 0% { opacity: 0; transform: translateY(5px); } 18% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-7px); } }
 @keyframes statPulse { 0% { transform: none; } 35% { transform: scaleY(1.35); } 100% { transform: none; } }
