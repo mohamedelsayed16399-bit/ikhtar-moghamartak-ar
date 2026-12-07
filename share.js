@@ -248,7 +248,7 @@
       });
     }
 
-    const quote = wrapText(ctx, data.endingText || '', W - 220).slice(0, 5);
+    const quote = wrapText(ctx, data.endingText || '', W - 220).slice(0, 4);
     if (quote.length) {
       ctx.fillStyle = 'rgba(245,234,214,.62)';
       ctx.font = '400 38px Cairo, system-ui, sans-serif';
