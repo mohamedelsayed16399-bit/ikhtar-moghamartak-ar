@@ -63,6 +63,16 @@
   /* فهرس القصص خفيف: بييجي مع أول تحميل، ونص القصة نفسه بيتحمّل عند الطلب */
   window.BUILTIN_STORIES = (window.STORY_META || []).slice();
 
+  /* وصف الصفحة (og:description) بيتحسب من البيانات نفسها — مفيش أرقام مكتوبة بالإيد */
+  function syncOgDesc() {
+    const el = document.getElementById('og-desc');
+    const st = window.BUILTIN_STORIES || [];
+    if (!el || !st.length) return;
+    const ends = st.reduce((a, s) => a + ((s.endings && s.endings.length) || 0), 0);
+    if (!ends) return;
+    el.setAttribute('content', st.length + ' قصة عربية تفاعلية كاملة، ' + ends + ' نهاية مختلفة، تحدي يومي وأسبوعي، ومحرر لتكتب قصتك وتشاركها برابط.');
+  }
+
   function storyLoaded(st) { return !!(st && st.nodes); }
 
   function loadStory(st) {
@@ -91,7 +101,7 @@
     if (!story || !story.nodes) return [];
     return Object.keys(story.nodes).filter(k => story.nodes[k].ending).map(k => {
       const n = story.nodes[k];
-      return { id: k, type: n.type || 'open', title: n.title, icon: n.icon || '🏁', score: n.score || 0 };
+      return { id: k, type: n.type || 'open', title: n.title, icon: n.icon || '🏁', score: n.score || 0, secret: !!n.secret };
     });
   }
 
@@ -853,8 +863,8 @@
         const el = document.createElement('div');
         el.className = 'trophy' + (found ? '' : ' locked');
         el.innerHTML = '<div class="t-icon">' + (found ? e.icon : '❓') + '</div><b>' +
-          (found ? esc(String(e.title || '').replace(/^نهاية: ?/, '').replace(/^النهاية الحقيقية: ?/, '')) : 'نهاية مجهولة') +
-          '</b><span class="muted">' + esc(story.title) + '</span>';
+          (found ? esc(String(e.title || '').replace(/^نهاية: ?/, '').replace(/^النهاية الحقيقية: ?/, '')) : (e.secret ? 'نهاية سرية' : 'نهاية مجهولة')) +
+          '</b><span class="muted">' + esc(story.title) + '</span>' + (e.secret && !found ? '<span class="t-secret">سرّية</span>' : '');
         trophyItems.push(el);
       });
     });
@@ -1125,8 +1135,9 @@
       const title = String(n.title || '').replace(/^(النهاية الحقيقية: ?|نهاية: ?)/, '');
       const typeTxt = n.type === 'win' ? 'انتصار' : n.type === 'death' ? 'مأساة' : 'مفتوحة';
       el.innerHTML = '<span class="er-icon" aria-hidden="true">' + (got ? (n.icon || '🏁') : '❓') + '</span>' +
-        '<span class="er-title">' + (got ? esc(title) : 'نهاية مجهولة') + '</span>' +
-        (got ? '<span class="er-type t-' + (n.type || 'open') + '">' + typeTxt + '</span>' : '');
+        '<span class="er-title">' + (got ? esc(title) : (n.secret ? 'نهاية سرية' : 'نهاية مجهولة')) + '</span>' +
+        (got ? '<span class="er-type t-' + (n.type || 'open') + '">' + typeTxt + '</span>' : '') +
+        (n.secret ? '<span class="er-secret">سرّية</span>' : '');
       list.appendChild(el);
     });
 
@@ -1462,7 +1473,7 @@
       '<span class="d-txt"><b>' + (alreadyGot ? 'وصلت النهاية دي قبل كده' : 'نهاية جديدة!') + '</b>' +
         '<span class="d-sub">' + (alreadyGot
           ? 'الزرار اللي تحت بيرجّعك لأول قرار'
-          : (foundN === 1 ? 'دي أول نهاية من ' + all.length : 'دي النهاية رقم ' + foundN + ' من ' + all.length)) + '</span></span>';
+          : (ending && ending.secret ? 'دي النهاية السرّية من ' + all.length : (foundN === 1 ? 'دي أول نهاية من ' + all.length : 'دي النهاية رقم ' + foundN + ' من ' + all.length))) + '</span></span>';
 
     /* زرار «جرّب طريق تاني» لما تكون دي نهاية متكررة */
     const row = document.querySelector('#screen-ending .ending-card .row.gap.center');
@@ -2204,6 +2215,7 @@
 
   /* ====== الإقلاع ====== */
   function boot() {
+    syncOgDesc();
     bind();
     // قصة واردة برابط مشاركة؟
     const hash = location.hash || '';
