@@ -107,7 +107,7 @@ body{
 .choice .c-chance{color:var(--blue);font-size:.75rem;margin-inline-start:8px}
 
 /* ==== النهاية ==== */
-.ending-card{max-width:620px;margin:40px auto 0;text-align:center;padding:36px 26px}
+.ending-card{max-width:620px;margin:40px auto 0;text-align:center;padding:36px 26px;position:relative}
 .ending-icon{font-size:3.6rem}
 .ending-badge{display:inline-block;margin:8px 0;font-size:.8rem;padding:4px 16px;border-radius:20px;border:1px solid var(--gold2);color:var(--gold)}
 .ending-badge.death{color:var(--red);border-color:var(--red)}
@@ -121,10 +121,20 @@ body{
 .ending-primary{display:flex;flex-direction:column;gap:8px;margin:4px 0 16px}
 .ending-primary .btn{width:100%;min-height:52px;font-size:1.05rem;font-weight:800}
 .ending-primary #btn-ending-home{min-height:46px;font-size:.95rem;font-weight:600}
+.ending-primary #btn-ending-image{min-height:46px;font-size:.95rem;font-weight:600;border-color:var(--gold2);color:var(--gold)}
+/* R128: النهاية هي المكافأة — النص بعد النقاط على طول، والتلات أزرار بعده، وأيقونة مشاركة في الهيدر */
+.ending-share-ico{position:absolute;top:10px;inset-inline-start:10px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;
+  border-radius:50%;border:1px solid var(--gold2);background:rgba(232,179,75,.1);color:var(--gold);cursor:pointer;padding:0}
+.ending-share-ico svg{width:22px;height:22px}
+.ending-share-ico:active{background:rgba(232,179,75,.22)}
+.ending-primary .btn-ico{width:18px;height:18px;vertical-align:-3px;margin-inline-end:4px}
+@media (max-width:520px){
+  #screen-ending .ending-share-ico{top:6px;inset-inline-start:6px}
+}
 .ending-primary #btn-ending-rewind,.ending-primary #btn-ending-retry{min-height:46px;font-size:.95rem;font-weight:600}
 @media (max-width:520px){
   #screen-ending .ending-card{margin-top:10px}
-  #screen-ending .ending-primary{margin:2px 0 12px}
+  #screen-ending .ending-primary{margin:0 0 12px}
   #screen-ending .ending-primary .btn{min-height:50px;font-size:1rem}
   #screen-ending .ending-primary #btn-ending-home{min-height:46px;font-size:.92rem}
 }
@@ -289,6 +299,10 @@ h4.ed-h{margin:18px 0 8px;color:var(--gold);font-size:1rem}
 .update-banner .ub-ico{width:20px;height:20px;flex:none;color:var(--gold)}
 .update-banner button{font-family:inherit;font-weight:700;font-size:.85rem;padding:8px 14px;border-radius:10px;border:none;cursor:pointer;background:linear-gradient(180deg,var(--gold),var(--gold2));color:#221206;flex:none}
 .update-banner[hidden]{display:none}
+/* R127: لما التحديث ما يشتغلش، الرسالة تبقى سطرين واضحين مش مقصوصة */
+.update-banner[data-stale="1"]{align-items:flex-start}
+.update-banner[data-stale="1"] .ub-text{white-space:normal;overflow:visible;text-overflow:clip;font-size:.82rem;line-height:1.45;align-items:flex-start}
+.update-banner[data-stale="1"] .ub-ico{margin-top:2px}
 body.update-open .game-topbar{top:var(--ub-h,0px)}
 
 /* ====== صفحة كيف تلعب ====== */
@@ -572,7 +586,7 @@ input[type=checkbox],input[type=radio],input[type=range]{min-height:0}
   #screen-ending .ending-card{padding:16px 12px}
   #screen-ending .ending-icon{font-size:2.2rem;margin-bottom:0}
   #screen-ending #ending-title{font-size:1.2rem;margin:2px 0 6px}
-  #screen-ending .ending-text{font-size:1.05rem;line-height:1.7;margin-bottom:10px}
+  #screen-ending .ending-text{font-size:1.05rem;line-height:1.7;margin-bottom:6px}
   #screen-ending .ending-card > .row.gap.center{gap:6px}
   #screen-ending .ending-card > .row.gap.center .btn{padding:9px 6px;font-size:.82rem}
   #screen-ending .ending-score{font-size:.95rem;margin:10px 0 6px}
