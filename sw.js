@@ -1,4 +1,4 @@
-const CACHE = 'ima-v88';
+const CACHE = 'ima-v89';
 const ASSETS = [
   './',
   './index.html',
@@ -40,7 +40,7 @@ const ASSETS = [
 ];
 self.addEventListener('install', e => {
   // بنتفعّل فورًا: النسخة الجديدة تحل مكان القديمة من غير ما نسأل المستخدم
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('message', e => {
   if (e.data === 'skip-waiting') self.skipWaiting();
