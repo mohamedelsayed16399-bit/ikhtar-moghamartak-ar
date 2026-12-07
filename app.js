@@ -1360,19 +1360,26 @@
   }
 
   let lastStats = null;
+  /* الفرق (+15) بيفضل ملزوق في الشريحة 3 ثواني بعد القرار، مش 650ms */
+  let fxHold = null, fxHoldTimer = null;
   function renderStats(animate) {
     const bar = $('stat-bar');
     bar.innerHTML = '';
     const prev = lastStats;
+    const held = (!animate && fxHold && (Date.now() - fxHold.at < 3000)) ? fxHold.map : null;
+    const newHold = {};
     (Engine.story.stats || []).forEach(d => {
       const v = Engine.stats[d.key] || 0;
       const old = prev ? (prev[d.key] || 0) : v;
-      const delta = v - old;
+      let delta = v - old;
+      const first = animate && !!delta;
+      if (first) newHold[d.key] = delta;
+      if (!delta && held && held[d.key]) delta = held[d.key];
       const el = document.createElement('div');
-      el.className = 'stat' + (animate && delta ? ' pulse' : '');
+      el.className = 'stat' + (first ? ' pulse' : '');
       let deltaHtml = '';
-      if (animate && delta) {
-        deltaHtml = '<span class="s-delta' + (delta < 0 ? ' down' : '') + '">' + (delta > 0 ? '+' : '−') + Math.abs(delta) + '</span>';
+      if (delta) {
+        deltaHtml = '<span class="s-delta' + (delta < 0 ? ' down' : '') + (first ? '' : ' hold') + '">' + (delta > 0 ? '+' : '−') + Math.abs(delta) + '</span>';
       }
       el.innerHTML = '<div class="s-name"><span>' + d.icon + ' ' + d.name + '</span><span class="s-val">' + v + deltaHtml + '</span></div>' +
         '<div class="s-track"><div class="s-fill" style="width:' + Math.round(v / d.max * 100) + '%;background:' + safeColor(d.color, '#e8b34b') + '"></div></div>';
@@ -1380,6 +1387,11 @@
     });
     lastStats = {};
     (Engine.story.stats || []).forEach(d => { lastStats[d.key] = Engine.stats[d.key] || 0; });
+    if (animate && Object.keys(newHold).length) {
+      fxHold = { at: Date.now(), map: newHold };
+      if (fxHoldTimer) clearTimeout(fxHoldTimer);
+      fxHoldTimer = setTimeout(() => { fxHold = null; fxHoldTimer = null; renderStats(false); }, 3050);
+    }
   }
 
   function typeText(el, text, done) {
