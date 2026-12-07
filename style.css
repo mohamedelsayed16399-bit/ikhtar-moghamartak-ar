@@ -266,11 +266,15 @@ h4.ed-h{margin:18px 0 8px;color:var(--gold);font-size:1rem}
 }
 
 /* ====== بانر التحديث ====== */
+/* R84: البانر بقى سطر واحد معتم، والصفحة بتاخد مساحة سفلية وقت ما هو ظاهر
+   عشان ما يغطّيش أي زرار تحته (كان بيقطع «العب تحدي اليوم»). */
 .update-banner{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:12px;
-  background:linear-gradient(160deg,#2b1a12,#1a0f0c);border:1px solid rgba(232,179,75,.55);border-radius:14px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.55);font-size:.88rem}
-.update-banner span{color:var(--ink)}
+  background:#241610;border:1px solid rgba(232,179,75,.55);border-radius:14px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.55);font-size:.88rem;
+  white-space:nowrap;overflow:hidden}
+.update-banner .ub-text{color:var(--ink);overflow:hidden;text-overflow:ellipsis;min-width:0}
 .update-banner button{font-family:inherit;font-weight:700;font-size:.85rem;padding:8px 14px;border-radius:10px;border:none;cursor:pointer;background:linear-gradient(180deg,var(--gold),var(--gold2));color:#221206;flex:none}
 .update-banner[hidden]{display:none}
+body.update-open{padding-bottom:96px}
 
 /* ====== صفحة كيف تلعب ====== */
 .help-page{max-width:720px}
