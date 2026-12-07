@@ -1,4 +1,4 @@
-const CACHE = 'ima-v105';
+const CACHE = 'ima-v106';
 const ASSETS = [
   './',
   './index.html',
@@ -51,8 +51,12 @@ self.addEventListener('message', e => {
   if (e.data === 'skip-waiting') self.skipWaiting();
 });
 self.addEventListener('activate', e => {
+  // R85: كل تطبيقات نفس الحساب بتشترك في نفس الـCache Storage (نفس الـorigin).
+  // قبل كده كنا بامسحين أي كاش مش بتاعنا — يعني كنا بامسحين كاش «مصاريفي» و«عاداتي»
+  // وبنكسّر الأوفلاين بتاعهم. دلوقتي بامسحين بس اللي بيبدأ بـima- (نسخنا القديمة).
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k.indexOf('ima-') === 0 && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
