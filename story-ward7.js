@@ -16,7 +16,7 @@ window.STORY_WARD7 = {
   vital: 'nerve',
   deathNode: 's_collapse',
   clock: { key: 'time', node: 's_forced_dawn' },
-  timePerChoice: -10,
+  timePerChoice: -8,
   nodes: {
     s_collapse: {
       title: 'الانهيار', icon: '💔',
