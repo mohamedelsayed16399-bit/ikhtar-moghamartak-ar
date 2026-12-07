@@ -634,3 +634,12 @@ input[type=checkbox],input[type=radio],input[type=range]{min-height:0}
 .s-delta.hold { animation-duration: 2.9s; }
 @keyframes deltaFloat { 0% { opacity: 0; transform: translateY(5px); } 18% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-7px); } }
 @keyframes statPulse { 0% { transform: none; } 35% { transform: scaleY(1.35); } 100% { transform: none; } }
+
+/* R133: عند تكبير 200% (عرض CSS أقل من 260px) شريط اللعب كان بيفضل سطر واحد
+   فبيطلع من الشاشة 21px وبيعمل سكرول أفقي. هنا بنسمح له ينزل سطر تاني
+   بدل ما يفيض — الأزرار تفضل 44px زي ما هي. */
+@media (max-width:260px){
+  .game-topbar{flex-wrap:wrap;row-gap:6px}
+  .game-topbar .game-story-name{flex:1 1 100%;order:2;white-space:normal;text-align:center;line-height:1.35}
+  .game-topbar .icon-btn{flex:0 0 auto}
+}
