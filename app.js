@@ -1205,14 +1205,22 @@
     Engine.challengeKind = null;
     Engine.start(story, customId);
     $('game-story-name').textContent = story.title;
-    paintChallengeFlag();
+    const oldFlag = document.getElementById('challenge-flag');
+    if (oldFlag) oldFlag.remove();
     show('screen-game');
     renderNode(true);
     const tip = $('first-tip');
     if (tip) {
-      const seen = !!LS.get('seen_tip', false);
-      tip.hidden = seen;
-      if (!seen) LS.set('seen_tip', true);
+      const ft = tip.querySelector('.ft-text');
+      if (challengeMode) {
+        if (ft) ft.textContent = 'تحدي بلا رجوع: النتيجة مضروبة في 2، ومفيش رجوع لأي قرار ولا تلميحات.';
+        tip.hidden = false;
+      } else {
+        if (ft) ft.textContent = TIP_TEXT;
+        const seen = !!LS.get('seen_tip', false);
+        tip.hidden = seen;
+        if (!seen) LS.set('seen_tip', true);
+      }
     }
   }
 
@@ -1528,6 +1536,7 @@
   /* ====== التلميح: أقرب نهاية لسه ما شفتهاش من المكان اللي إنت فيه ====== */
   let hintsLeft = 2;
   let challengeMode = false;
+  const TIP_TEXT = 'أول مرة؟ المؤشرات اللي فوق بتتغيّر مع كل اختيار، والاختيار المقفول 🔒 بيفتح لو عملت حاجة معيّنة قبل كده.';
   let detailStory = null;
   function nearestFromHere(story, fromId, got) {
     try {
@@ -1557,22 +1566,6 @@
       return { d: 0, id: null };
     } catch (e) { return { d: 0, id: null }; }
   }
-  /* ====== R64: وضع التحدي «بلا رجوع» ====== */
-  function paintChallengeFlag() {
-    const nameEl = $('game-story-name');
-    if (!nameEl || !nameEl.parentNode) return;
-    let f = document.getElementById('challenge-flag');
-    if (!f) {
-      f = document.createElement('div');
-      f.id = 'challenge-flag';
-      f.className = 'challenge-flag';
-      nameEl.parentNode.insertBefore(f, nameEl.nextSibling);
-    }
-    const ico = (window.Icon && window.Icon.svg) ? window.Icon.svg('fire') : '';
-    f.innerHTML = (ico ? '<span aria-hidden="true">' + ico + '</span>' : '') + 'تحدي بلا رجوع';
-    f.hidden = !challengeMode;
-  }
-
   function paintHintBtn() {
     const b = document.getElementById('btn-hint');
     if (!b) return;
