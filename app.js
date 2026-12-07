@@ -6,7 +6,7 @@
 
   /* R82: مصدر واحد لرقم النسخة. الهارنس (harness/checkrelease.sh) بيقارنه بـCACHE جوه sw.js
      وبيطلع ERROR لو اختلفوا — عشان ما ننشرش نسخة واللاعب الراجع يفضل على القديمة من الكاش. */
-  const APP_VER = 'v128';
+  const APP_VER = 'v129';
   window.APP_VER = APP_VER;
   /* R124: لو الصفحة اتحمّلت بنسختين مختلفتين (HTML جديد + app.js قديم من كاش المتصفح)
      نعمل reload مرة واحدة بس — بعدها بنستسلم عشان ما يبقاش فيه لوب. */
@@ -2186,20 +2186,25 @@
     if ($('btn-ending-share-ico')) $('btn-ending-share-ico').addEventListener('click', () => $('btn-ending-image').click());
     if ($('btn-ending-story')) $('btn-ending-story').addEventListener('click', () => makeEndingImage($('btn-ending-story'), 'story'));
 
+    /* R129: المشاركة ما تسكتش — لو اتلغت أو فشلت بننسخ النص ونقول للاعب */
+    function copyTextThenTell(txt, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => toast(msg)).catch(() => toast(txt, 6000));
+      } else toast(txt, 6000);
+    }
+    function shareTextSafely(txt) {
+      if (!navigator.share) { copyTextThenTell(txt, '📋 النص اتنسخ — ابعته لأصحابك'); return; }
+      navigator.share({ text: txt }).catch(err => {
+        if (err && err.name === 'AbortError') copyTextThenTell(txt, 'المشاركة اتلغت — النص اتنسخ');
+        else copyTextThenTell(txt, 'مش قادر أفتح المشاركة — النص اتنسخ');
+      });
+    }
     $('btn-ending-challenge').addEventListener('click', () => {
       const kind = Engine.challengeKind === 'weekly' ? 'تحدي الأسبوع' : 'تحدي اليوم';
-      const txt = 'أنا جبت ' + sc + ' نقطة في ' + kind + ' على «اختار مغامرتك» 🎯\n' +
-        'نفس القصة ونفس الحظ للجميع… تقدر تكسب أكتر؟\n' + location.origin + location.pathname;
-      if (navigator.share) navigator.share({ text: txt }).catch(() => {});
-      else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast('📣 النص اتنسخ — ابعته لأصحابك'));
-      else toast(txt, 6000);
+      shareTextSafely('أنا جبت ' + sc + ' نقطة في ' + kind + ' على «اختار مغامرتك» 🎯\n' +
+        'نفس القصة ونفس الحظ للجميع… تقدر تكسب أكتر؟\n' + location.origin + location.pathname);
     });
-    $('btn-ending-share').addEventListener('click', () => {
-      const txt = shareTextForEnding();
-      if (navigator.share) { navigator.share({ text: txt }).catch(() => {}); }
-      else if (navigator.clipboard) { navigator.clipboard.writeText(txt).then(() => toast('نُسخ! شاركه أين تريد 📤')); }
-      else toast(txt, 6000);
-    });
+    $('btn-ending-share').addEventListener('click', () => shareTextSafely(shareTextForEnding()));
     $('btn-open-editor').addEventListener('click', () => {
       ensureEditor().then(() => { window.IMAEditor.open(); show('screen-editor'); })
         .catch(() => toast('⚠ مش قادر أحمّل المحرر — اتأكد من الإنترنت وجرّب تاني', 4000));
