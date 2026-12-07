@@ -135,9 +135,9 @@
     ctx.fillStyle = 'rgba(232,179,75,.85)';
     ctx.font = '600 26px Cairo, system-ui, sans-serif';
     ctx.fillText('\u2066' + data.url + '\u2069', W / 2, H - 112);
-    ctx.fillStyle = 'rgba(245,234,214,.4)';
-    ctx.font = '400 22px Cairo, system-ui, sans-serif';
-    ctx.fillText('قصص تفاعلية عربية مجانية', W / 2, H - 70);
+    ctx.fillStyle = 'rgba(245,234,214,.78)';
+    ctx.font = '600 26px Cairo, system-ui, sans-serif';
+    ctx.fillText('قصص تفاعلية عربية مجانية', W / 2, H - 66);
 
     return new Promise(resolve => c.toBlob(resolve, 'image/jpeg', 0.93));
   }
