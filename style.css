@@ -596,7 +596,7 @@ input[type=checkbox],input[type=radio],input[type=range]{min-height:0}
 /* simfix5-E: 200% zoom (195px) overflow — daily tabs were nowrap with min-content
    59-79px each in a 141px container (document overflow 15-16px). Let tabs shrink
    and wrap; grid floors capped at 100% so no track can exceed its container. */
-.daily-tab{min-width:0;overflow-wrap:anywhere}
+.daily-tab{overflow-wrap:anywhere}
 .daily-txt{min-width:0}
 @media (max-width:520px){
   .daily-tabs{flex-wrap:wrap}
