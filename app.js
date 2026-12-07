@@ -29,7 +29,15 @@
       '.route-caret{flex:none;color:var(--gold);transition:transform .15s}' +
       '.route-item.open .route-caret{transform:rotate(180deg)}' +
       '.route-path{margin:6px 0 0;padding-inline-start:22px;color:var(--ink-dim);font-size:.8rem;line-height:1.85}' +
-      '.route-empty{font-size:.82rem;margin:2px 0 14px}';
+      '.route-empty{font-size:.82rem;margin:2px 0 14px}' +
+      '.route-new{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:999px;border:1px solid rgba(89,201,138,.6);color:#59c98a;font-size:.7rem}' +
+      '.ending-discovery{display:flex;gap:8px;align-items:center;justify-content:flex-start;flex-wrap:nowrap;text-align:start;margin:10px auto 2px;padding:9px 12px;border-radius:14px;font-size:.86rem;font-weight:700;line-height:1.5;color:var(--gold);background:linear-gradient(180deg,rgba(232,179,75,.16),rgba(232,179,75,.05));border:1px solid rgba(232,179,75,.5);max-width:100%}' +
+      '.ending-discovery .d-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}' +
+      '.ending-discovery .d-txt b{font-weight:700}' +
+      '.ending-discovery .d-sub{font-weight:400;font-size:.76rem;color:var(--ink-dim);line-height:1.4}' +
+      '.ending-discovery.repeat{color:var(--ink-dim);background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.12)}' +
+      '.ending-discovery .d-ico{flex:none;display:inline-flex}' +
+      '.ending-discovery .d-ico svg{width:1.05em;height:1.05em}';
     var st = document.createElement('style');
     st.id = 'ima-cover-fix';
     st.textContent = css;
@@ -1054,11 +1062,14 @@
           (routes.length === 1 ? 'طريق' : 'طرق') + ' في القصة دي</div>' +
           routes.map((r, i) => {
             const n = (r.p || []).length;
+            const chrono = routes.slice().reverse();
+            const firstTime = chrono.findIndex(x => x.e === r.e) === chrono.indexOf(r);
             return '<div class="route-item">' +
               '<button type="button" class="route-row" data-route="' + i + '" aria-expanded="false">' +
                 '<span class="route-ico" aria-hidden="true">' + ((window.Icon && window.Icon.svg) ? window.Icon.svg('flag') : '🏁') + '</span>' +
                 '<span class="route-main"><b>' + esc(r.t) + '</b>' +
-                  '<span class="route-sub">' + n + ' قرارات · ' + esc(routeDate(r.d)) + ' · النتيجة: ' + (r.s || 0) + '</span>' +
+                  '<span class="route-sub">' + n + ' قرارات · ' + esc(routeDate(r.d)) + ' · النتيجة: ' + (r.s || 0) +
+                    (firstTime ? ' <span class="route-new">نهاية جديدة</span>' : '') + '</span>' +
                 '</span>' +
                 '<span class="route-caret" aria-hidden="true">▾</span>' +
               '</button>' +
@@ -1291,6 +1302,49 @@
     btn.hidden = !(Engine._snaps && Engine._snaps.length);
   }
 
+  /* سطر «نهاية جديدة» / «وصلت النهاية دي قبل كده» تحت شارة النهاية */
+  function paintDiscovery(story, ending, alreadyGot) {
+    const badgeEl = $('ending-badge');
+    if (!badgeEl || !badgeEl.parentNode) return;
+    let disc = document.getElementById('ending-discovery');
+    if (!disc) {
+      disc = document.createElement('div');
+      disc.id = 'ending-discovery';
+      disc.className = 'ending-discovery';
+      badgeEl.parentNode.insertBefore(disc, badgeEl.nextSibling);
+    }
+    const got = getTrophies()[story.id] || {};
+    const all = endingsOf(story);
+    const foundN = all.filter(e => got[e.id]).length;
+    const ico = (window.Icon && window.Icon.svg) ? window.Icon.svg(alreadyGot ? 'flag' : 'sparkle') : (alreadyGot ? '🏁' : '✨');
+    disc.className = 'ending-discovery' + (alreadyGot ? ' repeat' : '');
+    disc.innerHTML = '<span class="d-ico" aria-hidden="true">' + ico + '</span>' +
+      '<span class="d-txt"><b>' + (alreadyGot ? 'وصلت النهاية دي قبل كده' : 'نهاية جديدة!') + '</b>' +
+        '<span class="d-sub">' + (alreadyGot
+          ? 'الزرار اللي تحت بيرجّعك لأول قرار'
+          : 'دي ' + foundN + ' من ' + all.length + ' في القصة دي') + '</span></span>';
+
+    /* زرار «جرّب طريق تاني» لما تكون دي نهاية متكررة */
+    const row = document.querySelector('#screen-ending .ending-card .row.gap.center');
+    if (!row) return;
+    let retry = document.getElementById('btn-ending-retry');
+    const canRetry = alreadyGot && (Engine._snaps || []).length > 0;
+    if (canRetry) {
+      if (!retry) {
+        retry = document.createElement('button');
+        retry.id = 'btn-ending-retry';
+        retry.type = 'button';
+        retry.className = 'btn btn-ghost';
+        retry.textContent = '↩ جرّب طريق تاني من أول قرار';
+        retry.addEventListener('click', () => rewindTo(0));
+      }
+      if (!retry.parentNode) row.insertBefore(retry, row.firstChild);
+      retry.hidden = false;
+    } else if (retry) {
+      retry.hidden = true;
+    }
+  }
+
   function rewindOne() {
     const snaps = Engine._snaps || [];
     if (!snaps.length) return;
@@ -1503,6 +1557,8 @@
     if (!ending || Engine.nodeId === '__death') ending = window.IMA.GENERIC_DEATH;
     if (!ending.ending) return;
     const story = Engine.story;
+    const trophNow = getTrophies();
+    const alreadyGot = !!(trophNow[story.id] && trophNow[story.id][Engine.nodeId]);
     unlockEnding(story.id, Engine.nodeId, ending.title);
     sc = Engine.score(ending);
     const routeNo = recordRoute(story, Engine.nodeId, ending.title, sc);
@@ -1539,6 +1595,7 @@
       ending.type === 'win' ? '🏆 نهاية منتصرة' :
       ending.type === 'death' ? '💀 نهاية مأساوية' : '🌫️ نهاية مفتوحة';
     $('ending-badge').classList.toggle('death', ending.type === 'death');
+    paintDiscovery(story, ending, alreadyGot);
     $('ending-title').textContent = ending.title;
     $('ending-text').textContent = ending.text;
     const pathEl = $('ending-path');
