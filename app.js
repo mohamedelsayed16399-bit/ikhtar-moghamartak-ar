@@ -1851,8 +1851,10 @@
     const daily = Engine.challengeDate
       ? (Engine.challengeKind === 'weekly' ? ' (تحدي الأسبوع 📅)' : Engine.challengeKind === 'case' ? ' (قضية اليوم 🔍)' : ' (تحدي اليوم 🎯)')
       : '';
+    const endTitle = $('ending-title').textContent;
+    const line = endTitle.indexOf(story.title) > -1 ? endTitle : endTitle + ' · ' + story.title;
     return 'وصلت ' + sc + ' نقطة في «اختار مغامرتك»' + daily + ' — إنت تقدر تعمل أحسن؟\n' +
-      ($('ending-title').textContent) + ' · ' + story.title + '\n' +
+      line + '\n' +
       location.origin + location.pathname;
   }
 
