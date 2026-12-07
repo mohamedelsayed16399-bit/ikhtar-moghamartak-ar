@@ -6,8 +6,20 @@
 
   /* R82: مصدر واحد لرقم النسخة. الهارنس (harness/checkrelease.sh) بيقارنه بـCACHE جوه sw.js
      وبيطلع ERROR لو اختلفوا — عشان ما ننشرش نسخة واللاعب الراجع يفضل على القديمة من الكاش. */
-  const APP_VER = 'v123';
+  const APP_VER = 'v124';
   window.APP_VER = APP_VER;
+  /* R124: لو الصفحة اتحمّلت بنسختين مختلفتين (HTML جديد + app.js قديم من كاش المتصفح)
+     نعمل reload مرة واحدة بس — بعدها بنستسلم عشان ما يبقاش فيه لوب. */
+  (function guardMix() {
+    const htmlV = document.body && document.body.getAttribute('data-v');
+    if (!htmlV || htmlV === APP_VER) return;
+    try {
+      const key = htmlV + '|' + APP_VER;
+      if (sessionStorage.getItem('ima-mix-reload') === key) return;
+      sessionStorage.setItem('ima-mix-reload', key);
+    } catch (e) { return; }
+    location.reload();
+  })();
 
   /* R58: أيقونة شارة «ابدأ» جوه الغلاف كانت بتاخد مقاس الغلاف كله (قاعدة .story-cover svg)
      فطلعت مثلث دهبي كبير بيتقصّ من فوق. هنا بنحجمها 1em، والغلاف بيتقص على حدود الكارت. */
