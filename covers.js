@@ -5,7 +5,7 @@
   const stars = (pts, c) => pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${p[2] || 1}" fill="${c || '#f5ead6'}" opacity="${p[3] || .55}"/>`).join('');
   const C = {};
 
-  /* ١) كنز الفرعون — أهرامات وقمر */
+  /* 1) كنز الفرعون — أهرامات وقمر */
   C['pharaoh-tomb'] = `<svg ${V}>
     <defs><linearGradient id="pSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16283a"/><stop offset="1" stop-color="#0a1118"/></linearGradient>
     <linearGradient id="pSand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2c1c"/><stop offset="1" stop-color="#1a1208"/></linearGradient></defs>
@@ -20,7 +20,7 @@
     <path d="M0 96 Q120 88 240 96 T400 92" stroke="#5a4326" stroke-width="1" fill="none" opacity=".5"/>
   </svg>`;
 
-  /* ٢) سفينة الضباب — سفينة في الضباب */
+  /* 2) سفينة الضباب — سفينة في الضباب */
   C['fog-ship'] = `<svg ${V}>
     <defs><linearGradient id="fSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#243a42"/><stop offset="1" stop-color="#0a1114"/></linearGradient>
     <linearGradient id="fSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2f36"/><stop offset="1" stop-color="#08100f"/></linearGradient></defs>
@@ -49,7 +49,7 @@
     <path d="M0 100 H400" stroke="#20343a" stroke-width="2"/>
   </svg>`;
 
-  /* ٣) آخر حارس — سور المدينة والمشعل */
+  /* 3) آخر حارس — سور المدينة والمشعل */
   C['last-guard'] = `<svg ${V}>
     <defs><linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2038"/><stop offset="1" stop-color="#0b0b14"/></linearGradient>
     <radialGradient id="gFire" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffc06a" stop-opacity=".9"/><stop offset="1" stop-color="#ffc06a" stop-opacity="0"/></radialGradient>
@@ -66,7 +66,7 @@
     <path d="M120 60 v26 M180 60 v26 M240 60 v26" stroke="#15161f" stroke-width="2" opacity=".8"/>
   </svg>`;
 
-  /* ٤) قطار الليل — نفق وقضبان */
+  /* 4) قطار الليل — نفق وقضبان */
   C['night-train'] = `<svg ${V}>
     <defs><radialGradient id="tGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff0c0" stop-opacity=".98"/><stop offset=".45" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
     <linearGradient id="tWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1016"/><stop offset="1" stop-color="#04070a"/></linearGradient></defs>
@@ -85,7 +85,7 @@
     <circle cx="300" cy="34" r="8" fill="#e05555" opacity=".18"/>
   </svg>`;
 
-  /* ٥) مدينة الرمل — كثبان ومئذنة مدفونة */
+  /* 5) مدينة الرمل — كثبان ومئذنة مدفونة */
   C['sand-city'] = `<svg ${V}>
     <defs><linearGradient id="sSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a2f36"/><stop offset=".55" stop-color="#a05a34"/><stop offset="1" stop-color="#d9a05c"/></linearGradient>
     <linearGradient id="sDune" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c99456"/><stop offset="1" stop-color="#7a5228"/></linearGradient></defs>
@@ -104,7 +104,7 @@
     <path d="M0 100 Q140 88 280 100 T400 96" stroke="#6d4a24" stroke-width="1" fill="none" opacity=".6"/>
   </svg>`;
 
-  /* ٦) رسالة من الأندلس — قوس وكتاب */
+  /* 6) رسالة من الأندلس — قوس وكتاب */
   C['andalus-letter'] = `<svg ${V}>
     <defs><linearGradient id="aSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1e33"/><stop offset="1" stop-color="#120c17"/></linearGradient>
     <linearGradient id="aGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8b34b"/><stop offset="1" stop-color="#a3752a"/></linearGradient></defs>
@@ -119,7 +119,7 @@
     <path d="M0 104 H400" stroke="#241a2c" stroke-width="3"/>
   </svg>`;
 
-  /* ٧) ليلة في المتحف — أعمدة وقناع وكاميرا */
+  /* 7) ليلة في المتحف — أعمدة وقناع وكاميرا */
   C['museum-night'] = `<svg ${V}>
     <defs><linearGradient id="mSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2c3c"/><stop offset="1" stop-color="#060b11"/></linearGradient>
     <linearGradient id="mMask" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6da8c"/><stop offset="1" stop-color="#b0822f"/></linearGradient>
@@ -140,7 +140,7 @@
     <path d="M164 14 L214 40" stroke="#e05555" stroke-width="1" opacity=".3"/>
   </svg>`;
 
-  /* ٨) الملف ٢٣ — مكتب محقق وماكينة طباعة */
+  /* 8) الملف 23 — مكتب محقق وماكينة طباعة */
   C['case-23'] = `<svg ${V}>
     <defs><linearGradient id="cSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#233330"/><stop offset="1" stop-color="#070d0c"/></linearGradient>
     <linearGradient id="cLamp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9b8" stop-opacity=".62"/><stop offset="1" stop-color="#ffe9b8" stop-opacity="0"/></linearGradient></defs>
@@ -156,7 +156,7 @@
     </g>
     <g stroke="#4b6a5f" stroke-width="2"><path d="M206 68 h70"/><path d="M206 76 h58"/></g>
     <rect x="248" y="66" width="22" height="24" rx="2" fill="#f0d089"/>
-    <text x="259" y="83" font-size="13" text-anchor="middle" fill="#1a2a24" font-family="Cairo,sans-serif" font-weight="700">٢٣</text>
+    <text x="259" y="83" font-size="13" text-anchor="middle" fill="#1a2a24" font-family="Cairo,sans-serif" font-weight="700">23</text>
     <g opacity=".95">
       <rect x="42" y="70" width="46" height="28" rx="2" fill="#e6dcc2"/>
       <rect x="49" y="77" width="32" height="2" fill="#9c8a63"/>
@@ -167,7 +167,7 @@
     <circle cx="334" cy="22" r="3" fill="#e05555"/>
   </svg>`;
 
-  /* ٩) الإشارة الأخيرة — طبق ومدار */
+  /* 9) الإشارة الأخيرة — طبق ومدار */
   C['last-signal'] = `<svg ${V}>
     <defs><linearGradient id="iSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a2b"/><stop offset="1" stop-color="#04080d"/></linearGradient>
     <radialGradient id="iGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7fd3ff" stop-opacity=".55"/><stop offset="1" stop-color="#7fd3ff" stop-opacity="0"/></radialGradient></defs>
@@ -194,7 +194,7 @@
     <rect x="212" y="76" width="8" height="8" fill="#e8b34b" opacity=".8"/>
   </svg>`;
 
-  /* ١٠) قافلة الملح — غروب في الصحراء الكبرى وقافلة على حرف الكثيب */
+  /* 10) قافلة الملح — غروب في الصحراء الكبرى وقافلة على حرف الكثيب */
   const camelAt = (x, y, sc, c) => `<g transform="translate(${x} ${y}) scale(${sc})" fill="${c}">
       <ellipse cx="0" cy="0" rx="9" ry="4.2"/>
       <path d="M-4 -3 q4 -5.5 8 0 z"/>
@@ -229,7 +229,7 @@
     <path d="M0 100 Q100 94 210 100 T400 97" stroke="#5a3418" stroke-width="1" fill="none" opacity=".45"/>
   </svg>`;
 
-  /* ١٢) منارة رأس الغراب — منارة في عاصفة */
+  /* 12) منارة رأس الغراب — منارة في عاصفة */
   C['lighthouse-storm'] = `<svg ${V}>
     <defs><linearGradient id="lSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16293c"/><stop offset="1" stop-color="#070d14"/></linearGradient>
     <linearGradient id="lSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3448"/><stop offset="1" stop-color="#050b10"/></linearGradient></defs>
@@ -246,7 +246,7 @@
     <path d="M0 100 Q80 94 160 100 T320 98 T400 102" stroke="#3d6d86" stroke-width="1" fill="none" opacity=".5"/>
   </svg>`;
 
-  /* ١٣) طبيب الحجر — حارة ومصباح وبرميل ماء */
+  /* 13) طبيب الحجر — حارة ومصباح وبرميل ماء */
   C['cholera-doctor'] = `<svg ${V}>
     <defs><linearGradient id="cSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3a3a"/><stop offset="1" stop-color="#070f10"/></linearGradient></defs>
     <rect width="400" height="110" fill="url(#cSky)"/>
@@ -266,7 +266,7 @@
     <path d="M0 104 Q100 98 200 104 T400 100" stroke="#1e3a3a" stroke-width="1" fill="none" opacity=".7"/>
   </svg>`;
 
-  /* ١٤) دوري الأحياء — ملعب ترابي وكأس */
+  /* 14) دوري الأحياء — ملعب ترابي وكأس */
   C['neighborhood-cup'] = `<svg ${V}>
     <defs><linearGradient id="kSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f3a24"/><stop offset="1" stop-color="#070f09"/></linearGradient></defs>
     <rect width="400" height="110" fill="url(#kSky)"/>
@@ -284,7 +284,7 @@
     <g fill="#e8b34b" opacity=".85"><circle cx="28" cy="38" r="6"/><circle cx="372" cy="42" r="5"/></g>
   </svg>`;
 
-  /* ١٨) دكان الأمنيات — دكان في زقاق، وبرطمانات على الرفوف */
+  /* 18) دكان الأمنيات — دكان في زقاق، وبرطمانات على الرفوف */
   C['wishshop'] = `<svg ${V}>
     <defs><linearGradient id="wSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1f3a"/><stop offset="1" stop-color="#0a0710"/></linearGradient>
     <radialGradient id="wGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".5"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient></defs>
@@ -302,7 +302,7 @@
     <path d="M0 102 H400" stroke="#241a30" stroke-width="2"/>
   </svg>`;
 
-  /* ١٩) سوق السمك قبل الفجر — لمبات معلّقة وصناديق على البلاط */
+  /* 19) سوق السمك قبل الفجر — لمبات معلّقة وصناديق على البلاط */
   C['fishmarket'] = `<svg ${V}>
     <defs><linearGradient id="fsSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12303a"/><stop offset="1" stop-color="#050d10"/></linearGradient>
     <radialGradient id="fsLamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>
@@ -322,7 +322,7 @@
     <path d="M0 102 H400" stroke="#1b333a" stroke-width="2"/>
   </svg>`;
 
-  /* ٢٠) ميكروباص الساعة ٨ — شارع القاهرة ليلًا */
+  /* 20) ميكروباص الساعة 8 — شارع القاهرة ليلًا */
   C['microbus'] = `<svg ${V}>
     <defs><linearGradient id="mbSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2230"/><stop offset="1" stop-color="#080b11"/></linearGradient>
     <linearGradient id="mbBeam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".5"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></linearGradient></defs>
@@ -336,7 +336,7 @@
     <circle cx="126" cy="86" r="6" fill="#0a0d12" stroke="#3a4a5a"/><circle cx="272" cy="86" r="6" fill="#0a0d12" stroke="#3a4a5a"/>
   </svg>`;
 
-  /* ٢١) وصية العمّة — بيت العيلة قبل ما يتهدّ */
+  /* 21) وصية العمّة — بيت العيلة قبل ما يتهدّ */
   C['wasseyah'] = `<svg ${V}>
     <defs><linearGradient id="wsSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2418"/><stop offset="1" stop-color="#0c0a07"/></linearGradient>
     <radialGradient id="wsWin" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".45"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient></defs>
@@ -352,7 +352,7 @@
     <g><rect x="76" y="62" width="8" height="20" rx="2" fill="#e8dcc0"/><path d="M80 62 q-7 -12 0 -14 q7 2 0 14" fill="#ffcf7a"/><circle cx="80" cy="52" r="16" fill="url(#wsWin)"/></g>
   </svg>`;
 
-  /* ٢٢) الخزنة — باب خزنة حديد في حيطة قديمة */
+  /* 22) الخزنة — باب خزنة حديد في حيطة قديمة */
   C['khazna'] = `<svg ${V}>
     <defs><linearGradient id="khWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232a34"/><stop offset="1" stop-color="#0a0d12"/></linearGradient>
     <radialGradient id="khLamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a" stop-opacity=".4"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>
