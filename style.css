@@ -42,7 +42,7 @@ body{
 .hero-sub{color:var(--ink-dim);max-width:520px;margin:0 auto 18px}
 .hero-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
 .section-title{margin:34px 0 14px;font-size:1.35rem;color:var(--gold);border-bottom:1px solid #3a2228;padding-bottom:8px}
-.story-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.story-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:14px}
 .story-card{cursor:pointer;overflow:hidden;padding:0;text-align:right;transition:transform .15s,border-color .2s;position:relative}
 .story-card:hover{transform:translateY(-3px);border-color:var(--gold2)}
 .story-cover{height:110px;display:flex;align-items:center;justify-content:center;font-size:3.2rem;position:relative}
@@ -59,7 +59,7 @@ body{
 .editor-cta h3{margin:4px 0}
 .editor-cta p{color:var(--ink-dim);max-width:480px;margin:0 auto 14px;font-size:.9rem}
 .editor-cta .row{justify-content:center}
-.trophy-room{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.trophy-room{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr));gap:10px}
 .trophy{background:var(--card);border:1px solid #3a2228;border-radius:12px;padding:12px;text-align:center;font-size:.82rem}
 .trophy .t-icon{font-size:1.8rem}
 .trophy.locked{opacity:.4;filter:grayscale(1)}
@@ -213,7 +213,7 @@ h4.ed-h{margin:18px 0 8px;color:var(--gold);font-size:1rem}
 .filter-chip.active{background:rgba(232,179,75,.16);border-color:var(--gold2);color:var(--gold)}
 
 /* ====== الشارات ====== */
-.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(148px,100%),1fr));gap:10px}
 .badge{background:linear-gradient(160deg,var(--card),var(--bg2));border:1px solid #3a2228;border-radius:14px;padding:12px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
 .badge .b-icon{font-size:1.6rem;line-height:1.2}
 .badge b{font-size:.86rem;color:var(--ink)}
@@ -221,7 +221,7 @@ h4.ed-h{margin:18px 0 8px;color:var(--gold);font-size:1rem}
 .badge.locked{opacity:.45;filter:grayscale(.6)}
 .badge.on{border-color:rgba(232,179,75,.55);box-shadow:0 0 0 1px rgba(232,179,75,.12) inset}
 .badge.on .b-icon{filter:drop-shadow(0 0 8px rgba(232,179,75,.5))}
-@media (max-width:420px){.badge-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.badge b{font-size:.76rem}.badge span{font-size:.66rem}}
+@media (max-width:420px){.badge-grid{grid-template-columns:repeat(auto-fill,minmax(min(104px,100%),1fr))}.badge b{font-size:.76rem}.badge span{font-size:.66rem}}
 
 /* ====== تبويبات التحدي ====== */
 .daily-tabs{display:flex;gap:6px;background:rgba(0,0,0,.25);padding:4px;border-radius:999px;align-self:flex-start}
@@ -346,7 +346,7 @@ h4.ed-h{margin:18px 0 8px;color:var(--gold);font-size:1rem}
 .archive-sort{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .archive-sort::-webkit-scrollbar{display:none}
 .archive-sort .filter-chip{flex:none}
-.archive-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.archive-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:16px}
 .archive-card{cursor:pointer;overflow:hidden;padding:0;text-align:right;transition:transform .15s,border-color .2s}
 .archive-card:hover,.archive-card:focus-visible{transform:translateY(-3px);border-color:var(--gold2)}
 .archive-cover{height:180px;position:relative;overflow:hidden}
@@ -592,3 +592,13 @@ input[type=checkbox],input[type=radio],input[type=range]{min-height:0}
 .stat.pulse .s-track { animation: statPulse .55s ease; }
 @keyframes deltaFloat { 0% { opacity: 0; transform: translateY(5px); } 18% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-7px); } }
 @keyframes statPulse { 0% { transform: none; } 35% { transform: scaleY(1.35); } 100% { transform: none; } }
+
+/* simfix5-E: 200% zoom (195px) overflow — daily tabs were nowrap with min-content
+   59-79px each in a 141px container (document overflow 15-16px). Let tabs shrink
+   and wrap; grid floors capped at 100% so no track can exceed its container. */
+.daily-tab{min-width:0;overflow-wrap:anywhere}
+.daily-txt{min-width:0}
+@media (max-width:520px){
+  .daily-tabs{flex-wrap:wrap}
+  .daily-tab{white-space:normal;line-height:1.4}
+}
