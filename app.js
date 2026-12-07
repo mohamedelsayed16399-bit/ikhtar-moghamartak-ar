@@ -6,7 +6,7 @@
 
   /* R82: مصدر واحد لرقم النسخة. الهارنس (harness/checkrelease.sh) بيقارنه بـCACHE جوه sw.js
      وبيطلع ERROR لو اختلفوا — عشان ما ننشرش نسخة واللاعب الراجع يفضل على القديمة من الكاش. */
-  const APP_VER = 'v121';
+  const APP_VER = 'v122';
   window.APP_VER = APP_VER;
 
   /* R58: أيقونة شارة «ابدأ» جوه الغلاف كانت بتاخد مقاس الغلاف كله (قاعدة .story-cover svg)
@@ -1971,7 +1971,7 @@
     }
     const chBtn = $('btn-ending-challenge');
     if (chBtn) chBtn.hidden = !Engine.challengeDate;
-    $('ending-score').innerHTML = 'نقاطك في هذه المغامرة: <span class="score-num">' + sc + '</span>' +
+    $('ending-score').innerHTML = 'نقاطك في المغامرة: <span class="score-num">' + sc + '</span>' +
       (hardMode() ? '<div class="challenge-line">وضع التحدي: ضعف النتيجة، من غير رجوع ولا تلميح</div>' : '') +
       (challengeMsg ? '<div class="challenge-line">' + challengeMsg + '</div>' : '');
     paintCompare(story, sc, prevBestScore);
@@ -2276,6 +2276,7 @@
           updateReady = true;
           banner.hidden = false;
           document.body.classList.add('update-open');
+          document.documentElement.style.setProperty('--ub-h', banner.offsetHeight + 'px');
           $('btn-update').onclick = () => { worker.postMessage('skip-waiting'); };
         };
         if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
