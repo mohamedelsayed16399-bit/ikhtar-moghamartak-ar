@@ -388,6 +388,32 @@
     <g transform="rotate(-16 300 88)"><rect x="286" y="86" width="32" height="4" rx="2" fill="#e8b34b"/><path d="M318 86 h6 l-6 4 z" fill="#e8b34b"/></g>
   </svg>`;
 
+  /* غلاف ليلة الفرح — بلكونة بالليل، زينة نور، وسقف مدينة */
+  C['farah'] = `<svg ${V}>
+    <defs><linearGradient id="frSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1c2e"/><stop offset="1" stop-color="#0d0810"/></linearGradient>
+    <radialGradient id="frGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd98a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs>
+    <rect width="400" height="110" fill="url(#frSky)"/>
+    <circle cx="332" cy="22" r="12" fill="#f2e3b6" opacity=".85"/>
+    <path d="M0 76 h30 v-14 h22 v14 h28 v-20 h24 v20 h34 v-10 h24 v10 h40 v-16 h22 v16 h30 v-8 h26 v8 h40 v-12 h20 v12 h30 V110 H0 Z" fill="#170f1a"/>
+    <path d="M104 12 Q202 36 300 14" stroke="#3f2c40" stroke-width="1" fill="none"/>
+    <g fill="#ffd98a">
+      <circle cx="120" cy="17" r="3.2"/><circle cx="150" cy="23" r="3.4"/><circle cx="182" cy="28" r="3.2"/>
+      <circle cx="216" cy="29" r="3.4"/><circle cx="250" cy="26" r="3.2"/><circle cx="282" cy="19" r="3.4"/>
+    </g>
+    <g fill="url(#frGlow)"><circle cx="150" cy="23" r="12"/><circle cx="216" cy="29" r="12"/><circle cx="282" cy="19" r="12"/></g>
+    <path d="M0 88 H400" stroke="#4a3550" stroke-width="3"/>
+    <g stroke="#3a2a3a" stroke-width="2" opacity=".9">
+      <path d="M24 88 V110"/><path d="M72 88 V110"/><path d="M120 88 V110"/><path d="M168 88 V110"/>
+      <path d="M216 88 V110"/><path d="M264 88 V110"/><path d="M312 88 V110"/><path d="M360 88 V110"/>
+    </g>
+    <g fill="none" stroke="#e8b34b" stroke-width="1.6" opacity=".95">
+      <path d="M330 86 l-5 -12 h10 z" stroke-linejoin="round"/>
+      <path d="M330 86 v10 M324 96 h12"/>
+      <path d="M348 86 l-4 -10 h8 z" stroke-linejoin="round"/>
+      <path d="M348 86 v10 M343 96 h10"/>
+    </g>
+  </svg>`;
+
   /* غلاف القصة العشوائية */
   C['__random'] = `<svg ${V}>
     <defs><linearGradient id="rBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3a4a"/><stop offset="1" stop-color="#0d1420"/></linearGradient></defs>
