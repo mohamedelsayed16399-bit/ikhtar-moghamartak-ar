@@ -6,7 +6,7 @@
 
   /* R82: مصدر واحد لرقم النسخة. الهارنس (harness/checkrelease.sh) بيقارنه بـCACHE جوه sw.js
      وبيطلع ERROR لو اختلفوا — عشان ما ننشرش نسخة واللاعب الراجع يفضل على القديمة من الكاش. */
-  const APP_VER = 'v131';
+  const APP_VER = 'v132';
   window.APP_VER = APP_VER;
   /* R124: لو الصفحة اتحمّلت بنسختين مختلفتين (HTML جديد + app.js قديم من كاش المتصفح)
      نعمل reload مرة واحدة بس — بعدها بنستسلم عشان ما يبقاش فيه لوب. */
@@ -745,7 +745,7 @@
     if (shareBtn) shareBtn.addEventListener('click', () => {
       Sound.click();
       const kindLabel = challengeTab === 'weekly' ? 'تحدي الأسبوع' : challengeTab === 'case' ? 'قضية اليوم' : 'تحدي اليوم';
-      const txt = 'لعبت «' + story.title + '» (' + kindLabel + ') في «اختار مغامرتك» وجبت ' + best.score + ' نقطة! جرّب أنت: ' + location.origin + location.pathname;
+      const txt = 'لعبت «' + story.title + '» (' + kindLabel + ') في «اختار مغامرتك» وجبت ' + best.score + ' نقطة! جرّب أنت: ' + location.origin + location.pathname + '?story=' + encodeURIComponent(story.id);
       if (navigator.share) { navigator.share({ text: txt }).catch(() => {}); }
       else if (navigator.clipboard) { navigator.clipboard.writeText(txt).then(() => toast('نُسخ! شاركه أين تريد 📤')); }
       else toast(txt, 6000);
@@ -2264,9 +2264,81 @@
   }
 
   /* ====== الإقلاع ====== */
+  /* ====== R132: استقبال اللي جاي من شيت المشاركة (Android share_target) ====== */
+  function openStoryById(id) {
+    const meta = (window.BUILTIN_STORIES || []).find(x => x.id === id);
+    if (!meta) return false;
+    loadStory(meta)
+      .then(() => { toast('\u{1F4E8} فتحنا القصة المشتركة: «' + meta.title + '»'); openStory(meta, null, null); })
+      .catch(() => toast('\u26A0 مش قادر أحمّل القصة المشتركة \u2014 جرّب تاني', 4000));
+    return true;
+  }
+
+  /* نص عادي وصل من بره \u2192 قصة جديدة تبدأ بالنص ده، والمحرر يفتح عليها */
+  function seedFromSharedText(txt) {
+    const clean = String(txt || '').replace(/\r/g, '').trim();
+    if (!clean) return null;
+    const firstLine = clean.split('\n').map(l => l.trim()).filter(Boolean)[0] || 'قصة من مشاركة';
+    return {
+      id: 'custom-' + Date.now(),
+      title: firstLine.replace(/\s+/g, ' ').slice(0, 60),
+      desc: clean.replace(/\s+/g, ' ').slice(0, 120),
+      cover: { emoji: '\u{1F4E8}', grad: ['#3a2f4a', '#12090a'] },
+      difficulty: 'متوسطة',
+      minutes: 10,
+      stats: [{ key: 'hp', name: 'الصحة', icon: '\u2764\uFE0F', max: 100, start: 100, color: '#e05555' }],
+      start: 'n1',
+      nodes: {
+        n1: { title: 'البداية', icon: '\u{1F4E8}', text: clean.slice(0, 900), choices: [{ t: 'كمّل القصة', to: 'n2' }] },
+        n2: { title: 'النهاية', icon: '\u{1F3C1}', ending: true, type: 'neutral', text: 'هنا تكمّل أنت: عدّل المشاهد والاختيارات، وبعدين احفظ قصتك.' }
+      }
+    };
+  }
+
+  function handleIncomingShare() {
+    const q = new URLSearchParams(location.search || '');
+    const id = q.get('story') || '';
+    const t = q.get('title') || '';
+    const x = q.get('text') || '';
+    const u = q.get('url') || '';
+    if (!id && !t && !x && !u) return false;
+    let blob = [u, x, t].filter(Boolean).join('\n');
+    try { blob = decodeURIComponent(blob); } catch (e) {}
+    const clean = () => history.replaceState(null, '', location.pathname);
+    if (id && openStoryById(id)) { clean(); return true; }
+    const idInText = blob.match(/[?&]story=([A-Za-z0-9_\-]+)/);
+    if (idInText && openStoryById(idInText[1])) { clean(); return true; }
+    const custom = blob.match(/#s=([A-Za-z0-9+/=%]+)/);
+    if (custom) {
+      const story = decodeStory(decodeURIComponent(custom[1]));
+      if (story && story.nodes && story.start) {
+        clean();
+        toast('\u{1F4E8} وصلتك قصة مشتركة: «' + story.title + '»');
+        startStory(story, null);
+        return true;
+      }
+    }
+    const urls = blob.match(/https?:\/\/[^\s"'<>]+/g) || [];
+    const ours = urls.filter(l => l.indexOf(location.host) > -1);
+    const others = urls.filter(l => ours.indexOf(l) === -1);
+    if (ours.length && !others.length) { clean(); return false; }
+    const seed = seedFromSharedText(blob);
+    if (seed) {
+      clean();
+      ensureEditor().then(() => {
+        window.IMAEditor.open(seed);
+        show('screen-editor');
+        toast('\u{1F4E8} بدأنا قصة جديدة من اللي وصلّك', 4000);
+      }).catch(() => toast('\u26A0 المحرر لسه بيتحمّل \u2014 جرّب تاني بعد لحظة', 3000));
+      return true;
+    }
+    return false;
+  }
+
   function boot() {
     syncOgDesc();
     bind();
+    if (handleIncomingShare()) return;
     // قصة واردة برابط مشاركة؟
     const hash = location.hash || '';
     if (hash.startsWith('#s=')) {
