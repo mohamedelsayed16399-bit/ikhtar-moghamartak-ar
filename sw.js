@@ -1,4 +1,4 @@
-const CACHE = 'ima-v102';
+const CACHE = 'ima-v103';
 const ASSETS = [
   './',
   './index.html',
@@ -39,8 +39,13 @@ const ASSETS = [
   './icon-512.png'
 ];
 self.addEventListener('install', e => {
-  // بنتفعّل فورًا: النسخة الجديدة تحل مكان القديمة من غير ما نسأل المستخدم
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  // R83: أول تثبيت (مفيش نسخة شغّالة) بنفعّله فورًا. لكن لو فيه نسخة قديمة شغّالة،
+  // بنستنى في الـwaiting لحد ما المستخدم يدوس «تحديث» — عشان البانر يظهر ويشوف اللي بيحصل.
+  e.waitUntil(
+    caches.open(CACHE)
+      .then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' }))))
+      .then(() => { if (!self.registration.active) return self.skipWaiting(); })
+  );
 });
 self.addEventListener('message', e => {
   if (e.data === 'skip-waiting') self.skipWaiting();
