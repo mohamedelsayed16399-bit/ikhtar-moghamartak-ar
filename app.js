@@ -1186,6 +1186,16 @@
     toast('↩ رجعت قرار واحد للوراء — جرّب طريق تاني', 3200);
   }
 
+  /* نص شرط الاختيار: لو الشرط قرار سابق، نقوله بلغة اللاعب بدل «حدث سابق» */
+  function reqLabel(req, met) {
+    if (!req) return '';
+    const keys = Object.keys(req);
+    const hasFlag = keys.some(k => k.startsWith('flag:'));
+    const stats = keys.filter(k => !k.startsWith('flag:'));
+    if (hasFlag && !stats.length) return met ? 'قرارك السابق فتح الطريق ده' : 'الطريق ده محتاج قرار سابق';
+    return Engine.reqText(req);
+  }
+
   function renderNode(isStart) {
     const node = Engine.node() || null;
     if (!node || node.ending || Engine.nodeId === '__death') return showEnding(node);
@@ -1204,11 +1214,11 @@
         b.className = 'choice' + (met ? '' : ' locked');
         let html = esc(c.t);
         if (typeof c.chance === 'number' && c.chance < 1) html += '<span class="c-chance">🎲 نجاح ' + Math.round(c.chance * 100) + '٪</span>';
-        if (c.req) html += '<span class="c-req ' + (met ? 'met' : 'unmet') + '">' + (met ? '✓ ' : '🔒 ') + Engine.reqText(c.req) + '</span>';
+        if (c.req) html += '<span class="c-req ' + (met ? 'met' : 'unmet') + '">' + (met ? '✓ ' : '🔒 ') + reqLabel(c.req, met) + '</span>';
         b.innerHTML = html;
         b.title = 'اختصار لوحة المفاتيح: ' + (idx + 1);
         b.addEventListener('click', () => {
-          if (!met) { Sound.bad(); toast('🔒 ' + Engine.reqText(c.req)); return; }
+          if (!met) { Sound.bad(); toast('🔒 ' + reqLabel(c.req, false)); return; }
           snapBeforeChoice();
           const res = Engine.choose(idx);
           if (!res) return;
