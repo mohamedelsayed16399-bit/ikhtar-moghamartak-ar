@@ -118,21 +118,27 @@
     ctx.strokeStyle = 'rgba(232,179,75,.35)'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(W / 2 - 90, ty + 64); ctx.lineTo(W / 2 + 90, ty + 64); ctx.stroke();
 
-    // النقاط
-    ctx.fillStyle = 'rgba(245,234,214,.6)';
-    ctx.font = '600 30px Cairo, system-ui, sans-serif';
-    ctx.fillText('نقاط المغامرة', W / 2, ty + 120);
-    ctx.fillStyle = '#e8b34b';
-    ctx.font = '900 112px Cairo, system-ui, sans-serif';
-    ctx.fillText(String(data.score), W / 2, ty + 236);
-
     // مؤشرات
     /* R129: أي رقم صفر بيتشال من الكارت — الكارت بيوري الإنجاز مش النقص */
     const stats = (data.stats || []).filter(function (x) { return Number(x && x.value) > 0; }).slice(0, 4);
+
+    /* R130: الكتلة الوسطى (النقاط + المؤشرات) بتتوزّع على المساحة كلها،
+       فلو المؤشرات اتشالت مايفضلش فراغ ميت تحت النقاط */
+    const blockTop = ty + 96, blockBottom = H - 214;
+    const groupH = stats.length ? 292 : 190;
+    const startY = blockTop + Math.max(0, (blockBottom - blockTop - groupH) / 2);
+
+    ctx.fillStyle = 'rgba(245,234,214,.6)';
+    ctx.font = '600 30px Cairo, system-ui, sans-serif';
+    ctx.fillText('نقاط المغامرة', W / 2, startY + 40);
+    ctx.fillStyle = '#e8b34b';
+    ctx.font = (stats.length ? '900 112px ' : '900 132px ') + 'Cairo, system-ui, sans-serif';
+    ctx.fillText(String(data.score), W / 2, startY + (stats.length ? 168 : 186));
+
     if (stats.length) {
       const cw = 196, gap = 18, total = stats.length * cw + (stats.length - 1) * gap;
       let x = (W - total) / 2;
-      const y = ty + 272;
+      const y = startY + 196;
       stats.forEach(s => {
         ctx.fillStyle = 'rgba(232,179,75,.08)';
         roundRect(ctx, x, y, cw, 96, 18); ctx.fill();
