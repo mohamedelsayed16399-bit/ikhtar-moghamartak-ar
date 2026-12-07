@@ -11,7 +11,13 @@
       '.story-cover .play-badge svg,.archive-cover .ac-badge svg{width:1em;height:1em;display:inline-block;vertical-align:-.14em}' +
       '.play-badge,.ac-badge{max-width:calc(100% - 16px);overflow:hidden}' +
       '.story-cover,.archive-cover{border-radius:inherit}' +
-      '.story-cover{overflow:hidden}';
+      '.story-cover{overflow:hidden}' +
+      '.path-list{list-style:none;padding-inline-start:0}' +
+      '.path-row{display:flex;gap:8px;align-items:flex-start;width:100%;min-height:44px;text-align:start;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:9px 11px;color:inherit;font:inherit;cursor:pointer;margin-bottom:6px}' +
+      '.path-row.flat{cursor:default;background:transparent;border-color:transparent;padding-inline-start:2px}' +
+      '.path-row .path-back{flex:none;color:var(--gold);line-height:1.5}' +
+      '.path-row .path-txt{flex:1 1 auto}' +
+      '.path-tip{display:block;font-weight:400;color:var(--ink-dim);font-size:.78rem;margin-top:3px}';
     var st = document.createElement('style');
     st.id = 'ima-cover-fix';
     st.textContent = css;
@@ -628,7 +634,7 @@
     key = key || (kind === 'weekly' ? weekKey() : dayKey());
     Engine.seed = hashStr('seed-' + kind + '-' + key + '-' + story.id) || 7;
     Engine.start(story, null);
-    Engine._snap = null;
+    Engine._snaps = [];
     let clues = [];
     if (kind === 'case') {
       clues = caseDailyClues(story, key);
@@ -1044,7 +1050,7 @@
   /* كمّل من التقدّم المحفوظ بدل ما تبدأ القصة من الأول */
   function resumeInto(story, customId) {
     if (!Engine.resume()) return false;
-    Engine._snap = null;
+    Engine._snaps = [];
     Engine.seed = null;
     Engine.challengeDate = null;
     Engine.challengeKind = null;
@@ -1056,7 +1062,7 @@
 
   function startStory(story, customId) {
     bumpRun(story.id);
-    Engine._snap = null;
+    Engine._snaps = [];
     hintsLeft = 2;
     ensureHintBtn();
     Engine.seed = null;
@@ -1158,13 +1164,37 @@
      وعشان كده لو اللاعب وصل لنهاية وحشة يقدر يرجع خطوة واحدة ويجرّب طريق تاني.
      استعمال واحد لكل نهاية: بعد ما يرجع، الصورة بتتمسح. */
   function snapBeforeChoice() {
-    Engine._snap = {
+    if (!Array.isArray(Engine._snaps)) Engine._snaps = [];
+    Engine._snaps.push({
       nodeId: Engine.nodeId,
       stats: Object.assign({}, Engine.stats),
       flags: Object.assign({}, Engine.flags),
       history: (Engine.history || []).slice(),
       visited: Engine.visited
-    };
+    });
+    if (Engine._snaps.length > 80) Engine._snaps.shift();
+  }
+
+  /* رجوع لأي قرار في الرحلة (مش آخر قرار بس) */
+  function restoreSnap(s) {
+    Engine.nodeId = s.nodeId;
+    Engine.stats = Object.assign({}, s.stats);
+    Engine.flags = Object.assign({}, s.flags);
+    Engine.history = (s.history || []).slice();
+    Engine.visited = s.visited;
+    Engine.save();
+    show('screen-game');
+    renderNode(false);
+  }
+
+  function rewindTo(i) {
+    const snaps = Engine._snaps || [];
+    const s = snaps[i];
+    if (!s) return;
+    Sound.click();
+    Engine._snaps = snaps.slice(0, i);
+    restoreSnap(s);
+    toast('↩ رجعت للقرار رقم ' + (i + 1) + ' — جرّب طريق تاني', 3200);
   }
 
   function paintRewind() {
@@ -1180,22 +1210,16 @@
       btn.addEventListener('click', rewindOne);
       row.insertBefore(btn, row.firstChild);
     }
-    btn.hidden = !Engine._snap;
+    btn.hidden = !(Engine._snaps && Engine._snaps.length);
   }
 
   function rewindOne() {
-    const s = Engine._snap;
-    if (!s) return;
+    const snaps = Engine._snaps || [];
+    if (!snaps.length) return;
     Sound.click();
-    Engine._snap = null;
-    Engine.nodeId = s.nodeId;
-    Engine.stats = Object.assign({}, s.stats);
-    Engine.flags = Object.assign({}, s.flags);
-    Engine.history = (s.history || []).slice();
-    Engine.visited = s.visited;
-    Engine.save();
-    show('screen-game');
-    renderNode(false);
+    const s = snaps[snaps.length - 1];
+    Engine._snaps = snaps.slice(0, snaps.length - 1);
+    restoreSnap(s);
     paintRewind();
     toast('↩ رجعت قرار واحد للوراء — جرّب طريق تاني', 3200);
   }
@@ -1443,10 +1467,27 @@
       const hist = (Engine.history || []);
       const shown = hist.slice(-8);
       if (shown.length) {
-        pathEl.innerHTML = '<div class="path-head">🧭 قراراتك في الرحلة (' + hist.length + ')</div>' +
-          '<ol class="path-list">' + shown.map(h =>
-            '<li>' + esc(h.text) + (h.roll === false ? ' <span class="path-roll" style="white-space:nowrap;display:inline-block">✖ ما نجحتش</span>' : '') + '</li>'
-          ).join('') + '</ol>';
+        const snaps = Engine._snaps || [];
+        const canRewind = hist.length > 0 && snaps.length === hist.length;
+        const base = hist.length - shown.length;
+        pathEl.innerHTML = '<div class="path-head">🧭 قراراتك في الرحلة (' + hist.length + ')' +
+          (canRewind ? '<span class="path-tip">دوس على أي قرار ترجع له وتغيّر مصيره</span>' : '') + '</div>' +
+          '<ol class="path-list">' + shown.map((h, k) => {
+            const idx = base + k;
+            const inner = '<span class="path-back" aria-hidden="true">↩</span><span class="path-txt">' + esc(h.text) +
+              (h.roll === false ? ' <span class="path-roll" style="white-space:nowrap;display:inline-block">✖ ما نجحتش</span>' : '') + '</span>';
+            return '<li>' + (canRewind && idx < snaps.length
+              ? '<button type="button" class="path-row" data-rewind="' + idx + '" aria-label="ارجع للقرار ' + (idx + 1) + '">' + inner + '</button>'
+              : '<span class="path-row flat">' + inner + '</span>') + '</li>';
+          }).join('') + '</ol>';
+        if (!pathEl._rewire) {
+          pathEl._rewire = true;
+          pathEl.addEventListener('click', ev => {
+            const b = ev.target && ev.target.closest ? ev.target.closest('[data-rewind]') : null;
+            if (!b) return;
+            rewindTo(+b.getAttribute('data-rewind'));
+          });
+        }
         pathEl.hidden = false;
       } else { pathEl.innerHTML = ''; pathEl.hidden = true; }
     }
