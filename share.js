@@ -88,9 +88,9 @@
     if (data.endingIndex && data.total) metaBits.push('النهاية ' + data.endingIndex + ' من ' + data.total);
     if (data.attempts) metaBits.push('المحاولة ' + data.attempts);
     if (metaBits.length) {
-      ctx.fillStyle = 'rgba(245,234,214,.72)';
-      ctx.font = '600 32px Cairo, system-ui, sans-serif';
-      ctx.fillText(metaBits.join(' · '), W / 2, ty + 40);
+      ctx.fillStyle = 'rgba(245,234,214,.82)';
+      ctx.font = '700 40px Cairo, system-ui, sans-serif';
+      ctx.fillText(metaBits.join(' · '), W / 2, ty + 42);
     }
 
     // فاصل
