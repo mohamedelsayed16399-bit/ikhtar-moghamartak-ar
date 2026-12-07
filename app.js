@@ -434,7 +434,7 @@
       '</div>' +
       '<div class="story-body"><h3>' + esc(story.title) + '</h3><p>' + esc(story.desc) + '</p>' +
       '<div class="story-meta">' +
-        '<span class="chip">⏱ ~' + story.minutes + ' دقيقة</span>' +
+        '<span class="chip">⏱ حوالي ' + story.minutes + ' دقيقة</span>' +
         '<span class="chip">📶 ' + story.difficulty + '</span>' +
         '<span class="chip' + (found === total ? ' done' : '') + '">🏆 ' + found + '/' + total + ' نهايات</span>' +
         (best[story.id] ? '<span class="chip done">⭐ أفضل نتيجة: ' + best[story.id] + '</span>' : '') +
@@ -479,6 +479,51 @@
   }
 
   function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+  /* ====== R68: كل الأرقام في الواجهة عربية (٠١٢٣) ======
+     دالة واحدة بتحوّل أي رقم لاتيني لعربي، ومراقب على الصفحة بيمرّر عليها
+     أي نص بيتضاف — من غير ما يلمس حقول الإدخال أو الأكواد أو الـ script/style. */
+  function toArabic(str) {
+    return String(str == null ? '' : str).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+  }
+  const AR_SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, CODE: 1, PRE: 1 };
+  function arabize(root) {
+    const host = root || document.body;
+    if (!host) return;
+    const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT, {
+      acceptNode(n) {
+        if (!/[0-9]/.test(n.nodeValue || '')) return NodeFilter.FILTER_REJECT;
+        let p = n.parentNode;
+        while (p && p !== document.body) {
+          if (p.nodeType === 1 && AR_SKIP[p.tagName]) return NodeFilter.FILTER_REJECT;
+          p = p.parentNode;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const hits = [];
+    while (walker.nextNode()) hits.push(walker.currentNode);
+    hits.forEach(n => { n.nodeValue = toArabic(n.nodeValue); });
+  }
+  function startArabicNumbers() {
+    arabize(document.body);
+    if (typeof MutationObserver !== 'function') return;
+    const obs = new MutationObserver(list => {
+      for (const m of list) {
+        if (m.type === 'characterData') {
+          const v = m.target.nodeValue;
+          if (v && /[0-9]/.test(v)) arabize(m.target.parentNode);
+        } else {
+          for (const n of m.addedNodes) {
+            if (n.nodeType === 1) arabize(n);
+            else if (n.nodeType === 3 && /[0-9]/.test(n.nodeValue || '')) arabize(n.parentNode);
+          }
+        }
+      }
+    });
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  window.IMA_toArabic = toArabic;
 
   /* ====== الشارات ====== */
   const BADGES = [
@@ -761,7 +806,7 @@
       quick._story = pick;
       const seen = Object.keys(getTrophies()).length > 0 || (getStats().runs || 0) > 0;
       quick.hidden = !!save || !pick || !!seen;
-      if (pick) quick.textContent = '▶ ابدأ بأسهل قصة: ' + pick.title + ' (~' + pick.minutes + ' دقيقة)';
+      if (pick) quick.textContent = '▶ ابدأ بأسهل قصة: ' + pick.title + ' (حوالي ' + pick.minutes + ' دقيقة)';
     }
     if (save) $('btn-continue').textContent = '▶ أكمل: ' + (save.storyTitle || 'مغامرتك الأخيرة');
 
@@ -928,7 +973,7 @@
       '</div>' +
       '<div class="archive-body"><h3>' + esc(story.title) + '</h3><p>' + esc(story.desc) + '</p>' +
         '<div class="story-meta">' +
-          '<span class="chip">⏱ ~' + story.minutes + ' دقيقة</span>' +
+          '<span class="chip">⏱ حوالي ' + story.minutes + ' دقيقة</span>' +
           '<span class="chip">📶 ' + esc(story.difficulty) + '</span>' +
           (best ? '<span class="chip done">⭐ ' + best + '</span>' : '') +
         '</div>' +
@@ -1024,7 +1069,7 @@
     $('detail-title').textContent = story.title;
     $('detail-desc').textContent = story.desc;
     $('detail-meta').innerHTML =
-      '<span class="chip">⏱ ~' + story.minutes + ' دقيقة</span>' +
+      '<span class="chip">⏱ حوالي ' + story.minutes + ' دقيقة</span>' +
       '<span class="chip">📶 ' + story.difficulty + '</span>' +
       '<span class="chip' + (found === ends.length ? ' done' : '') + '">🏆 ' + found + '/' + ends.length + ' نهاية</span>' +
       (best ? '<span class="chip done">⭐ أفضل نتيجة: ' + best + '</span>' : '') +
@@ -2102,6 +2147,7 @@
         return;
       }
     }
+    startArabicNumbers();
     renderHome();
     show('screen-home');
     prefetchStories();
