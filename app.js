@@ -6,7 +6,7 @@
 
   /* R82: مصدر واحد لرقم النسخة. الهارنس (harness/checkrelease.sh) بيقارنه بـCACHE جوه sw.js
      وبيطلع ERROR لو اختلفوا — عشان ما ننشرش نسخة واللاعب الراجع يفضل على القديمة من الكاش. */
-  const APP_VER = 'v122';
+  const APP_VER = 'v123';
   window.APP_VER = APP_VER;
 
   /* R58: أيقونة شارة «ابدأ» جوه الغلاف كانت بتاخد مقاس الغلاف كله (قاعدة .story-cover svg)
@@ -1551,6 +1551,7 @@
     const _pr = Math.round(Engine.progress() * 100);
     $('progress-fill').style.width = _pr + '%';
     const _pc = $('progress-pct'); if (_pc) _pc.textContent = _pr + '%';
+    const _pw = $('progress-wrap'); if (_pw) _pw.hidden = (_pr <= 0);
     $('fx-log').innerHTML = '';
     const list = $('choice-list');
     list.innerHTML = '';
