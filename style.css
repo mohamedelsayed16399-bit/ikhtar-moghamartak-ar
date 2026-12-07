@@ -76,8 +76,8 @@ body{
 .stat .s-name{display:flex;justify-content:space-between;margin-bottom:3px}
 .stat .s-track{height:7px;background:#160b0d;border-radius:6px;overflow:hidden}
 .stat .s-fill{height:100%;border-radius:6px;transition:width .5s ease}
-.progress-wrap{display:flex;align-items:center;gap:8px;margin:0 0 10px}
-.pw-label{font-size:.66rem;color:var(--ink-dim);opacity:.85;white-space:nowrap;flex:none}
+.progress-wrap{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.pw-label{font-size:.66rem;line-height:1;color:var(--ink-dim);opacity:.85;white-space:nowrap;flex:none}
 .pw-track{flex:1;height:4px;background:#1c0f12;border-radius:4px;overflow:hidden}
 .progress-fill{height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));width:0;transition:width .6s ease}
 .scene{max-width:640px;margin:0 auto}
