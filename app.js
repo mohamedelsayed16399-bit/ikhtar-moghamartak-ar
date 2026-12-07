@@ -50,7 +50,10 @@
       '.hard-btn{color:#ff9d5c;border-color:rgba(255,157,92,.5)}' +
       '.detail-hard-wrap{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}' +
       '.detail-hard-wrap .hard-btn{width:100%;min-height:44px}' +
-      '.detail-hard-wrap .hard-note{margin:0}';
+      '.detail-hard-wrap .hard-note{margin:0}' +
+      '.ending-compare{margin-top:6px;font-size:.82rem;color:var(--ink-dim);line-height:1.75}' +
+      '.ending-compare b{color:var(--gold);font-weight:700}' +
+      '.ending-compare .cmp-up{color:#59c98a;font-weight:700}';
     var st = document.createElement('style');
     st.id = 'ima-cover-fix';
     st.textContent = css;
@@ -1188,6 +1191,9 @@
     Engine.seed = null;
     Engine.challengeDate = null;
     Engine.challengeKind = null;
+    hintsLeft = 2;
+    ensureHintBtn();
+    paintHintBtn();
     $('game-story-name').textContent = Engine.story.title;
     show('screen-game');
     renderNode(true);
@@ -1623,6 +1629,42 @@
   /* ====== R63: الطريق اللي مانتهيتوش ======
      آخر قرار خده اللاعب، لو كان فيه اختيار تاني، بنوريه نصه وزرار بيرجّعه
      لنفس القرار عشان يجرّبه — من غير ما نحرق المشهد اللي هيوصله. */
+  /* ====== R66: مقارنة النتيجة بأفضل نتيجة + القرب من أفضل طريق ====== */
+  function paintCompare(story, score, prevBest) {
+    const scoreEl = $('ending-score');
+    if (!scoreEl || !scoreEl.parentNode) return;
+    let box = document.getElementById('ending-compare');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'ending-compare';
+      box.className = 'ending-compare';
+      scoreEl.parentNode.insertBefore(box, scoreEl.nextSibling);
+    }
+    const lines = [];
+    if (prevBest > 0) {
+      if (score > prevBest) {
+        lines.push('<span class="cmp-up">+ ' + (score - prevBest) + '</span> عن أفضل نتيجة قبل كده (' + prevBest + ')');
+      } else if (score < prevBest) {
+        lines.push('أفضل نتيجتك في القصة دي: <b>' + prevBest + '</b>');
+      } else {
+        lines.push('جبت نفس أفضل نتيجة قبل كده (<b>' + prevBest + '</b>)');
+      }
+    }
+    const routes = (getRoutes()[story.id] || []);
+    const prevRoutes = routes.slice(0, Math.max(0, routes.length - 1));
+    const bestRoute = prevRoutes.slice().sort((a, b) => (b.s || 0) - (a.s || 0))[0];
+    const cur = (Engine.history || []).length;
+    if (bestRoute && bestRoute.p && bestRoute.p.length && cur > 0) {
+      const diff = cur - bestRoute.p.length;
+      if (diff > 0) lines.push('كنت قريب: <b>' + diff + '</b> قرار من أفضل طريق');
+      else if (diff === 0) lines.push('وصلت في نفس عدد قرارات أفضل طريق (<b>' + cur + '</b>)');
+      else lines.push('أقصر من أفضل طريق بـ <b>' + (-diff) + '</b> قرار');
+    }
+    if (!lines.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = lines.join('<br>');
+  }
+
   function altRouteInfo() {
     const snaps = Engine._snaps || [];
     if (!snaps.length) return null;
@@ -1677,6 +1719,7 @@
     if (hardMode()) sc = sc * 2;
     const routeNo = recordRoute(story, Engine.nodeId, ending.title, sc);
     const best = LS.get('best_scores', {});
+    const prevBestScore = best[story.id] || 0;
     if (!best[story.id] || sc > best[story.id]) { best[story.id] = sc; LS.set('best_scores', best); }
     refreshStats(sc);
     announceNewBadges();
@@ -1789,6 +1832,7 @@
     $('ending-score').innerHTML = 'نقاطك في هذه المغامرة: <span class="score-num">' + sc + '</span>' +
       (hardMode() ? '<div class="challenge-line">وضع التحدي: ضعف النتيجة، من غير رجوع ولا تلميح</div>' : '') +
       (challengeMsg ? '<div class="challenge-line">' + challengeMsg + '</div>' : '');
+    paintCompare(story, sc, prevBestScore);
     if (ending.type === 'win') Sound.win(); else if (ending.type === 'death') Sound.lose(); else Sound.good();
     show('screen-ending');
   }
@@ -1807,9 +1851,9 @@
     const daily = Engine.challengeDate
       ? (Engine.challengeKind === 'weekly' ? ' (تحدي الأسبوع 📅)' : Engine.challengeKind === 'case' ? ' (قضية اليوم 🔍)' : ' (تحدي اليوم 🎯)')
       : '';
-    return 'لعبتُ «' + story.title + '»' + daily + ' في «اختار مغامرتك» ووصلتُ إلى: ' +
-      ($('ending-title').textContent) + ' بنتيجة ' + sc + ' نقطة!\n' +
-      'جرّب أنت: ' + location.origin + location.pathname;
+    return 'وصلت ' + sc + ' نقطة في «اختار مغامرتك»' + daily + ' — إنت تقدر تعمل أحسن؟\n' +
+      ($('ending-title').textContent) + ' · ' + story.title + '\n' +
+      location.origin + location.pathname;
   }
 
   /* ====== ربط الأزرار ====== */
