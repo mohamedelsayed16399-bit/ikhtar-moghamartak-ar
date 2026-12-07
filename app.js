@@ -4,6 +4,11 @@
   const { Engine, Sound, LS, safeColor, safeGrad } = window.IMA;
   const $ = id => document.getElementById(id);
 
+  /* R82: مصدر واحد لرقم النسخة. الهارنس (harness/checkrelease.sh) بيقارنه بـCACHE جوه sw.js
+     وبيطلع ERROR لو اختلفوا — عشان ما ننشرش نسخة واللاعب الراجع يفضل على القديمة من الكاش. */
+  const APP_VER = 'v101';
+  window.APP_VER = APP_VER;
+
   /* R58: أيقونة شارة «ابدأ» جوه الغلاف كانت بتاخد مقاس الغلاف كله (قاعدة .story-cover svg)
      فطلعت مثلث دهبي كبير بيتقصّ من فوق. هنا بنحجمها 1em، والغلاف بيتقص على حدود الكارت. */
   (function coverBadgeFix() {
@@ -2277,6 +2282,10 @@
       if (updateReady) location.reload();
     });
   }
+  document.addEventListener('DOMContentLoaded', function () {
+    var vl = document.getElementById('app-ver-line');
+    if (vl) vl.textContent = 'اتعمل بمحبّة للقصص العربية · الإصدار ' + APP_VER;
+  });
   document.addEventListener('DOMContentLoaded', boot);
 
   window.IMA.encodeStory = encodeStory;
