@@ -266,16 +266,17 @@ h4.ed-h{margin:18px 0 8px;color:var(--gold);font-size:1rem}
 }
 
 /* ====== بانر التحديث ====== */
-/* R84: البانر بقى سطر واحد معتم، والصفحة بتاخد مساحة سفلية وقت ما هو ظاهر
-   عشان ما يغطّيش أي زرار تحته (كان بيقطع «العب تحدي اليوم»). */
-.update-banner{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:12px;
-  background:#241610;border:1px solid rgba(232,179,75,.55);border-radius:14px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.55);font-size:.88rem;
-  white-space:nowrap;overflow:hidden}
+/* R122: البانر طلع فوق الصفحة (sticky في أول الصفحة) بدل ما كان معلّق تحت ويغطي
+   أزرار شاشة النهاية — «العب من جديد» كان بيتخبى تحته. طوله بيتقاس في app.js
+   ويتحط في --ub-h عشان شريط اللعب الثابت ينزل تحته ما يتغطاش هو كمان. */
+.update-banner{position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:#241610;border:1px solid rgba(232,179,75,.55);border-top:0;border-radius:0 0 14px 14px;padding:8px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:.88rem;
+  white-space:nowrap;overflow:hidden;margin:0 auto;max-width:880px;width:100%}
 .update-banner .ub-text{color:var(--ink);overflow:hidden;text-overflow:ellipsis;min-width:0;display:flex;align-items:center;gap:8px}
 .update-banner .ub-ico{width:20px;height:20px;flex:none;color:var(--gold)}
 .update-banner button{font-family:inherit;font-weight:700;font-size:.85rem;padding:8px 14px;border-radius:10px;border:none;cursor:pointer;background:linear-gradient(180deg,var(--gold),var(--gold2));color:#221206;flex:none}
 .update-banner[hidden]{display:none}
-body.update-open{padding-bottom:96px}
+body.update-open .game-topbar{top:var(--ub-h,0px)}
 
 /* ====== صفحة كيف تلعب ====== */
 .help-page{max-width:720px}
