@@ -6,7 +6,7 @@
 
   /* R82: مصدر واحد لرقم النسخة. الهارنس (harness/checkrelease.sh) بيقارنه بـCACHE جوه sw.js
      وبيطلع ERROR لو اختلفوا — عشان ما ننشرش نسخة واللاعب الراجع يفضل على القديمة من الكاش. */
-  const APP_VER = 'v102';
+  const APP_VER = 'v103';
   window.APP_VER = APP_VER;
 
   /* R58: أيقونة شارة «ابدأ» جوه الغلاف كانت بتاخد مقاس الغلاف كله (قاعدة .story-cover svg)
@@ -2272,10 +2272,11 @@
             if (nw.state === 'installed' && navigator.serviceWorker.controller) offer(nw);
           });
         });
-        // فحص التحديثات عند الرجوع للتطبيق
+        // فحص التحديثات عند الرجوع للتطبيق، وكمان كل 20 دقيقة لو التاب فاتح
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') reg.update().catch(() => {});
         });
+        setInterval(() => { reg.update().catch(() => {}); }, 20 * 60 * 1000);
       }).catch(() => {});
     });
     navigator.serviceWorker.addEventListener('controllerchange', () => {
