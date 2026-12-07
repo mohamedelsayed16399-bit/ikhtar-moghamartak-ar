@@ -6,7 +6,7 @@
 
   /* R82: مصدر واحد لرقم النسخة. الهارنس (harness/checkrelease.sh) بيقارنه بـCACHE جوه sw.js
      وبيطلع ERROR لو اختلفوا — عشان ما ننشرش نسخة واللاعب الراجع يفضل على القديمة من الكاش. */
-  const APP_VER = 'v117';
+  const APP_VER = 'v118';
   window.APP_VER = APP_VER;
 
   /* R58: أيقونة شارة «ابدأ» جوه الغلاف كانت بتاخد مقاس الغلاف كله (قاعدة .story-cover svg)
@@ -1889,7 +1889,7 @@
     $('ending-icon').textContent = ending.icon || '🏁';
     $('ending-badge').textContent =
       ending.type === 'win' ? '🏆 نهاية ناجحة' :
-      ending.type === 'death' ? '💀 خسرت — نهاية مأساوية' : '🌫️ خلصت من غير فوز ولا خسارة';
+      ending.type === 'death' ? '💀 خسرت — نهاية مأساوية' : '🌫️ نهاية مفتوحة — القصة وقفت هنا، واللي بعدها ليك';
     $('ending-badge').classList.toggle('death', ending.type === 'death');
     paintDiscovery(story, ending, alreadyGot);
     paintAltRoute();
@@ -2135,7 +2135,7 @@
         endingTitle: String(endingNode.title || ''),
         endingText: String(endingNode.text || '').replace(/\s+/g, ' ').slice(0, 260),
         type: endingNode.type || 'open',
-        typeLabel: endingNode.type === 'win' ? 'كسبت — نهاية ناجحة' : endingNode.type === 'death' ? 'خسرت — نهاية مأساوية' : 'خلصت من غير فوز ولا خسارة',
+        typeLabel: endingNode.type === 'win' ? 'كسبت — نهاية ناجحة' : endingNode.type === 'death' ? 'خسرت — نهاية مأساوية' : 'نهاية مفتوحة — القصة وقفت هنا، واللي بعدها ليك',
         score: sc,
         stats: (story.stats || []).map(d => ({ name: d.name, value: Engine.stats[d.key] || 0 })),
         found: found, total: total,
