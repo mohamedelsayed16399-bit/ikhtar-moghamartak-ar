@@ -440,6 +440,29 @@
     <circle cx="70" cy="24" r="1.2" fill="#f5ead6" opacity=".5"/><circle cx="330" cy="18" r="1" fill="#f5ead6" opacity=".45"/>
   </svg>`;
 
+  /* 24) عنبر 7 — ممر مستشفى بالليل وباب مضيء في آخره */
+  C['ward7'] = `<svg ${V}>
+    <defs><linearGradient id="wdBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2a34"/><stop offset="1" stop-color="#060a0d"/></linearGradient>
+    <linearGradient id="wdFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22303a"/><stop offset="1" stop-color="#0a1014"/></linearGradient>
+    <linearGradient id="wdDoor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f4ff" stop-opacity=".85"/><stop offset="1" stop-color="#8fb8e8" stop-opacity=".35"/></linearGradient></defs>
+    <rect width="400" height="110" fill="url(#wdBg)"/>
+    <path d="M0 78 L200 62 L400 78 L400 110 L0 110 Z" fill="url(#wdFloor)"/>
+    <path d="M0 0 L150 24 L150 76 L0 96 Z" fill="#16212a" opacity=".9"/>
+    <path d="M400 0 L250 24 L250 76 L400 96 Z" fill="#16212a" opacity=".9"/>
+    <rect x="176" y="34" width="48" height="42" rx="3" fill="url(#wdDoor)"/>
+    <rect x="176" y="34" width="48" height="42" rx="3" fill="none" stroke="#cfe6ff" stroke-width="1.2" opacity=".7"/>
+    <path d="M200 34v42" stroke="#0a1014" stroke-width="1.2" opacity=".6"/>
+    <g stroke="#2c3f4c" stroke-width="1.4" opacity=".8" fill="none">
+      <path d="M60 26v46M96 30v44M132 34v42M268 34v42M304 30v44M340 26v46"/>
+    </g>
+    <rect x="52" y="46" width="18" height="10" rx="2" fill="#3a4f5e" opacity=".8"/>
+    <rect x="88" y="50" width="18" height="10" rx="2" fill="#3a4f5e" opacity=".8"/>
+    <rect x="288" y="50" width="18" height="10" rx="2" fill="#3a4f5e" opacity=".8"/>
+    <rect x="324" y="46" width="18" height="10" rx="2" fill="#3a4f5e" opacity=".8"/>
+    <g stroke="#8fb8e8" stroke-width="1.6" opacity=".55" fill="none"><path d="M200 8v14"/><circle cx="200" cy="6" r="2.6" fill="#cfe6ff" opacity=".9"/></g>
+    <path d="M0 78 L200 62 L400 78" stroke="#3a4f5e" stroke-width="1.2" fill="none" opacity=".7"/>
+  </svg>`;
+
   /* غلاف القصة العشوائية */
   C['__random'] = `<svg ${V}>
     <defs><linearGradient id="rBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3a4a"/><stop offset="1" stop-color="#0d1420"/></linearGradient></defs>
