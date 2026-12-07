@@ -6,7 +6,7 @@
 
   /* R82: مصدر واحد لرقم النسخة. الهارنس (harness/checkrelease.sh) بيقارنه بـCACHE جوه sw.js
      وبيطلع ERROR لو اختلفوا — عشان ما ننشرش نسخة واللاعب الراجع يفضل على القديمة من الكاش. */
-  const APP_VER = 'v113';
+  const APP_VER = 'v114';
   window.APP_VER = APP_VER;
 
   /* R58: أيقونة شارة «ابدأ» جوه الغلاف كانت بتاخد مقاس الغلاف كله (قاعدة .story-cover svg)
@@ -2140,7 +2140,10 @@
         stats: (story.stats || []).map(d => ({ name: d.name, value: Engine.stats[d.key] || 0 })),
         found: found, total: total,
         endingIndex: (function () {
-          const list = endingsOf(story);
+          // R89: الترتيب من مشاهد القصة نفسها (story.endings ممكن تكون نسخة مختلفة الترتيب)
+          const list = (story && story.nodes)
+            ? Object.keys(story.nodes).filter(k => story.nodes[k].ending).map(k => ({ id: k, title: story.nodes[k].title }))
+            : endingsOf(story);
           let i = list.map(e => e.id).indexOf(endingNode.id);
           if (i < 0 && endingNode.title) {
             const t = String(endingNode.title).replace(/\s+/g, ' ').trim();
