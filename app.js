@@ -6,7 +6,7 @@
 
   /* R82: مصدر واحد لرقم النسخة. الهارنس (harness/checkrelease.sh) بيقارنه بـCACHE جوه sw.js
      وبيطلع ERROR لو اختلفوا — عشان ما ننشرش نسخة واللاعب الراجع يفضل على القديمة من الكاش. */
-  const APP_VER = 'v126';
+  const APP_VER = 'v128';
   window.APP_VER = APP_VER;
   /* R124: لو الصفحة اتحمّلت بنسختين مختلفتين (HTML جديد + app.js قديم من كاش المتصفح)
      نعمل reload مرة واحدة بس — بعدها بنستسلم عشان ما يبقاش فيه لوب. */
@@ -2183,6 +2183,7 @@
     }
 
     $('btn-ending-image').addEventListener('click', () => makeEndingImage($('btn-ending-image'), 'square'));
+    if ($('btn-ending-share-ico')) $('btn-ending-share-ico').addEventListener('click', () => $('btn-ending-image').click());
     if ($('btn-ending-story')) $('btn-ending-story').addEventListener('click', () => makeEndingImage($('btn-ending-story'), 'story'));
 
     $('btn-ending-challenge').addEventListener('click', () => {
@@ -2291,12 +2292,35 @@
           banner.hidden = false;
           document.body.classList.add('update-open');
           document.documentElement.style.setProperty('--ub-h', banner.offsetHeight + 'px');
+          /* R127: لو التحديث ما اشتغلش، البانر ما يفضلش زرار بيكدب — نقول الحقيقة ونعرض «إعادة التحميل» */
+          const hardReload = () => {
+            const go = () => location.reload();
+            try {
+              caches.keys()
+                .then(ks => Promise.all(ks.filter(k => k.indexOf('ima-') === 0).map(k => caches.delete(k))))
+                .then(() => navigator.serviceWorker.getRegistrations())
+                .then(rs => Promise.all(rs.map(r => r.unregister())))
+                .then(go).catch(go);
+            } catch (e) { go(); }
+          };
           $('btn-update').onclick = () => {
-            /* R44: البانر يختفي فورًا مع الدوسة، مش يستنى الريلود */
+            if (banner.dataset.stale === '1') { hardReload(); return; }
+            /* البانر يختفي فورًا مع الدوسة، مش يستنى الريلود */
             banner.hidden = true;
             document.body.classList.remove('update-open');
             document.documentElement.style.setProperty('--ub-h', '0px');
-            worker.postMessage('skip-waiting');
+            try { worker.postMessage('skip-waiting'); } catch (e) {}
+            setTimeout(() => {
+              if (!updateReady) return; /* الصفحة عملت ريلود خلاص أو التحديث خلص */
+              const msg = document.getElementById('ub-msg');
+              if (msg) msg.textContent = 'الإصدار الجديد نزل — اقفل الصفحة وافتحها تاني';
+              const ub = document.getElementById('btn-update');
+              if (ub) ub.textContent = 'إعادة التحميل';
+              banner.dataset.stale = '1';
+              banner.hidden = false;
+              document.body.classList.add('update-open');
+              document.documentElement.style.setProperty('--ub-h', banner.offsetHeight + 'px');
+            }, 6000);
           };
         };
         if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
