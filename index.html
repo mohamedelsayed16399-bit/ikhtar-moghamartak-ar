@@ -22,10 +22,10 @@
 <noscript><link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-v="v126">
+<body data-v="v128">
   <div id="update-banner" class="update-banner" hidden>
     <button type="button" id="btn-update">تحديث الآن</button>
-    <span class="ub-text"><svg class="ub-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 0 6.7 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>فيه إصدار جديد</b></span>
+    <span class="ub-text"><svg class="ub-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 0 6.7 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b id="ub-msg">فيه إصدار جديد</b></span>
   </div>
 <div id="app">
 
@@ -122,20 +122,21 @@
   <!-- ======= شاشة النهاية ======= -->
   <section id="screen-ending" class="screen">
     <div class="ending-card card">
+      <button class="ending-share-ico" id="btn-ending-share-ico" type="button" aria-label="شارك النتيجة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       <div class="ending-icon" id="ending-icon">🏆</div>
       <div class="ending-badge" id="ending-badge">نهاية</div>
       <h2 id="ending-title"></h2>
       <div id="ending-score" class="ending-score"></div>
+      <p id="ending-text" class="ending-text"></p>
       <div class="ending-primary">
         <button class="btn btn-gold" id="btn-ending-replay">↻ العب من جديد</button>
         <button class="btn btn-ghost" id="btn-ending-home">📚 قصة تانية</button>
+        <button class="btn btn-ghost" id="btn-ending-image"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> شارك النتيجة</button>
       </div>
-      <p id="ending-text" class="ending-text"></p>
       <div id="ending-path" class="ending-path"></div>
       <div id="ending-stats" class="ending-stats"></div>
       <div id="ending-ends" class="ending-ends" hidden></div>
       <div class="row gap center">
-        <button class="btn btn-ghost" id="btn-ending-image">🖼 صورة النتيجة</button>
         <button class="btn btn-ghost" id="btn-ending-story">📱 صورة <bdi dir="ltr">9:16</bdi> للستوري</button>
         <button class="btn btn-ghost" id="btn-ending-share">📤 شارك نتيجتك</button>
         <button class="btn btn-ghost" id="btn-ending-challenge" hidden>📣 تحدَّ أصحابك</button>
