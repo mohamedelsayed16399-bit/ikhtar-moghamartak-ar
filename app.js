@@ -43,7 +43,14 @@
       '.alt-ico{flex:none;display:inline-flex}' +
       '.alt-txt{font-size:.92rem;line-height:1.7;margin-bottom:10px}' +
       '.alt-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;font:inherit;font-size:.86rem;font-weight:700;color:var(--ink);background:rgba(255,255,255,.04);border:1px solid rgba(232,179,75,.45);border-radius:12px;padding:8px 12px;cursor:pointer}' +
-      '.alt-btn:active{background:rgba(232,179,75,.16)}';
+      '.alt-btn:active{background:rgba(232,179,75,.16)}' +
+      '.challenge-flag{display:inline-flex;align-items:center;gap:5px;margin-top:4px;padding:2px 9px;border-radius:999px;font-size:.7rem;font-weight:700;color:#ff9d5c;border:1px solid rgba(255,157,92,.55);background:rgba(255,157,92,.1);white-space:nowrap;max-width:100%}' +
+      '.challenge-flag svg{width:1em;height:1em}' +
+      '.hard-note{font-size:.78rem;color:var(--ink-dim);margin:-2px 0 10px;text-align:center;line-height:1.6}' +
+      '.hard-btn{color:#ff9d5c;border-color:rgba(255,157,92,.5)}' +
+      '.detail-hard-wrap{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}' +
+      '.detail-hard-wrap .hard-btn{width:100%;min-height:44px}' +
+      '.detail-hard-wrap .hard-note{margin:0}';
     var st = document.createElement('style');
     st.id = 'ima-cover-fix';
     st.textContent = css;
@@ -118,12 +125,12 @@
     else setTimeout(run, 3000);
   }
 
-  function openStory(story, customId, cardEl) {
-    if (customId || storyLoaded(story)) { startStory(story, customId); return; }
+  function openStory(story, customId, cardEl, hard) {
+    if (customId || storyLoaded(story)) { startStory(story, customId, hard); return; }
     if (cardEl) cardEl.classList.add('loading');
     loadStory(story).then(() => {
       if (cardEl) cardEl.classList.remove('loading');
-      startStory(story, null);
+      startStory(story, null, hard);
     }).catch(() => {
       if (cardEl) cardEl.classList.remove('loading');
       toast('⚠ مش قادر أحمّل القصة — اتأكد من الإنترنت وجرّب تاني', 4000);
@@ -1102,6 +1109,38 @@
     }
     const sv = Engine.hasSave();
     const resumable = !!sv && !sv.customId && sv.storyId === story.id && (sv.visited || 0) > 0;
+    detailStory = story;
+    let hardBtn = document.getElementById('detail-hard');
+    if (!hardBtn) {
+      hardBtn = document.createElement('button');
+      hardBtn.id = 'detail-hard';
+      hardBtn.type = 'button';
+      hardBtn.className = 'btn btn-ghost hard-btn';
+      let wrapEl = document.getElementById('detail-hard-wrap');
+      if (!wrapEl) {
+        wrapEl = document.createElement('div');
+        wrapEl.id = 'detail-hard-wrap';
+        wrapEl.className = 'detail-hard-wrap';
+        const goalEl = document.getElementById('detail-goal');
+        if (goalEl && goalEl.parentNode) goalEl.parentNode.insertBefore(wrapEl, goalEl.nextSibling);
+      }
+      wrapEl.appendChild(hardBtn);
+      hardBtn.addEventListener('click', () => {
+        Sound.click();
+        if (!detailStory) return;
+        openStory(detailStory, null, null, true);
+      });
+    }
+    hardBtn.textContent = 'تحدي بلا رجوع · ضعف النتيجة';
+    let hardNote = document.getElementById('detail-hard-note');
+    if (!hardNote) {
+      hardNote = document.createElement('p');
+      hardNote.id = 'detail-hard-note';
+      hardNote.className = 'hard-note';
+      hardNote.textContent = 'من غير رجوع لأي قرار ومن غير تلميحات، والنتيجة بتتضاعف.';
+      const wrapEl2 = document.getElementById('detail-hard-wrap');
+      if (wrapEl2) wrapEl2.appendChild(hardNote);
+    }
     $('detail-start').textContent = resumable ? '▶ كمّل من حيث وقفت' : '▶ ابدأ المغامرة';
     $('detail-start').onclick = () => {
       Sound.click();
@@ -1155,7 +1194,8 @@
     return true;
   }
 
-  function startStory(story, customId) {
+  function startStory(story, customId, hard) {
+    challengeMode = !!hard;
     bumpRun(story.id);
     Engine._snaps = [];
     hintsLeft = 2;
@@ -1165,6 +1205,7 @@
     Engine.challengeKind = null;
     Engine.start(story, customId);
     $('game-story-name').textContent = story.title;
+    paintChallengeFlag();
     show('screen-game');
     renderNode(true);
     const tip = $('first-tip');
@@ -1305,7 +1346,7 @@
       btn.addEventListener('click', rewindOne);
       row.insertBefore(btn, row.firstChild);
     }
-    btn.hidden = !(Engine._snaps && Engine._snaps.length);
+    btn.hidden = challengeMode || !(Engine._snaps && Engine._snaps.length);
   }
 
   /* سطر «نهاية جديدة» / «وصلت النهاية دي قبل كده» تحت شارة النهاية */
@@ -1334,7 +1375,7 @@
     const row = document.querySelector('#screen-ending .ending-card .row.gap.center');
     if (!row) return;
     let retry = document.getElementById('btn-ending-retry');
-    const canRetry = alreadyGot && (Engine._snaps || []).length > 0;
+    const canRetry = !challengeMode && alreadyGot && (Engine._snaps || []).length > 0;
     if (canRetry) {
       if (!retry) {
         retry = document.createElement('button');
@@ -1486,6 +1527,8 @@
 
   /* ====== التلميح: أقرب نهاية لسه ما شفتهاش من المكان اللي إنت فيه ====== */
   let hintsLeft = 2;
+  let challengeMode = false;
+  let detailStory = null;
   function nearestFromHere(story, fromId, got) {
     try {
       const nodes = story.nodes || {};
@@ -1514,9 +1557,27 @@
       return { d: 0, id: null };
     } catch (e) { return { d: 0, id: null }; }
   }
+  /* ====== R64: وضع التحدي «بلا رجوع» ====== */
+  function paintChallengeFlag() {
+    const nameEl = $('game-story-name');
+    if (!nameEl || !nameEl.parentNode) return;
+    let f = document.getElementById('challenge-flag');
+    if (!f) {
+      f = document.createElement('div');
+      f.id = 'challenge-flag';
+      f.className = 'challenge-flag';
+      nameEl.parentNode.insertBefore(f, nameEl.nextSibling);
+    }
+    const ico = (window.Icon && window.Icon.svg) ? window.Icon.svg('fire') : '';
+    f.innerHTML = (ico ? '<span aria-hidden="true">' + ico + '</span>' : '') + 'تحدي بلا رجوع';
+    f.hidden = !challengeMode;
+  }
+
   function paintHintBtn() {
     const b = document.getElementById('btn-hint');
     if (!b) return;
+    if (challengeMode) { b.hidden = true; return; }
+    b.hidden = false;
     b.disabled = hintsLeft <= 0;
     b.classList.toggle('used', hintsLeft <= 0);
     b.textContent = hintsLeft > 0 ? 'تلميح (فاضل ' + hintsLeft + ')' : 'التلميحات خلصت';
@@ -1578,6 +1639,11 @@
   }
 
   function paintAltRoute() {
+    if (challengeMode) {
+      const old = document.getElementById('ending-alt');
+      if (old) old.remove();
+      return;
+    }
     const pathEl = $('ending-path');
     if (!pathEl || !pathEl.parentNode) return;
     let box = document.getElementById('ending-alt');
@@ -1607,6 +1673,7 @@
     const alreadyGot = !!(trophNow[story.id] && trophNow[story.id][Engine.nodeId]);
     unlockEnding(story.id, Engine.nodeId, ending.title);
     sc = Engine.score(ending);
+    if (challengeMode) sc = sc * 2;
     const routeNo = recordRoute(story, Engine.nodeId, ending.title, sc);
     const best = LS.get('best_scores', {});
     if (!best[story.id] || sc > best[story.id]) { best[story.id] = sc; LS.set('best_scores', best); }
@@ -1651,7 +1718,7 @@
       const shown = hist.slice(-8);
       if (shown.length) {
         const snaps = Engine._snaps || [];
-        const canRewind = hist.length > 0 && snaps.length === hist.length;
+        const canRewind = !challengeMode && hist.length > 0 && snaps.length === hist.length;
         const base = hist.length - shown.length;
         pathEl.innerHTML = '<div class="path-head">🧭 قراراتك في الرحلة (' + hist.length + ')' +
           (canRewind ? '<span class="path-tip">دوس على أي قرار ترجع له وتغيّر مصيره</span>' : '') + '</div>' +
@@ -1719,6 +1786,7 @@
     const chBtn = $('btn-ending-challenge');
     if (chBtn) chBtn.hidden = !Engine.challengeDate;
     $('ending-score').innerHTML = 'نقاطك في هذه المغامرة: <span class="score-num">' + sc + '</span>' +
+      (challengeMode ? '<div class="challenge-line">وضع التحدي: ضعف النتيجة، من غير رجوع ولا تلميح</div>' : '') +
       (challengeMsg ? '<div class="challenge-line">' + challengeMsg + '</div>' : '');
     if (ending.type === 'win') Sound.win(); else if (ending.type === 'death') Sound.lose(); else Sound.good();
     show('screen-ending');
