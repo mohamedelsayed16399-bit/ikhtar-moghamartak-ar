@@ -48,6 +48,8 @@
     skull: 'M6 11a6 6 0 1 1 12 0v3a2 2 0 0 1-2 2h-1l-1 3h-4l-1-3H8a2 2 0 0 1-2-2zM9.5 11h.01M14.5 11h.01',
     heart: 'M12 20s-7-4.5-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.5-7 9-7 9z',
     fire: 'M12 3c3 4 5 6 5 9a5 5 0 0 1-10 0c0-2 1-3.5 2-5 .5 1.5 1.5 2 2 1 .3-.7 1-2 1-5z',
+    archive: 'M3 5h18v4H3zM5 9v11h14V9M10 13h4',
+    bookOpen: 'M12 6.5C10.5 5 8.5 4.5 4 4.5v13c4.5 0 6.5.5 8 2 1.5-1.5 3.5-2 8-2v-13c-4.5 0-6.5.5-8 2zM12 6.5V19.5',
     coin: 'M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 8v8M9.5 10.5h4a2 2 0 0 1 0 4h-4',
     scroll: 'M6 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8a2 2 0 0 1 0-4h2M8 4a2 2 0 0 0 0 4M11 9h4M11 13h4',
     book: 'M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2zM8 3v18',
@@ -115,7 +117,7 @@
     '⚔': 'sword', '⚔️': 'sword', '⚖': 'scales', '⚖️': 'scales',
     '🏆': 'trophy', '🏅': 'medal', '🥇': 'medal', '🎖': 'medal', '🎖️': 'medal', '⭐': 'star', '🌟': 'star',
     '🏁': 'flag', '💀': 'skull', '❤': 'heart', '❤️': 'heart', '🔥': 'fire', '💰': 'coin', '🪙': 'coin',
-    '📜': 'scroll', '📖': 'book', '📚': 'book', '🔍': 'search', '🔎': 'search', '🧠': 'brain',
+    '📜': 'scroll', '📖': 'book', '📚': 'bookOpen', '📖': 'bookOpen', '📓': 'bookOpen', '🔍': 'search', '🔎': 'search', '🧠': 'brain',
     '🤝': 'trust', '👥': 'users', '📝': 'pen', '🗂': 'folder', '📁': 'folder', '📄': 'file', '📃': 'file',
     '⏳': 'hourglass', '⏱': 'clock', '⏱️': 'clock', '⏰': 'clock', '🕰': 'clock', '🕰️': 'clock',
     '💧': 'drop', '⛽': 'fuel', '🙂': 'smile', '😞': 'smile', '🔋': 'battery', '🧊': 'snow',
@@ -127,7 +129,7 @@
     '🏕': 'camp', '🏕️': 'camp', '🆕': 'new', '🎮': 'game', '🔬': 'flask', '💉': 'syringe', '🔧': 'wrench',
     '🔌': 'plug', '👑': 'crown', '🛏': 'bed', '🛏️': 'bed', '🔔': 'bell', '📻': 'radio', '🗄': 'box', '🗄️': 'box',
     '⚠': 'bell', '⚠️': 'bell',
-    '🗞': 'scroll', '🗞️': 'scroll', '📰': 'scroll', '🏺': 'crown', '💊': 'syringe',
+    '🗞': 'archive', '🗞️': 'archive', '📰': 'archive', '🗂': 'archive', '🗄': 'archive', '📥': 'archive', '🏺': 'crown', '💊': 'syringe',
     '🛵': 'car', '🖋': 'pen', '🖋️': 'pen', '🖊': 'pen', '🖊️': 'pen'
   };
 
