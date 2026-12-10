@@ -250,3 +250,6 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
+
+/* مقاسات الأيقونات: حد أدنى مقروء، ومفيش أيقونة بتتضخم لمقاس الصفحة */
+(function(){try{var st=document.createElement('style');st.textContent="svg.i,svg.ic{width:1.15em;height:1.15em;min-width:14px;min-height:14px;vertical-align:-.18em}.i-wrap{display:inline-flex;align-items:center;justify-content:center;line-height:1}.story-cover .i-wrap svg,.story-cover svg.i,.daily-emoji .i-wrap svg{width:44px;height:44px;min-width:44px;min-height:44px}button svg.i,button svg.ic,.btn svg.i,.btn svg.ic{width:20px;height:20px;min-width:20px;min-height:20px}";document.head.appendChild(st);}catch(e){}})();
