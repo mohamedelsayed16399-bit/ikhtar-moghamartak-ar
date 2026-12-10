@@ -126,7 +126,9 @@
     '⚙': 'gear', '⚙️': 'gear', '✉': 'mail', '✉️': 'mail', '📨': 'mail', '📍': 'pin', '🚶': 'walk', '🚐': 'car',
     '🏕': 'camp', '🏕️': 'camp', '🆕': 'new', '🎮': 'game', '🔬': 'flask', '💉': 'syringe', '🔧': 'wrench',
     '🔌': 'plug', '👑': 'crown', '🛏': 'bed', '🛏️': 'bed', '🔔': 'bell', '📻': 'radio', '🗄': 'box', '🗄️': 'box',
-    '⚠': 'bell', '⚠️': 'bell'
+    '⚠': 'bell', '⚠️': 'bell',
+    '🗞': 'scroll', '🗞️': 'scroll', '📰': 'scroll', '🏺': 'crown', '💊': 'syringe',
+    '🛵': 'car', '🖋': 'pen', '🖋️': 'pen', '🖊': 'pen', '🖊️': 'pen'
   };
 
   /* مفاتيح المؤشرات في القصص → أيقونة مناسبة */
