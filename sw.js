@@ -1,4 +1,4 @@
-const CACHE = 'ima-v136';
+const CACHE = 'ima-v137';
 const ASSETS = [
   './',
   './index.html',
@@ -78,7 +78,7 @@ self.addEventListener('fetch', e => {
           caches.open(CACHE).then(c => c.put(e.request, copy));
         }
         return res;
-      }).catch(() => caches.match('./index.html'));
+      }).catch(() => new Response('offline', { status: 504, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }));
     })
   );
 });
